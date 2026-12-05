@@ -1014,8 +1014,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         guard state.glassesName != nil, let screens = displays?.screens, !screens.isEmpty else {
             NSApp.activate(ignoringOtherApps: true)
             let a = NSAlert()
-            a.messageText = "No glasses are plugged into this Mac"
-            a.informativeText = "This shows another computer's screen in glasses plugged into this Mac. Plug your glasses into this Mac first.\n\nGlasses on your phone? Open PC screens from Pocket XR on the phone; to show this Mac there, use Show this Mac on your phone in this menu."
+            a.messageText = String(localized: "No glasses are plugged into this Mac", comment: "Alert: PC screens need glasses plugged into the Mac.")
+            a.informativeText = String(localized: "This shows another computer's screen in glasses plugged into this Mac. Plug your glasses into this Mac first.\n\nGlasses on your phone? Open PC screens from Pocket XR on the phone; to show this Mac there, use Show this Mac on your phone in this menu.", comment: "Alert: how to use PC screens.")
             a.addButton(withTitle: "OK")
             a.runModal()
             return
@@ -1130,10 +1130,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         var tiles = [DisplayTile]()
         if let screens = displays?.screens, !screens.isEmpty {
             if let own = NSScreen.own?.displayID {
-                tiles.append(DisplayTile(id: -1, title: "This Mac", frame: CGDisplayBounds(own)))
+                tiles.append(DisplayTile(id: -1, title: String(localized: "This Mac", comment: "Control panel: the Mac's own screen."), frame: CGDisplayBounds(own)))
             }
             for (i, s) in screens.enumerated() {
-                tiles.append(DisplayTile(id: i, title: "Screen \(i + 1)", frame: CGDisplayBounds(s.id)))
+                tiles.append(DisplayTile(id: i, title: String.localizedStringWithFormat(String(localized: "Screen %lld", comment: "Control panel: a floating screen by number."), i + 1), frame: CGDisplayBounds(s.id)))
             }
         }
         if tiles != state.displayTiles { state.displayTiles = tiles }
@@ -1201,7 +1201,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         guard panel.runModal() == .OK, let url = panel.url, let data = try? Data(contentsOf: url) else { return }
         if !store.restore(from: data) {
             let a = NSAlert()
-            a.messageText = "That is not a Pocket XR settings file."
+            a.messageText = String(localized: "That is not a Pocket XR settings file.", comment: "Alert: the chosen file is not a settings file.")
             a.runModal()
         }
     }
@@ -1245,7 +1245,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         pcScreens.closeAll()
         host.stop()
         hands.stop()
-        state.statusLine = "Putting the glasses back…"
+        state.statusLine = String(localized: "Putting the glasses back…", comment: "Menu status: restoring the glasses' settings while quitting.")
         updateMenu()
         captures.forEach { $0.stop() }
         ownCapture?.stop()
@@ -1408,73 +1408,73 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         status.isEnabled = false
         menu.addItem(status)
         if state.needsRestart {
-            menu.addItem(item("Restart Pocket XR for the new screens", #selector(menuRestart)))
+            menu.addItem(item(String(localized: "Restart Pocket XR for the new screens", comment: "Menu: restarts Pocket XR after a screen count change."), #selector(menuRestart)))
         }
-        menu.addItem(item("Open the control panel", #selector(menuPanel)))
-        menu.addItem(item("Launcher" + shortcutHint("launcher"), #selector(menuLauncher), on: state.launcherOpen, enabled: state.virtualScreens > 0))
-        menu.addItem(item("Show another computer in these glasses", #selector(menuPcScreen)))
+        menu.addItem(item(String(localized: "Open the control panel", comment: "Menu: opens the control panel."), #selector(menuPanel)))
+        menu.addItem(item(String(localized: "Launcher", comment: "Menu: opens the launcher.") + shortcutHint("launcher"), #selector(menuLauncher), on: state.launcherOpen, enabled: state.virtualScreens > 0))
+        menu.addItem(item(String(localized: "Show another computer in these glasses", comment: "Menu: opens a PC screen from another computer."), #selector(menuPcScreen)))
         let pcNote = NSMenuItem(title: state.glassesName == nil
-            ? "    No glasses are plugged into this Mac. Glasses on a phone open PC screens from the phone."
-            : "    For the glasses plugged into this Mac. Glasses on a phone open PC screens from the phone.",
+            ? String(localized: "    No glasses are plugged into this Mac. Glasses on a phone open PC screens from the phone.", comment: "Menu: PC screens with no glasses plugged into the Mac.")
+            : String(localized: "    For the glasses plugged into this Mac. Glasses on a phone open PC screens from the phone.", comment: "Menu: PC screens with glasses plugged into the Mac."),
             action: nil, keyEquivalent: "")
         pcNote.isEnabled = false
         menu.addItem(pcNote)
-        let phone = NSMenuItem(title: "Show this Mac on your phone", action: nil, keyEquivalent: "")
+        let phone = NSMenuItem(title: String(localized: "Show this Mac on your phone", comment: "Menu: phone hosting submenu."), action: nil, keyEquivalent: "")
         let phoneMenu = NSMenu()
-        phoneMenu.addItem(item("On: your phone can show this Mac's screens", #selector(menuHost), on: host.isOn))
-        phoneMenu.addItem(item("Permissions it needs…", #selector(menuHostPermissions)))
-        phoneMenu.addItem(item("Forget phones", #selector(menuHostForget), enabled: host.isOn))
+        phoneMenu.addItem(item(String(localized: "On: your phone can show this Mac's screens", comment: "Menu: the phone host is on."), #selector(menuHost), on: host.isOn))
+        phoneMenu.addItem(item(String(localized: "Permissions it needs…", comment: "Menu: permissions for phone hosting."), #selector(menuHostPermissions)))
+        phoneMenu.addItem(item(String(localized: "Forget phones", comment: "Menu: forget paired phones."), #selector(menuHostForget), enabled: host.isOn))
         if host.isOn {
-            let wake = NSMenuItem(title: WakeInfo.hint(host.networkWake), action: nil, keyEquivalent: "")
+            let wake = NSMenuItem(title: host.networkWake.localizedHint, action: nil, keyEquivalent: "")
             wake.isEnabled = false
             phoneMenu.addItem(wake)
         }
-        phoneMenu.addItem(item("Stay awake on the power adapter (the screen may sleep)", #selector(menuStayAwake),
+        phoneMenu.addItem(item(String(localized: "Stay awake on the power adapter (the screen may sleep)", comment: "Menu: stay awake on the power adapter."), #selector(menuStayAwake),
                                on: s.stayAwakeOnAdapter))
         if HostService.oldHelperRunning {
             phoneMenu.addItem(.separator())
-            phoneMenu.addItem(item("Quit the old Pocket XR PC helper (Pocket XR does its job now)…", #selector(menuHostMoveOver)))
+            phoneMenu.addItem(item(String(localized: "Quit the old Pocket XR PC helper (Pocket XR does its job now)…", comment: "Menu: quit the old PC helper."), #selector(menuHostMoveOver)))
         }
         phone.submenu = phoneMenu
         menu.addItem(phone)
-        menu.addItem(item("Pocket mode" + shortcutHint("pocket"), #selector(menuPocket), on: state.pocketMode, enabled: state.virtualScreens > 0))
-        menu.addItem(item("Hand tracking" + shortcutHint("hands"), #selector(menuHands), on: state.handsRunning))
+        menu.addItem(item(String(localized: "Pocket mode", comment: "Menu: Pocket mode.") + shortcutHint("pocket"), #selector(menuPocket), on: state.pocketMode, enabled: state.virtualScreens > 0))
+        menu.addItem(item(String(localized: "Hand tracking", comment: "Menu: hand tracking.") + shortcutHint("hands"), #selector(menuHands), on: state.handsRunning))
         menu.addItem(.separator())
-        menu.addItem(item("Recentre" + shortcutHint("recentre"), #selector(menuRecentre)))
-        menu.addItem(item("Steady mode" + shortcutHint("steady"), #selector(menuSteady), on: state.steady, enabled: state.steadyAvailable && state.linkOpen))
-        menu.addItem(item("3D side by side" + shortcutHint("depth"), #selector(menu3D), on: s.want3D))
+        menu.addItem(item(String(localized: "Recentre", comment: "Menu: recentre the screens.") + shortcutHint("recentre"), #selector(menuRecentre)))
+        menu.addItem(item(String(localized: "Steady mode", comment: "Menu: Steady mode.") + shortcutHint("steady"), #selector(menuSteady), on: state.steady, enabled: state.steadyAvailable && state.linkOpen))
+        menu.addItem(item(String(localized: "3D side by side", comment: "Menu: 3D side by side.") + shortcutHint("depth"), #selector(menu3D), on: s.want3D))
         menu.addItem(.separator())
 
-        let layout = NSMenuItem(title: "Layout", action: nil, keyEquivalent: "")
+        let layout = NSMenuItem(title: String(localized: "Layout", comment: "Menu: layout submenu."), action: nil, keyEquivalent: "")
         let layoutMenu = NSMenu()
         let count = max(state.virtualScreens, s.screens)
         for l in SpaceLayout.choices(count: count) {
-            let i = item(SpaceLayout.title(l, count: count), #selector(menuLayout(_:)), on: l == s.layout)
+            let i = item(SpaceLayoutText.title(l, count: count), #selector(menuLayout(_:)), on: l == s.layout)
             i.representedObject = l.rawValue
             layoutMenu.addItem(i)
         }
         layout.submenu = layoutMenu
         menu.addItem(layout)
-        menu.addItem(item("Bigger" + shortcutHint("bigger"), #selector(menuBigger)))
-        menu.addItem(item("Smaller" + shortcutHint("smaller"), #selector(menuSmaller)))
-        menu.addItem(item("Nearer" + shortcutHint("nearer"), #selector(menuNearer)))
-        menu.addItem(item("Further" + shortcutHint("further"), #selector(menuFurther)))
-        menu.addItem(item("More curve" + shortcutHint("moreCurve"), #selector(menuMoreCurve)))
-        menu.addItem(item("Less curve" + shortcutHint("lessCurve"), #selector(menuLessCurve)))
+        menu.addItem(item(String(localized: "Bigger", comment: "Menu: bigger screens.") + shortcutHint("bigger"), #selector(menuBigger)))
+        menu.addItem(item(String(localized: "Smaller", comment: "Menu: smaller screens.") + shortcutHint("smaller"), #selector(menuSmaller)))
+        menu.addItem(item(String(localized: "Nearer", comment: "Menu: nearer screens.") + shortcutHint("nearer"), #selector(menuNearer)))
+        menu.addItem(item(String(localized: "Further", comment: "Menu: further screens.") + shortcutHint("further"), #selector(menuFurther)))
+        menu.addItem(item(String(localized: "More curve", comment: "Menu: more curve.") + shortcutHint("moreCurve"), #selector(menuMoreCurve)))
+        menu.addItem(item(String(localized: "Less curve", comment: "Menu: less curve.") + shortcutHint("lessCurve"), #selector(menuLessCurve)))
 
-        let tracking = NSMenuItem(title: "Tracking", action: nil, keyEquivalent: "")
+        let tracking = NSMenuItem(title: String(localized: "Tracking", comment: "Menu: tracking submenu."), action: nil, keyEquivalent: "")
         let trackingMenu = NSMenu()
         for m in TrackingMode.allCases {
-            let i = item(m.title, #selector(menuTracking(_:)), on: s.headTracking && m == s.trackingMode)
+            let i = item(m.localizedTitle, #selector(menuTracking(_:)), on: s.headTracking && m == s.trackingMode)
             i.representedObject = m.rawValue
             trackingMenu.addItem(i)
         }
         trackingMenu.addItem(.separator())
-        trackingMenu.addItem(item("Head tracking", #selector(menuHeadTracking), on: s.headTracking))
+        trackingMenu.addItem(item(String(localized: "Head tracking", comment: "Menu: head tracking switch."), #selector(menuHeadTracking), on: s.headTracking))
         tracking.submenu = trackingMenu
         menu.addItem(tracking)
 
-        let screens = NSMenuItem(title: "Screens", action: nil, keyEquivalent: "")
+        let screens = NSMenuItem(title: String(localized: "Screens", comment: "Menu: screens submenu."), action: nil, keyEquivalent: "")
         let screensMenu = NSMenu()
         for n in SpaceSettings.screensRange {
             let i = item("\(n)", #selector(menuScreens(_:)), on: n == s.screens)
@@ -1485,11 +1485,11 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         menu.addItem(screens)
 
         menu.addItem(.separator())
-        menu.addItem(item("Settings…", #selector(menuSettings), key: ","))
-        menu.addItem(item("Tour of Pocket XR", #selector(menuTour)))
-        menu.addItem(item("Send logs to Mike", #selector(menuSendLogs)))
+        menu.addItem(item(String(localized: L10n.menuSettings), #selector(menuSettings), key: ","))
+        menu.addItem(item(String(localized: L10n.menuTour), #selector(menuTour)))
+        menu.addItem(item(String(localized: "Send logs", comment: "Menu item that opens an email with the log."), #selector(menuSendLogs)))
         menu.addItem(.separator())
-        menu.addItem(item("Quit and put the glasses back", #selector(menuQuit), key: "q"))
+        menu.addItem(item(String(localized: L10n.menuQuit), #selector(menuQuit), key: "q"))
     }
 
     @objc private func menuPanel() { openControlPanel() }
@@ -1561,24 +1561,24 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         if let name = state.glassesName {
             var parts = [name]
             if window == nil {
-                parts.append("waiting for its display")
+                parts.append(String(localized: "waiting for its display", comment: "Menu status: the glasses' display is not ready."))
             } else {
                 if !state.screenRecordingAllowed {
-                    parts.append("allow Screen Recording to see your screens")
+                    parts.append(String(localized: "allow Screen Recording to see your screens", comment: "Menu status: Screen Recording is needed."))
                 } else if state.steady {
-                    parts.append("Steady mode")
+                    parts.append(String(localized: "Steady mode", comment: "Menu status: Steady mode is on."))
                 } else if state.trackingOn {
-                    parts.append("head tracking on")
+                    parts.append(String(localized: "head tracking on", comment: "Menu status: head tracking is on."))
                 } else if headPose != nil {
-                    parts.append("head tracking starting")
+                    parts.append(String(localized: "head tracking starting", comment: "Menu status: head tracking is starting."))
                 }
                 if state.stereo && !state.steady { parts.append("3D") }
                 parts.append("\(Int(state.fps.rounded())) fps")
             }
-            if state.busy { parts.append("changing settings…") }
+            if state.busy { parts.append(String(localized: "changing settings…", comment: "Menu status: the glasses' settings are changing.")) }
             line = parts.joined(separator: " · ")
         } else {
-            line = "Plug in your glasses."
+            line = String(localized: L10n.statusPlugInGlasses)
         }
         if line != state.statusLine { state.statusLine = line }
     }

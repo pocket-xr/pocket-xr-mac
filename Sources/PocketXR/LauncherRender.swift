@@ -104,7 +104,7 @@ enum LauncherRender {
         state.virtualScreens = 2
         state.launcherOpen = true
         let model = LauncherModel(store: store, state: state, actions: nil, samples: true)
-        model.locale = Locale(identifier: "en_GB")
+        model.locale = Locale.current
         var when = DateComponents()
         when.year = 2026; when.month = 11; when.day = 16; when.hour = 9; when.minute = 41
         model.now = Calendar(identifier: .gregorian).date(from: when) ?? Date(timeIntervalSince1970: 1_794_822_060)

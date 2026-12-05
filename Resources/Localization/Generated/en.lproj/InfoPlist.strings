@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Pocket XR</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Pocket XR watches your hands through your glasses' camera, to move the pointer and click when you pinch. The picture stays on your Mac.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Pocket XR is free software under the GNU GPL 3.0.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Pocket XR reads your glasses' head tracking over their USB cable, which macOS lists as a local network, and finds your PC for PC screens.</string>
+</dict>
+</plist>

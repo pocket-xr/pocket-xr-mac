@@ -201,7 +201,7 @@ struct LauncherPanelView: View {
         .contentShape(RoundedRectangle(cornerRadius: LauncherMetrics.radius, style: .continuous))
         .onTapGesture { model.menu = nil }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Launcher"))
+        .accessibilityLabel(Text(String(localized: "Launcher", comment: "Launcher accessibility label.")))
     }
 
     /// Dark glass that lets a little of the screen through, with light along its rim, strongest at the top.
@@ -262,12 +262,16 @@ struct LauncherWifiView: View {
             Image(systemName: on ? "wifi" : "wifi.slash")
                 .font(Font.system(size: 17, weight: .medium))
                 .foregroundColor(on ? Color.lookInk : Color.lookInk3)
-            Text(on ? "Wi-Fi" : "No Wi-Fi")
+            Text(on
+                ? String(localized: "Wi-Fi", comment: "Launcher: Wi-Fi is connected.")
+                : String(localized: "No Wi-Fi", comment: "Launcher: Wi-Fi is not connected."))
                 .font(Font.system(size: 17, weight: .regular))
                 .foregroundColor(on ? Color.lookInk2 : Color.lookInk3)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(on ? "Wi-Fi connected" : "Wi-Fi not connected"))
+        .accessibilityLabel(Text(on
+            ? String(localized: "Wi-Fi connected", comment: "Launcher: Wi-Fi is connected.")
+            : String(localized: "Wi-Fi not connected", comment: "Launcher: Wi-Fi is not connected.")))
     }
 }
 
@@ -288,7 +292,7 @@ struct LauncherBatteryView: View {
                     .font(Font.system(size: 13, weight: .medium))
                     .foregroundColor(Color.lookGood)
             }
-            Text("\(battery.percent)%")
+            Text(SettingsFormat.percent(Double(battery.percent) / 100))
                 .font(Font.system(size: 17, weight: .regular).monospacedDigit())
                 .foregroundColor(Color.lookInk)
             HStack(spacing: 2) {
@@ -308,7 +312,12 @@ struct LauncherBatteryView: View {
             .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 2 }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Battery \(battery.percent) percent\(battery.onMains ? ", plugged in" : "")"))
+        .accessibilityLabel(Text(String.localizedStringWithFormat(
+            battery.onMains
+                ? String(localized: "Battery %@, plugged in", comment: "Launcher: battery percentage while plugged in.")
+                : String(localized: "Battery %@", comment: "Launcher: battery percentage."),
+            SettingsFormat.percent(Double(battery.percent) / 100)
+        )))
     }
 }
 
@@ -418,7 +427,7 @@ struct LauncherSearchField: View {
                     .fill(Color.lookAccent)
                     .frame(width: 2, height: 22)
                 if !typing {
-                    Text("Search apps")
+                    Text(String(localized: "Search apps", comment: "Launcher: search field placeholder."))
                         .font(Font.system(size: 19, weight: .regular))
                         .foregroundColor(Color.lookInk3)
                         .padding(.leading, 3)
@@ -432,7 +441,7 @@ struct LauncherSearchField: View {
         .overlay(Capsule().strokeBorder(typing ? Color.lookAccent.opacity(0.75) : Color.lookRim, lineWidth: 1))
         .animation(Animation.lookEnter(Look.quick), value: typing)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Search apps"))
+        .accessibilityLabel(Text(String(localized: "Search apps", comment: "Launcher: search field accessibility label.")))
         .accessibilityValue(Text(model.query))
     }
 }
@@ -446,10 +455,16 @@ struct LauncherAppsArea: View {
     var body: some View {
         Group {
             if !model.scanned && model.apps.isEmpty {
-                LauncherLine(text: "Looking for apps", detail: nil)
+                LauncherLine(text: String(localized: "Looking for apps", comment: "Launcher: scanning for apps."), detail: nil)
             } else if model.searching {
                 if model.listed.isEmpty {
-                    LauncherLine(text: "No apps found", detail: "Nothing is called \u{201C}\(model.query)\u{201D}.")
+                    LauncherLine(
+                        text: String(localized: "No apps found", comment: "Launcher: no app matches the search."),
+                        detail: String.localizedStringWithFormat(
+                            String(localized: "Nothing is called “%@”.", comment: "Launcher: nothing matches the search."),
+                            model.query
+                        )
+                    )
                 } else {
                     LauncherGridView(model: model, rows: LauncherMetrics.searchRows, gap: LauncherMetrics.searchRowGap)
                 }
@@ -504,7 +519,7 @@ struct LauncherPinsRow: View {
         let width: CGFloat = LauncherMetrics.pinCell(count: pins.count)
         return HStack(spacing: 0) {
             if pins.isEmpty {
-                Text("Right-click an app to pin it here.")
+                Text(String(localized: "Right-click an app to pin it here.", comment: "Launcher: how to pin an app."))
                     .font(Font.system(size: 16, weight: .regular))
                     .foregroundColor(Color.lookInk3)
             } else {
@@ -647,7 +662,11 @@ struct LauncherDots: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(LauncherPressStyle())
-                    .accessibilityLabel(Text("Page \(p + 1) of \(pages)"))
+                    .accessibilityLabel(Text(String.localizedStringWithFormat(
+                        String(localized: "Page %1$lld of %2$lld", comment: "Launcher: page number."),
+                        p + 1,
+                        pages
+                    )))
                 }
             }
         }

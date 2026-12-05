@@ -104,8 +104,8 @@ struct TourWords: View {
         let target = actions
         var buttons: [TourAction] = []
         if !allowed {
-            buttons.append(TourAction(id: TourCopy.recordingAllow, primary: true, run: { target.target?.requestScreenRecording() }))
-            buttons.append(TourAction(id: TourCopy.recordingSettings, primary: false, run: { target.target?.openScreenRecordingSettings() }))
+            buttons.append(TourAction(id: "recording.allow", title: TourCopy.recordingAllow, primary: true, run: { target.target?.requestScreenRecording() }))
+            buttons.append(TourAction(id: "recording.settings", title: TourCopy.recordingSettings, primary: false, run: { target.target?.openScreenRecordingSettings() }))
         }
         return TourSetupRow(
             done: allowed,
@@ -549,9 +549,10 @@ struct TourRule: View {
     }
 }
 
-/// A button of a checklist row. Its label is its id.
+/// A button of a checklist row. Its id is stable across languages; its title is the localizable label.
 struct TourAction: Identifiable {
     let id: String
+    let title: String
     let primary: Bool
     let run: () -> Void
 }
@@ -663,7 +664,7 @@ struct TourSetupRow: View {
     private var buttons: some View {
         HStack(spacing: 8) {
             ForEach(actions) { action in
-                Button(action.id, action: action.run)
+                Button(action.title, action: action.run)
                     .buttonStyle(TourPillStyle(primary: action.primary, height: 30, minWidth: 0))
             }
         }
@@ -748,7 +749,10 @@ struct TourKeys: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color.lookGlassHover))
-            .accessibilityLabel(Text("Shortcut \(text)"))
+            .accessibilityLabel(Text(String.localizedStringWithFormat(
+                String(localized: "Shortcut %@", comment: "Tour: a keyboard shortcut; %@ are its keys."),
+                text
+            )))
     }
 }
 
@@ -923,6 +927,7 @@ struct TourLayoutChoice: View {
                 .font(Font.system(size: 12, weight: .medium))
                 .foregroundColor(on ? Color.white : Color.lookInk2)
                 .lineLimit(1)
+                .minimumScaleFactor(0.65)
                 .frame(maxWidth: .infinity, minHeight: 28)
                 .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(on ? Color.lookAccent : Color.clear))
                 .contentShape(Rectangle())

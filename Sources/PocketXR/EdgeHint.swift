@@ -44,7 +44,7 @@ private struct EdgeHintView: View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduced)) { time in
             let t = time.date.timeIntervalSinceReferenceDate
             HStack(spacing: 10) {
-                Text("Floating screens")
+                Text(String(localized: "Floating screens", comment: "Edge hint: the floating screens are past this edge."))
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Color.white.opacity(0.92))
                 HStack(spacing: 1) {
@@ -68,7 +68,7 @@ private struct EdgeHintView: View {
                     .stroke(Color.lookAccent.opacity(0.55), lineWidth: 1)
             )
         }
-        .accessibilityLabel("Your floating screens are past the right edge of this screen")
+        .accessibilityLabel(String(localized: "Your floating screens are past the right edge of this screen", comment: "Edge hint accessibility label."))
     }
 
     /// Three chevrons lit one after the other, left to right, every 1.4 s: a quiet "this way".

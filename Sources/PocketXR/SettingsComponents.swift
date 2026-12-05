@@ -419,7 +419,8 @@ struct SettingsSliderRow: View {
             Text(title)
                 .font(Font.lookLine)
                 .foregroundColor(Color.lookInk)
-                .frame(width: 150, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minWidth: 150, alignment: .leading)
             SettingsSlider(value: $value, range: range, step: step, label: title, valueText: valueText)
             Text(valueText)
                 .font(Font.system(size: 14, weight: .regular).monospacedDigit())
@@ -515,6 +516,7 @@ struct SettingsSegment: View {
             .font(Font.system(size: 13, weight: selected ? .medium : .regular))
             .foregroundColor(selected ? Color.lookPage : Color.lookInk)
             .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .padding(.horizontal, 12)
             .frame(minWidth: 36, minHeight: 28)
             .background(highlight)
@@ -776,16 +778,16 @@ struct SettingsKeys: View {
     static func spoken(_ keys: String) -> String {
         let words: [String] = caps(keys).map { c -> String in
             switch c {
-            case "⌃": return "Control"
-            case "⌥": return "Option"
-            case "⌘": return "Command"
-            case "⇧": return "Shift"
-            case "=": return "equals"
-            case "-": return "minus"
-            case "]": return "right bracket"
-            case "[": return "left bracket"
-            case ".": return "full stop"
-            case ",": return "comma"
+            case "⌃": return String(localized: "Control", comment: "VoiceOver name of the Control key.")
+            case "⌥": return String(localized: "Option", comment: "VoiceOver name of the Option key.")
+            case "⌘": return String(localized: "Command", comment: "VoiceOver name of the Command key.")
+            case "⇧": return String(localized: "Shift", comment: "VoiceOver name of the Shift key.")
+            case "=": return String(localized: "equals", comment: "VoiceOver name of the equals key.")
+            case "-": return String(localized: "minus", comment: "VoiceOver name of the minus key.")
+            case "]": return String(localized: "right bracket", comment: "VoiceOver name of the right bracket key.")
+            case "[": return String(localized: "left bracket", comment: "VoiceOver name of the left bracket key.")
+            case ".": return String(localized: "full stop", comment: "VoiceOver name of the full stop key.")
+            case ",": return String(localized: "comma", comment: "VoiceOver name of the comma key.")
             default: return c
             }
         }

@@ -133,7 +133,11 @@ struct HandCalibrationView: View {
                     .fill(Color.white)
                     .frame(width: 7 * unit, height: 7 * unit)
             }
-            .accessibilityLabel(Text("Dot \(i + 1) of \(total)"))
+            .accessibilityLabel(Text(String.localizedStringWithFormat(
+                String(localized: "Dot %1$lld of %2$lld", comment: "Hand calibration: which dot is lit."),
+                i + 1,
+                total
+            )))
         } else if i < step {
             // Done: a quiet tick where the dot was.
             ZStack {
@@ -156,7 +160,7 @@ struct HandCalibrationView: View {
 
     private func words(unit: CGFloat) -> some View {
         VStack(spacing: 14 * unit) {
-            Text("Point at the dot and pinch")
+            Text(String(localized: "Point at the dot and pinch", comment: "Hand calibration: instruction."))
                 .font(Font.system(size: 40 * unit, weight: .medium))
                 .foregroundColor(Color.lookInk)
             HStack(spacing: 10 * unit) {
@@ -167,11 +171,15 @@ struct HandCalibrationView: View {
                             .frame(width: (i == step ? 30 : 14) * unit, height: 6 * unit)
                     }
                 }
-                Text("\(min(step + 1, total)) of \(total)")
+                Text(String.localizedStringWithFormat(
+                    String(localized: "%1$lld of %2$lld", comment: "Hand calibration: dot number and total."),
+                    min(step + 1, total),
+                    total
+                ))
                     .font(Font.system(size: 20 * unit, weight: .medium).monospacedDigit())
                     .foregroundColor(Color.lookInk2)
             }
-            Text("Hold your hand so it covers the dot, then touch thumb and first finger together. Go by your hand, not by the pointer: the pointer may be off until this is done.")
+            Text(String(localized: "Hold your hand so it covers the dot, then touch thumb and first finger together. Go by your hand, not by the pointer: the pointer may be off until this is done.", comment: "Hand calibration: how to pinch the dot."))
                 .font(Font.system(size: 20 * unit, weight: .regular))
                 .foregroundColor(Color.lookInk2)
                 .multilineTextAlignment(.center)
@@ -185,7 +193,7 @@ struct HandCalibrationView: View {
     private func cancel(unit: CGFloat) -> some View {
         VStack(spacing: 12 * unit) {
             Button(action: onCancel) {
-                Text("Cancel")
+                Text(String(localized: "Cancel", comment: "Hand calibration: cancel button."))
                     .font(Font.system(size: 20 * unit, weight: .medium))
                     .foregroundColor(Color.lookInk)
                     .padding(.horizontal, 30 * unit)
@@ -197,7 +205,7 @@ struct HandCalibrationView: View {
             .buttonStyle(SettingsPressStyle())
             .focusEffectDisabled()
             .onHover { cancelHover = $0 }
-            Text("Click Cancel with the trackpad. It also stops by itself after 30 seconds without a pinch.")
+            Text(String(localized: "Click Cancel with the trackpad. It also stops by itself after 30 seconds without a pinch.", comment: "Hand calibration: how to cancel."))
                 .font(Font.system(size: 16 * unit, weight: .regular))
                 .foregroundColor(Color.lookInk3)
         }

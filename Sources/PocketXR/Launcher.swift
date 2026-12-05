@@ -14,14 +14,14 @@ enum LauncherButton: CaseIterable {
 
     var title: String {
         switch self {
-        case .recentre: return "Recentre"
-        case .steady: return "Steady"
+        case .recentre: return String(localized: "Recentre", comment: "Launcher: recentre button.")
+        case .steady: return String(localized: "Steady", comment: "Launcher: Steady mode button.")
         case .depth: return "3D"
-        case .pocket: return "Pocket mode"
-        case .hands: return "Hands"
-        case .pcScreen: return "Other computer"
-        case .controlPanel: return "Control panel"
-        case .settings: return "Settings"
+        case .pocket: return String(localized: "Pocket mode", comment: "Launcher: Pocket mode button.")
+        case .hands: return String(localized: "Hands", comment: "Launcher: hand tracking button.")
+        case .pcScreen: return String(localized: L10n.launcherOtherComputer)
+        case .controlPanel: return String(localized: L10n.launcherControlPanel)
+        case .settings: return String(localized: "Settings", comment: "Launcher: opens Settings.")
         }
     }
 
@@ -153,11 +153,14 @@ final class LauncherModel: ObservableObject {
 
     /// The hint at the bottom, with the launcher's own shortcut when shortcuts are on.
     var hint: String {
-        var text: String = "Type to search  ·  Return opens  ·  Esc closes"
-        if store.s.shortcuts, let keys = Shortcut.all.first(where: { $0.id == "launcher" })?.keys {
-            text += "  ·  \(keys) shows or hides this"
+        let base = String(localized: "Type to search  ·  Return opens  ·  Esc closes", comment: "Launcher: hint at the bottom.")
+        guard store.s.shortcuts, let keys = Shortcut.all.first(where: { $0.id == "launcher" })?.keys else {
+            return base
         }
-        return text
+        return base + "  ·  " + String.localizedStringWithFormat(
+            String(localized: "%@ shows or hides this", comment: "Launcher: the shortcut that toggles the launcher."),
+            keys
+        )
     }
 
     // MARK: opening and the Mac's state
@@ -397,7 +400,7 @@ final class LauncherModel: ObservableObject {
                 added = LauncherPins.adding(app.path, to: there, limit: limit)
             }
             if added.result == .full {
-                say("Ten apps are pinned. Unpin one first.")
+                say(String(localized: "Ten apps are pinned. Unpin one first.", comment: "Launcher: no room for another pinned app."))
                 return
             }
             s.pinnedApps = added.pins

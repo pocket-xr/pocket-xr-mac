@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Pocket XR</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Pocket XR observe vos mains à travers la caméra de vos lunettes, pour déplacer le pointeur et cliquer quand vous pincez. L’image reste sur votre Mac.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Pocket XR est un logiciel libre placé sous licence GNU GPL 3.0.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Pocket XR lit le suivi de tête de vos lunettes par leur câble USB, que macOS considère comme un réseau local, et trouve votre PC pour les écrans PC.</string>
+</dict>
+</plist>

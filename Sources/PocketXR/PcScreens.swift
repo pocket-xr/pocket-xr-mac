@@ -33,14 +33,15 @@ final class PcScreens {
     /// the attempt ends.
     func openNext(screens: [VirtualDisplays.Screen], preferred: Int, say: @escaping (String) -> Void, done: @escaping () -> Void) {
         guard !busy else {
-            say("A PC screen is on its way.")
+            say(String(localized: "A PC screen is on its way.", comment: "PC screens: a screen is already being opened."))
             return
         }
         let used = Set(open.map(\.displayID))
         let order = screens.indices.sorted { a, b in (a == preferred ? 0 : 1, a) < (b == preferred ? 0 : 1, b) }
         guard let index = order.first(where: { !used.contains(screens[$0].id) }) else {
-            say(screens.count < ScreenLimit.most ? "Every floating screen shows a PC screen. Add a floating screen in Settings for another."
-                : "Every floating screen shows a PC screen.")
+            say(screens.count < ScreenLimit.most
+                ? String(localized: "Every floating screen shows a PC screen. Add a floating screen in Settings for another.", comment: "PC screens: all floating screens are used.")
+                : String(localized: "Every floating screen shows a PC screen.", comment: "PC screens: all floating screens are used and no more can be added."))
             return
         }
         let target = screens[index]
@@ -73,7 +74,7 @@ final class PcScreens {
     }
 
     private func find(target: VirtualDisplays.Screen, index: Int, say: @escaping (String) -> Void, done: @escaping () -> Void) {
-        say("Looking for your PC…")
+        say(String(localized: "Looking for your PC…", comment: "PC screens: looking for the PC."))
         let running = open.map(\.host.moonlightAddress)
         // mDNS needs the main thread's run loop; the PC helper's broadcast and everything after run on a worker.
         let finder = PcFinder()
@@ -115,10 +116,10 @@ final class PcScreens {
     private func askToInstall() -> Bool {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
-        alert.messageText = "Install Moonlight?"
-        alert.informativeText = "Pocket XR shows your PC's screens with Moonlight, a free app (moonlight-stream.org). Pocket XR can download it from its makers on GitHub and put it in your Applications folder. It takes a minute."
-        alert.addButton(withTitle: "Install")
-        alert.addButton(withTitle: "Not now")
+        alert.messageText = String(localized: "Install Moonlight?", comment: "PC screens: asks to install Moonlight.")
+        alert.informativeText = String(localized: "Pocket XR shows your PC's screens with Moonlight, a free app (moonlight-stream.org). Pocket XR can download it from its makers on GitHub and put it in your Applications folder. It takes a minute.", comment: "PC screens: what installing Moonlight does.")
+        alert.addButton(withTitle: String(localized: "Install", comment: "PC screens: install Moonlight."))
+        alert.addButton(withTitle: String(localized: "Not now", comment: "PC screens: do not install Moonlight now."))
         guard alert.runModal() == .alertFirstButtonReturn else {
             plog("PC screens: Moonlight not installed (Not now)")
             return false
@@ -130,10 +131,10 @@ final class PcScreens {
         plog("Moonlight: not installed: \(why)")
         NSApp.activate(ignoringOtherApps: true)
         let a = NSAlert()
-        a.messageText = "Moonlight was not installed"
-        a.informativeText = why + " You can install it yourself from moonlight-stream.org."
-        a.addButton(withTitle: "Open moonlight-stream.org")
-        a.addButton(withTitle: "Close")
+        a.messageText = String(localized: "Moonlight was not installed", comment: "PC screens: Moonlight installation failed.")
+        a.informativeText = why + " " + String(localized: "You can install it yourself from moonlight-stream.org.", comment: "PC screens: where to install Moonlight manually.")
+        a.addButton(withTitle: String(localized: "Open moonlight-stream.org", comment: "PC screens: opens the Moonlight download page."))
+        a.addButton(withTitle: String(localized: "Close", comment: "PC screens: closes the alert."))
         if a.runModal() == .alertFirstButtonReturn, let u = URL(string: Moonlight.downloadPage) { NSWorkspace.shared.open(u) }
     }
 
@@ -171,7 +172,7 @@ final class PcScreens {
         let pcs = PcScreenPick.byPc(hosts)
         guard !pcs.isEmpty else {
             return .failure(Trouble(
-                words: "No other computer found. On it, start Apollo (or Pocket XR for Windows), on the same network as this Mac.",
+                words: String(localized: "No other computer found. On it, start Apollo (or Pocket XR for Windows), on the same network as this Mac.", comment: "PC screens: no PC found."),
                 log: "no Apollo or Sunshine found (mDNS \(mdns.count), PC helper \(pc == nil ? "none" : "found"))"))
         }
         let last = UserDefaults.standard.string(forKey: lastPcKey)
@@ -181,8 +182,8 @@ final class PcScreens {
         guard let host = PcScreenPick.next(of: chosen.instances, used: running) else {
             return .failure(Trouble(
                 words: chosen.instances.count == 1
-                    ? "\(chosen.name) gives one PC screen. For more, choose Set up PC screens in the Pocket XR PC helper there."
-                    : "Every screen \(chosen.name) gives is open.",
+                    ? String.localizedStringWithFormat(String(localized: "%@ gives one PC screen. For more, choose Set up PC screens in the Pocket XR PC helper there.", comment: "PC screens: the PC offers one screen."), chosen.name)
+                    : String.localizedStringWithFormat(String(localized: "Every screen %@ gives is open.", comment: "PC screens: every screen the PC offers is open."), chosen.name),
                 log: "every Apollo on \(chosen.name) is in use"))
         }
         let helperHere = (pc?.address == chosen.address) ? pc : nil
@@ -194,7 +195,7 @@ final class PcScreens {
         for h in toCheck {
             var names = Moonlight.apps(h).names
             if names.isEmpty {
-                say("Pairing with \(chosen.name)…")
+                say(String.localizedStringWithFormat(String(localized: "Pairing with %@…", comment: "PC screens: pairing with the PC."), chosen.name))
                 if let trouble = pair(h, pcName: chosen.name, helper: helperHere, say: say) {
                     if h == host { return .failure(trouble) }
                     plog("PC screens: \(h.moonlightAddress) not paired: \(trouble.log)")
@@ -206,8 +207,9 @@ final class PcScreens {
             if h == host { appsOfHost = names }
         }
         guard let app = MoonlightCommand.app(from: appsOfHost) else {
-            return .failure(Trouble(words: "\(chosen.name) did not let this Mac in. Try again, or pair in Moonlight.",
-                                    log: "\(host.moonlightAddress): still no app list after pairing"))
+            return .failure(Trouble(
+                words: String.localizedStringWithFormat(String(localized: "%@ did not let this Mac in. Try again, or pair in Moonlight.", comment: "PC screens: pairing failed."), chosen.name),
+                log: "\(host.moonlightAddress): still no app list after pairing"))
         }
         // A Mac or Linux PC's helper makes a virtual screen per stream: readied at this size before Moonlight
         // connects (its Sunshine checks its encoder on that screen first). The Windows helper refuses it; Apollo
@@ -227,7 +229,7 @@ final class PcScreens {
         var g = SystemRandomNumberGenerator()
         let pin = MoonlightCommand.pin(using: &g)
         guard let process = Moonlight.start(MoonlightCommand.pair(host, pin: pin), label: "Moonlight pair \(host.moonlightAddress)") else {
-            return Trouble(words: "Moonlight did not start.", log: "Moonlight pair did not start")
+            return Trouble(words: String(localized: "Moonlight did not start.", comment: "PC screens: Moonlight could not start."), log: "Moonlight pair did not start")
         }
         defer { if process.isRunning { process.terminate() } }
         // Moonlight has to be waiting at its PIN step before Apollo takes the PIN (the helper retries for 10 s).
@@ -237,7 +239,7 @@ final class PcScreens {
             let helper = PcHelper()
             var allowed = helper.knows(pc)
             if !allowed {
-                say("Click Yes on \(pc.name) to let this Mac in.")
+                say(String.localizedStringWithFormat(String(localized: "Click Yes on %@ to let this Mac in.", comment: "PC screens: allow the Mac on the PC."), pc.name))
                 allowed = helper.pair(pc)
             }
             if allowed {
@@ -249,7 +251,12 @@ final class PcScreens {
             }
         }
         if !typed {
-            say("Type \(pin) on \(pcName), in Apollo's page (https://localhost:\(host.port + 1)/pin).")
+            say(String.localizedStringWithFormat(
+                String(localized: "Type %1$@ on %2$@, in Apollo's page (https://localhost:%3$lld/pin).", comment: "PC screens: type the PIN on the PC."),
+                pin,
+                pcName,
+                host.port + 1
+            ))
         }
         // Moonlight ends by itself once paired (or after its own message, which is left to it a moment).
         let deadline = Date().addingTimeInterval(typed ? 20 : 120)
@@ -267,10 +274,10 @@ final class PcScreens {
         let args = MoonlightCommand.stream(ready.host, app: ready.app, width: target.width, height: target.height, fps: 60)
         plog("\(label): Moonlight \(args.joined(separator: " ")) on floating screen \(index + 1)")
         guard let p = Moonlight.start(args, label: label) else {
-            say("Moonlight did not start.")
+            say(String(localized: "Moonlight did not start.", comment: "PC screens: Moonlight could not start."))
             return
         }
-        say("Opening \(ready.pcName)…")
+        say(String.localizedStringWithFormat(String(localized: "Opening %@…", comment: "PC screens: opening the PC screen."), ready.pcName))
         let id = target.id
         p.terminationHandler = { [weak self] proc in
             DispatchQueue.main.async {

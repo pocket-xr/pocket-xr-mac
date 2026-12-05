@@ -193,7 +193,14 @@ extension TourScenes {
     // ---- 7. Always in your menu bar ----
 
     /// The menu's rows as the picture shows them (the last is the one the words name).
-    static let menuRows: [String] = ["Recentre", "Layout", "Settings…", "Tour of Pocket XR", "Send logs to Mike", "Quit and put the glasses back"]
+    static let menuRows: [String] = [
+        String(localized: "Recentre", comment: "Tour picture: menu row."),
+        String(localized: "Layout", comment: "Tour picture: menu row."),
+        String(localized: "Settings…", comment: "Tour picture: menu row."),
+        String(localized: "Tour of Pocket XR", comment: "Tour picture: menu row."),
+        String(localized: "Send logs", comment: "Tour picture: menu row."),
+        String(localized: L10n.menuQuit),
+    ]
 
     static func menu(_ g: GraphicsContext, _ s: TourStage, t: Double) {
         let loop: Double = Tour.menuLoop

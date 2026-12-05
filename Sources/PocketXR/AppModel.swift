@@ -97,7 +97,7 @@ final class AppState: ObservableObject {
     @Published var pointerVisitedScreen = false
     @Published var recentred = false
     /// One line saying where things stand, as the menu shows it.
-    @Published var statusLine = "Plug in your glasses."
+    @Published var statusLine = String(localized: L10n.statusPlugInGlasses)
     /// The screen count or text sharpness was changed and needs Pocket XR opened again.
     @Published var needsRestart = false
     /// The screens as they are drawn now: where each sits in the Space (moved by hand included), one per screen.
@@ -232,20 +232,20 @@ struct Shortcut: Identifiable {
     var changed: Bool { chosen != nil }
 
     static let all: [Shortcut] = [
-        Shortcut(id: "recentre", title: "Recentre", keys: "⌃⌥R", keyCode: 15),
-        Shortcut(id: "steady", title: "Steady mode", keys: "⌃⌥S", keyCode: 1),
-        Shortcut(id: "bigger", title: "Bigger", keys: "⌃⌥=", keyCode: 24),
-        Shortcut(id: "smaller", title: "Smaller", keys: "⌃⌥-", keyCode: 27),
-        Shortcut(id: "nearer", title: "Nearer", keys: "⌃⌥]", keyCode: 30),
-        Shortcut(id: "further", title: "Further", keys: "⌃⌥[", keyCode: 33),
-        Shortcut(id: "moreCurve", title: "More curve", keys: "⌃⌥.", keyCode: 47),
-        Shortcut(id: "lessCurve", title: "Less curve", keys: "⌃⌥,", keyCode: 43),
-        Shortcut(id: "layout", title: "Next layout", keys: "⌃⌥L", keyCode: 37),
-        Shortcut(id: "depth", title: "3D on or off", keys: "⌃⌥D", keyCode: 2),
-        Shortcut(id: "pointer", title: "Pointer to the screen I look at", keys: "⌃⌥P", keyCode: 35),
-        Shortcut(id: "launcher", title: "Launcher", keys: "⌃⌥Space", keyCode: 49),
-        Shortcut(id: "pocket", title: "Pocket mode", keys: "⌃⌥K", keyCode: 40),
-        Shortcut(id: "hands", title: "Hand tracking", keys: "⌃⌥H", keyCode: 4),
+        Shortcut(id: "recentre", title: String(localized: "Recentre", comment: "Keyboard shortcut title."), keys: "⌃⌥R", keyCode: 15),
+        Shortcut(id: "steady", title: String(localized: "Steady mode", comment: "Keyboard shortcut title."), keys: "⌃⌥S", keyCode: 1),
+        Shortcut(id: "bigger", title: String(localized: "Bigger", comment: "Keyboard shortcut title."), keys: "⌃⌥=", keyCode: 24),
+        Shortcut(id: "smaller", title: String(localized: "Smaller", comment: "Keyboard shortcut title."), keys: "⌃⌥-", keyCode: 27),
+        Shortcut(id: "nearer", title: String(localized: "Nearer", comment: "Keyboard shortcut title."), keys: "⌃⌥]", keyCode: 30),
+        Shortcut(id: "further", title: String(localized: "Further", comment: "Keyboard shortcut title."), keys: "⌃⌥[", keyCode: 33),
+        Shortcut(id: "moreCurve", title: String(localized: "More curve", comment: "Keyboard shortcut title."), keys: "⌃⌥.", keyCode: 47),
+        Shortcut(id: "lessCurve", title: String(localized: "Less curve", comment: "Keyboard shortcut title."), keys: "⌃⌥,", keyCode: 43),
+        Shortcut(id: "layout", title: String(localized: "Next layout", comment: "Keyboard shortcut title."), keys: "⌃⌥L", keyCode: 37),
+        Shortcut(id: "depth", title: String(localized: "3D on or off", comment: "Keyboard shortcut title."), keys: "⌃⌥D", keyCode: 2),
+        Shortcut(id: "pointer", title: String(localized: "Pointer to the screen I look at", comment: "Keyboard shortcut title."), keys: "⌃⌥P", keyCode: 35),
+        Shortcut(id: "launcher", title: String(localized: "Launcher", comment: "Keyboard shortcut title."), keys: "⌃⌥Space", keyCode: 49),
+        Shortcut(id: "pocket", title: String(localized: "Pocket mode", comment: "Keyboard shortcut title."), keys: "⌃⌥K", keyCode: 40),
+        Shortcut(id: "hands", title: String(localized: "Hand tracking", comment: "Keyboard shortcut title."), keys: "⌃⌥H", keyCode: 4),
     ]
 }
 
@@ -292,7 +292,7 @@ enum ShortcutChoices {
 enum ShortcutKeyName {
     static func name(keyCode: UInt16, characters: String?) -> String {
         switch keyCode {
-        case 49: return "Space"
+        case 49: return String(localized: "Space", comment: "The Space key's name in a shortcut.")
         case 36: return "↩"
         case 48: return "⇥"
         case 51: return "⌫"
@@ -315,7 +315,13 @@ enum ShortcutKeyName {
         case 111: return "F12"
         default:
             let text: String = (characters ?? "").trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-            return text.isEmpty ? "key \(keyCode)" : text
+            if text.isEmpty {
+                return String.localizedStringWithFormat(
+                    String(localized: "key %lld", comment: "A keyboard key with no printable character, by key code."),
+                    Int(keyCode)
+                )
+            }
+            return text
         }
     }
 

@@ -236,7 +236,7 @@ struct ControlPanelStatus: View {
     @ObservedObject var state: AppState
 
     private var title: String {
-        state.glassesName ?? "Plug in your glasses"
+        state.glassesName ?? String(localized: "Plug in your glasses", comment: "Control panel status: no glasses are plugged in.")
     }
 
     /// The status line without what the title already says: it starts with the glasses' name, and with no glasses
@@ -254,10 +254,10 @@ struct ControlPanelStatus: View {
 
     private var spoken: String {
         var parts = [String]()
-        parts.append(state.glassesName ?? "No glasses")
+        parts.append(state.glassesName ?? String(localized: "No glasses", comment: "Control panel status: no glasses are plugged in."))
         if let line { parts.append(line) }
         if state.stereo { parts.append("3D") }
-        if state.steady { parts.append("Steady mode") }
+        if state.steady { parts.append(String(localized: "Steady mode", comment: "Control panel status: Steady mode is on.")) }
         return parts.joined(separator: ", ")
     }
 
@@ -283,7 +283,7 @@ struct ControlPanelStatus: View {
         .padding(.horizontal, 4)
         .padding(.bottom, 2)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Status"))
+        .accessibilityLabel(Text(String(localized: "Status", comment: "Control panel status accessibility label.")))
         .accessibilityValue(Text(spoken))
     }
 }
@@ -312,7 +312,7 @@ struct ControlPanelSpaceCard: View {
     var body: some View {
         SettingsCard {
             if state.steady {
-                Text("In Steady mode the glasses show your screens side by side on one flat picture. Change their size here. Turn Steady mode off for 3D, layouts, distance and curve.")
+                Text(String(localized: "In Steady mode the glasses show your screens side by side on one flat picture. Change their size here. Turn Steady mode off for 3D, layouts, distance and curve.", comment: "Control panel: explanation while Steady mode is on."))
                     .font(Font.lookNote)
                     .foregroundColor(Color.lookInk2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -321,20 +321,20 @@ struct ControlPanelSpaceCard: View {
                     .padding(.top, 10)
                     .padding(.bottom, 2)
                 ControlPanelSliderRow(
-                    "Size",
+                    String(localized: "Size", comment: "Control panel: size slider."),
                     value: $store.s.steadyZoom,
                     range: SpaceSettings.steadyZoomRange,
                     step: 0.05,
                     valueText: "\(Int((store.s.steadyZoom * 100).rounded())) %"
                 )
                 ControlPanelSliderRow(
-                    "Screen gap",
+                    String(localized: "Gap", comment: "Control panel: gap between screens in Steady mode."),
                     value: $store.s.steadyGapDeg,
                     range: SpaceSettings.steadyGapRange,
                     step: 0.1,
                     valueText: String(format: "%.1f°", store.s.steadyGapDeg)
                 )
-                .help("The space between screens in Steady mode.")
+                .help(String(localized: "The space between screens in Steady mode.", comment: "Control panel: help for the screen gap slider."))
             } else {
                 // Arrangement, layout, size, distance and curve do nothing in Steady mode, so they are not shown
                 // there: the panel stays short enough for a laptop's screen.
@@ -354,11 +354,17 @@ struct ControlPanelSpaceCard: View {
         let saved: [SpacePreset] = store.s.presets
         let current: SpacePreset? = saved.first(where: { store.s.matches($0) })
         return HStack(alignment: .center, spacing: 8) {
-            Text("Arrangement")
+            Text(String(localized: "Arrangement", comment: "Control panel: saved arrangement picker."))
                 .font(Font.lookLine)
                 .foregroundColor(Color.lookInk)
             Spacer(minLength: 8)
-            ControlPanelArrangementPicker(store: store, actions: actions, title: current?.name ?? (saved.isEmpty ? "Save or load" : "Not saved"))
+            ControlPanelArrangementPicker(
+                store: store,
+                actions: actions,
+                title: current?.name ?? (saved.isEmpty
+                    ? String(localized: "Save or load", comment: "Control panel: no saved arrangements.")
+                    : String(localized: "Not saved", comment: "Control panel: the current arrangement is not saved."))
+            )
         }
         .padding(.horizontal, 16)
         .frame(height: 40)
@@ -369,8 +375,8 @@ struct ControlPanelSpaceCard: View {
         return ControlPanelSegmented(
             selection: $store.s.layout,
             values: SpaceLayout.choices(count: n),
-            label: "Layout",
-            title: { SpaceLayout.title($0, count: n) }
+            label: String(localized: "Layout", comment: "Control panel: layout picker accessibility label."),
+            title: { SpaceLayoutText.title($0, count: n) }
         )
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
@@ -379,21 +385,21 @@ struct ControlPanelSpaceCard: View {
     private var sliders: some View {
         VStack(alignment: .leading, spacing: 0) {
             ControlPanelSliderRow(
-                "Size",
+                String(localized: "Size", comment: "Control panel: size slider."),
                 value: $store.s.widthDeg,
                 range: SpaceSettings.widthRange,
                 step: 1,
                 valueText: SettingsFormat.degrees(store.s.widthDeg)
             )
             ControlPanelSliderRow(
-                "Distance",
+                String(localized: "Distance", comment: "Control panel: distance slider."),
                 value: $store.s.distance,
                 range: SpaceSettings.distanceRange,
                 step: 0.1,
                 valueText: SettingsFormat.metres(store.s.distance)
             )
             ControlPanelSliderRow(
-                "Curve",
+                String(localized: "Curve", comment: "Control panel: curve slider."),
                 value: $store.s.curve,
                 range: SpaceSettings.curveRange,
                 step: 0.05,
@@ -411,7 +417,7 @@ struct ControlPanelSpaceCard: View {
                 .fill(Color.white.opacity(0.08))
                 .frame(width: 1, height: 24)
             ControlPanelSwitch(
-                title: "Steady mode",
+                title: String(localized: "Steady mode", comment: "Control panel: Steady mode switch."),
                 isOn: steadyBinding,
                 enabled: state.steadyAvailable && state.linkOpen
             )
@@ -552,8 +558,7 @@ struct ControlPanelSegment: View {
             .font(Font.system(size: 12.5, weight: selected ? .medium : .regular))
             .foregroundColor(selected ? Color.lookPage : Color.lookInk)
             .lineLimit(1)
-            // Never narrower than its words; what width is left over is shared out.
-            .fixedSize()
+            .minimumScaleFactor(0.65)
             .padding(.horizontal, 7)
             .frame(maxWidth: .infinity, minHeight: 28)
             .background(highlight)
@@ -589,16 +594,16 @@ struct ControlPanelFooter: View {
         VStack(alignment: .leading, spacing: 8) {
             // What lives in the glasses: the launcher on a floating screen, the Mac's screen dark, hands.
             HStack(alignment: .center, spacing: 8) {
-                SettingsButton("Launcher", symbol: "square.grid.3x3") { actions.target?.toggleLauncher() }
-                SettingsButton("Pocket mode", symbol: "lock") { actions.target?.setPocketMode(true) }
-                SettingsButton("Hands", symbol: "hand.point.up.left") { actions.target?.setHands(true) }
+                SettingsButton(String(localized: "Launcher", comment: "Control panel footer: opens the launcher."), symbol: "square.grid.3x3") { actions.target?.toggleLauncher() }
+                SettingsButton(String(localized: "Pocket mode", comment: "Control panel footer: turns on Pocket mode."), symbol: "lock") { actions.target?.setPocketMode(true) }
+                SettingsButton(String(localized: "Hands", comment: "Control panel footer: starts hand tracking."), symbol: "hand.point.up.left") { actions.target?.setHands(true) }
                 Spacer(minLength: 0)
             }
             HStack(alignment: .center, spacing: 8) {
-                SettingsButton("Settings…", symbol: "gearshape") { actions.target?.openSettings() }
-                SettingsButton("Tour") { actions.target?.openTour() }
+                SettingsButton(String(localized: "Settings…", comment: "Control panel footer: opens Settings."), symbol: "gearshape") { actions.target?.openSettings() }
+                SettingsButton(String(localized: "Tour", comment: "Control panel footer: opens the tour.")) { actions.target?.openTour() }
                 Spacer(minLength: 8)
-                SettingsButton("Quit") { actions.target?.quit() }
+                SettingsButton(String(localized: "Quit", comment: "Control panel footer: quits Pocket XR.")) { actions.target?.quit() }
             }
         }
     }
@@ -632,7 +637,10 @@ struct ControlPanelArrangementPicker: View {
         }
         .buttonStyle(.plain)
         .onHover { hover = $0 }
-        .accessibilityLabel(Text("Saved arrangements: \(title)"))
+        .accessibilityLabel(Text(String.localizedStringWithFormat(
+            String(localized: "Saved arrangements: %@", comment: "Control panel: saved arrangements accessibility label."),
+            title
+        )))
         .popover(isPresented: $open, arrowEdge: .bottom) { list }
     }
 
@@ -640,7 +648,7 @@ struct ControlPanelArrangementPicker: View {
         let saved: [SpacePreset] = store.s.presets
         return VStack(alignment: .leading, spacing: 2) {
             if saved.isEmpty {
-                Text("Nothing saved yet.")
+                Text(String(localized: "Nothing saved yet.", comment: "Control panel: no saved arrangements."))
                     .font(Font.lookNote)
                     .foregroundColor(Color.lookInk3)
                     .padding(.horizontal, 10)
@@ -666,17 +674,28 @@ struct ControlPanelArrangementPicker: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(Text("Remove \(p.name)"))
+                    .accessibilityLabel(Text(String.localizedStringWithFormat(
+                        String(localized: "Remove %@", comment: "Control panel: removes a saved arrangement."),
+                        p.name
+                    )))
                 }
             }
             Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1).padding(.vertical, 4)
-            ControlPanelListRow(text: "Save this arrangement", symbol: "plus", strong: true) {
+            ControlPanelListRow(
+                text: String(localized: "Save this arrangement", comment: "Control panel: saves the current arrangement."),
+                symbol: "plus",
+                strong: true
+            ) {
                 var s: SpaceSettings = store.s
                 s.saveArrangement()
                 store.s = s
             }
             if !saved.isEmpty {
-                ControlPanelListRow(text: "Rename in Settings…", symbol: nil, strong: false) {
+                ControlPanelListRow(
+                    text: String(localized: "Rename in Settings…", comment: "Control panel: renaming is done in Settings."),
+                    symbol: nil,
+                    strong: false
+                ) {
                     open = false
                     actions.target?.openSettings()
                 }

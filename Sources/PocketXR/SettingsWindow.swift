@@ -11,28 +11,28 @@ enum SettingsPane: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .space: return "Space"
-        case .picture: return "Picture"
-        case .tracking: return "Head tracking"
-        case .glasses: return "Glasses"
-        case .hands: return "Hands"
-        case .controls: return "Controls"
-        case .shortcuts: return "Shortcuts"
-        case .help: return "Help"
+        case .space: return String(localized: "Space", comment: "Settings sidebar: where the screens float.")
+        case .picture: return String(localized: "Picture", comment: "Settings sidebar: 3D and light.")
+        case .tracking: return String(localized: "Head tracking", comment: "Settings sidebar: how the screens follow the head.")
+        case .glasses: return String(localized: "Glasses", comment: "Settings sidebar: the glasses and what they can do.")
+        case .hands: return String(localized: "Hands", comment: "Settings sidebar: hand tracking.")
+        case .controls: return String(localized: "Controls", comment: "Settings sidebar: game controller and Pocket mode.")
+        case .shortcuts: return String(localized: "Shortcuts", comment: "Settings sidebar: keyboard shortcuts.")
+        case .help: return String(localized: "Help", comment: "Settings sidebar: tour, logs and app settings.")
         }
     }
 
     /// What the pane is for, under its title.
     var subtitle: String {
         switch self {
-        case .space: return "Where your screens float, how large and how far."
-        case .picture: return "3D, brightness and the light around the screen you look at."
-        case .tracking: return "How the screens stay put as you turn your head."
-        case .glasses: return "What is plugged in and what Pocket XR can do with it."
-        case .hands: return "Point and pinch in the air, seen by your glasses' camera."
-        case .controls: return "A game controller as a remote for the Space, and Pocket mode."
-        case .shortcuts: return "Change the Space from the keyboard, in any app."
-        case .help: return "The tour, logs, your settings as a file, and the app itself."
+        case .space: return String(localized: "Where your screens float, how large and how far.", comment: "Settings > Space subtitle.")
+        case .picture: return String(localized: "3D, brightness and the light around the screen you look at.", comment: "Settings > Picture subtitle.")
+        case .tracking: return String(localized: "How the screens stay put as you turn your head.", comment: "Settings > Head tracking subtitle.")
+        case .glasses: return String(localized: "What is plugged in and what Pocket XR can do with it.", comment: "Settings > Glasses subtitle.")
+        case .hands: return String(localized: "Point and pinch in the air, seen by your glasses' camera.", comment: "Settings > Hands subtitle.")
+        case .controls: return String(localized: "A game controller as a remote for the Space, and Pocket mode.", comment: "Settings > Controls subtitle.")
+        case .shortcuts: return String(localized: "Change the Space from the keyboard, in any app.", comment: "Settings > Shortcuts subtitle.")
+        case .help: return String(localized: "The tour, logs, your settings as a file, and the app itself.", comment: "Settings > Help subtitle.")
         }
     }
 
@@ -192,7 +192,7 @@ struct SettingsSidebar: View {
             Text("Pocket XR")
                 .font(Font.system(size: 17, weight: .medium))
                 .foregroundColor(Color.lookInk)
-            Text("for Mac")
+            Text(String(localized: "for Mac", comment: "Settings sidebar: the app name under Pocket XR."))
                 .font(Font.lookNote)
                 .foregroundColor(Color.lookInk3)
         }
@@ -246,7 +246,7 @@ struct SettingsSidebarRow: View {
             .focused($focused)
             .onHover { hover = $0 }
             .accessibilityLabel(Text(pane.title))
-            .accessibilityValue(Text(selected ? "Selected" : ""))
+            .accessibilityValue(Text(selected ? String(localized: "Selected", comment: "Settings sidebar: the selected pane.") : ""))
     }
 
     private var face: some View {
@@ -302,11 +302,13 @@ struct SettingsStatusBlock: View {
 
     private var spoken: String {
         var parts = [String]()
-        parts.append(state.glassesName ?? "No glasses")
-        parts.append(state.trackingOn ? "head tracking on" : "head tracking off")
+        parts.append(state.glassesName ?? String(localized: "No glasses", comment: "Settings status: no glasses are plugged in."))
+        parts.append(state.trackingOn
+            ? String(localized: "head tracking on", comment: "Settings status: head tracking is running.")
+            : String(localized: "head tracking off", comment: "Settings status: head tracking is not running."))
         if state.glassesName != nil { parts.append(fpsText) }
         if state.stereo { parts.append("3D") }
-        if state.steady { parts.append("Steady mode") }
+        if state.steady { parts.append(String(localized: "Steady mode", comment: "Settings status: Steady mode is on.")) }
         return parts.joined(separator: ", ")
     }
 
@@ -314,7 +316,7 @@ struct SettingsStatusBlock: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 6) {
                 SettingsDot(lit: state.trackingOn)
-                Text(state.glassesName ?? "No glasses")
+                Text(state.glassesName ?? String(localized: "No glasses", comment: "Settings status: no glasses are plugged in."))
                     .font(Font.system(size: 13, weight: .medium))
                     .foregroundColor(state.glassesName == nil ? Color.lookInk2 : Color.lookInk)
                     .lineLimit(1)
@@ -332,14 +334,14 @@ struct SettingsStatusBlock: View {
                 .strokeBorder(Color.lookRim, lineWidth: 1)
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Status"))
+        .accessibilityLabel(Text(String(localized: "Status", comment: "Settings status block accessibility label.")))
         .accessibilityValue(Text(spoken))
     }
 
     @ViewBuilder
     private var details: some View {
         if state.glassesName == nil {
-            Text("Plug in your glasses.")
+            Text(String(localized: L10n.statusPlugInGlasses))
                 .font(Font.lookChip)
                 .foregroundColor(Color.lookInk3)
         } else {
@@ -349,7 +351,7 @@ struct SettingsStatusBlock: View {
                     .foregroundColor(Color.lookInk2)
                     .frame(minWidth: 40, alignment: .leading)
                 SettingsChip("3D", lit: state.stereo)
-                SettingsChip("Steady", lit: state.steady)
+                SettingsChip(String(localized: "Steady", comment: "Settings status: the short name of Steady mode."), lit: state.steady)
             }
         }
     }

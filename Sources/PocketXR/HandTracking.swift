@@ -120,15 +120,15 @@ final class HandTracking {
     static weak var current: HandTracking?
 
     enum Line {
-        static let looking = "Looking for the glasses' camera"
-        static let noCamera = "No camera found on these glasses"
-        static let lookingAny = "Looking for the camera"
-        static let noCameraAny = "No camera found"
-        static let notAllowed = "The camera is not allowed yet"
-        static let watching = "Watching for your hands"
-        static let dark = "The camera's picture is black. Is its lens covered, or the room dark?"
-        static let steady = "Hands do not aim in Steady mode"
-        static let noOpen = "The camera could not be opened"
+        static var looking: String { String(localized: "Looking for the glasses' camera", comment: "Hand tracking status: looking for the glasses' camera.") }
+        static var noCamera: String { String(localized: "No camera found on these glasses", comment: "Hand tracking status: no camera on the glasses.") }
+        static var lookingAny: String { String(localized: "Looking for the camera", comment: "Hand tracking status: looking for a camera.") }
+        static var noCameraAny: String { String(localized: "No camera found", comment: "Hand tracking status: no camera found.") }
+        static var notAllowed: String { String(localized: "The camera is not allowed yet", comment: "Hand tracking status: camera permission is missing.") }
+        static var watching: String { String(localized: "Watching for your hands", comment: "Hand tracking status: watching for hands.") }
+        static var dark: String { String(localized: "The camera's picture is black. Is its lens covered, or the room dark?", comment: "Hand tracking status: the camera picture is black.") }
+        static var steady: String { String(localized: "Hands do not aim in Steady mode", comment: "Hand tracking status: hands do not aim in Steady mode.") }
+        static var noOpen: String { String(localized: "The camera could not be opened", comment: "Hand tracking status: the camera could not be opened.") }
     }
 
     /// A camera is looked for every 3 seconds for up to 30, then hand tracking stops with the reason showing.
@@ -448,7 +448,11 @@ final class HandTracking {
             // A black picture finds no hand however long it is watched: say so (the MacBook Air's own camera gave
             // one, light 0 of 255, on 16 Nov 2026, and "Watching for your hands" told the user nothing).
             let waiting: String = camera.dark ? Line.dark : Line.watching
-            setStatus(seen == 0 ? waiting : (seen == 1 ? "1 hand" : "2 hands"))
+            setStatus(seen == 0
+            ? waiting
+            : (seen == 1
+                ? String(localized: "1 hand", comment: "Hand tracking status: one hand seen.")
+                : String(localized: "2 hands", comment: "Hand tracking status: two hands seen.")))
         }
     }
 
@@ -501,11 +505,11 @@ final class HandTracking {
 
     /// Why the dots cannot be put up now, in words for the settings window; nil when they can.
     static func calibrationBlocker(store: SettingsStore, state: AppState) -> String? {
-        if !state.handsRunning { return "Start hands first." }
-        if state.steady { return "Hands do not aim in Steady mode, so there is nothing to calibrate." }
-        if store.s.handAim != .handRay { return "Look and pinch aims with your head and needs no calibration." }
-        if state.panels.isEmpty { return "It needs a floating screen to show its dots on." }
-        if state.handsSeen == 0 { return "Hold a hand up where the glasses can see it." }
+        if !state.handsRunning { return String(localized: "Start hands first.", comment: "Hand tracking: calibration needs hand tracking.") }
+        if state.steady { return String(localized: "Hands do not aim in Steady mode, so there is nothing to calibrate.", comment: "Hand tracking: calibration is not used in Steady mode.") }
+        if store.s.handAim != .handRay { return String(localized: "Look and pinch aims with your head and needs no calibration.", comment: "Hand tracking: look and pinch needs no calibration.") }
+        if state.panels.isEmpty { return String(localized: "It needs a floating screen to show its dots on.", comment: "Hand tracking: calibration needs a floating screen.") }
+        if state.handsSeen == 0 { return String(localized: "Hold a hand up where the glasses can see it.", comment: "Hand tracking: calibration needs a hand.") }
         return nil
     }
 
@@ -513,7 +517,7 @@ final class HandTracking {
         guard run == nil, let camera, !camera.facing, Self.calibrationBlocker(store: store, state: state) == nil else { return }
         let index: Int = min(max(state.pointerScreen ?? 0, 0), state.panels.count - 1)
         guard let screen = floatingScreen(index) else {
-            prefs.lastResult = "Calibration could not find the floating screen to show its dots on."
+            prefs.lastResult = String(localized: "Calibration could not find the floating screen to show its dots on.", comment: "Hand tracking: calibration could not find the screen.")
             return
         }
         plog("hands: calibration on screen \(index + 1)")
@@ -522,7 +526,7 @@ final class HandTracking {
         runScreen = index
         prefs.calibrating = true
         let window = HandCalibrationWindow(screen: screen) { [weak self] in
-            self?.endCalibration("Calibration stopped.")
+            self?.endCalibration(String(localized: "Calibration stopped.", comment: "Hand tracking: calibration stopped."))
         }
         window.show(step: 0)
         runWindow = window

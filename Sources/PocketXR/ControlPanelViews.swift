@@ -129,16 +129,27 @@ struct ControlPanelMapCard: View {
 
     private var rule: String {
         let n: Int = floating
-        if n == 0 { return "Floating screens appear when your glasses are plugged in." }
-        let edge: String = ControlPanelMapLayout.edge(tiles: state.displayTiles)?.word ?? "right"
-        if n == 1 {
-            return "Move the pointer off the \(edge) edge of this screen to reach your floating screen, or click it here."
+        if n == 0 {
+            return String(localized: "Floating screens appear when your glasses are plugged in.", comment: "Control panel: no floating screens yet.")
         }
-        return "Move the pointer off the \(edge) edge of this screen to reach your floating screens, or click one here."
+        let side = ControlPanelMapLayout.edge(tiles: state.displayTiles)?.word ?? "right"
+        let edge = side == "left"
+            ? String(localized: "left", comment: "Control panel: the left side of the screen.")
+            : String(localized: "right", comment: "Control panel: the right side of the screen.")
+        if n == 1 {
+            return String.localizedStringWithFormat(
+                String(localized: "Move the pointer off the %@ edge of this screen to reach your floating screen, or click it here.", comment: "Control panel: how to reach one floating screen."),
+                edge
+            )
+        }
+        return String.localizedStringWithFormat(
+            String(localized: "Move the pointer off the %@ edge of this screen to reach your floating screens, or click one here.", comment: "Control panel: how to reach the floating screens."),
+            edge
+        )
     }
 
     var body: some View {
-        SettingsCard("Your screens") {
+        SettingsCard(String(localized: "Your screens", comment: "Control panel: screens card title.")) {
             VStack(alignment: .leading, spacing: 8) {
                 if !state.displayTiles.isEmpty {
                     ControlPanelMap(
@@ -154,19 +165,21 @@ struct ControlPanelMapCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 8) {
-                    Text(store.s.screens == 1 ? "1 floating screen" : "\(store.s.screens) floating screens")
+                    Text(L10n.controlPanelFloatingScreens(store.s.screens))
                         .font(Font.lookLine)
                         .foregroundColor(Color.lookInk)
-                    Text(state.virtualScreens > 0 ? "Changing it restarts Pocket XR" : "")
+                    Text(state.virtualScreens > 0
+                        ? String(localized: "Changing it restarts Pocket XR", comment: "Control panel: changing the screen count restarts the app.")
+                        : "")
                         .font(Font.lookChip)
                         .foregroundColor(Color.lookInk3)
                         .lineLimit(1)
                     Spacer(minLength: 8)
                     ControlPanelPairButton(
                         leftSymbol: "minus",
-                        leftLabel: "Remove a screen",
+                        leftLabel: String(localized: "Remove a screen", comment: "Control panel: removes a floating screen."),
                         rightSymbol: "plus",
-                        rightLabel: "Add a screen",
+                        rightLabel: String(localized: "Add a screen", comment: "Control panel: adds a floating screen."),
                         left: { setScreens(store.s.screens - 1) },
                         right: { setScreens(store.s.screens + 1) }
                     )
@@ -228,7 +241,12 @@ struct ControlPanelMapTile: View {
     @FocusState private var focused: Bool
 
     private var hint: String {
-        tile.isOwn ? "Put the pointer on this Mac's screen" : "Put the pointer on \(tile.title)"
+        tile.isOwn
+            ? String(localized: "Put the pointer on this Mac's screen", comment: "Control panel: moves the pointer to the Mac's screen.")
+            : String.localizedStringWithFormat(
+                String(localized: "Put the pointer on %@", comment: "Control panel: moves the pointer to a floating screen."),
+                tile.title
+            )
     }
 
     var body: some View {
@@ -238,7 +256,7 @@ struct ControlPanelMapTile: View {
             .focused($focused)
             .onHover { hover = $0 }
             .accessibilityLabel(Text(tile.title))
-            .accessibilityValue(Text(lit ? "The pointer is here" : ""))
+            .accessibilityValue(Text(lit ? String(localized: "The pointer is here", comment: "Control panel: the pointer is on this screen.") : ""))
             .accessibilityHint(Text(hint))
             .help(hint)
     }
@@ -403,7 +421,7 @@ struct ControlPanelPadDrawing {
         let shape = Path(roundedRect: r, cornerRadius: 9, style: .continuous)
         context.fill(shape, with: .color(Color.lookAccent.opacity(0.07)))
         context.stroke(shape, with: .color(Color.lookAccent.opacity(0.34)), lineWidth: 1)
-        let label: Text = Text("Your view")
+        let label: Text = Text(String(localized: "Your view", comment: "Control panel: the head's field of view in the pad."))
             .font(Font.system(size: 10, weight: .regular))
             .foregroundColor(Color.lookHeld.opacity(0.75))
         let y: CGFloat = r.maxY + 9 < g.size.height - 4 ? r.maxY + 9 : r.minY - 9
@@ -452,7 +470,7 @@ struct ControlPanelPlaceCard: View {
     }
 
     var body: some View {
-        SettingsCard("Place") {
+        SettingsCard(String(localized: "Place", comment: "Control panel: the pad card title.")) {
             ControlPanelPad(store: store, state: state, actions: actions)
                 .frame(height: ControlPanelMetrics.padHeight)
             Rectangle()
@@ -496,9 +514,16 @@ struct ControlPanelPad: View {
 
     private var spoken: String {
         let n: Int = state.panels.count
-        if n == 0 { return "No floating screens yet" }
-        let screens: String = n == 1 ? "1 screen" : "\(n) screens"
-        return "\(screens), each \(SettingsFormat.degrees(store.s.widthDeg)) wide"
+        if n == 0 { return String(localized: "No floating screens yet", comment: "Control panel: no floating screens yet.") }
+        let screens = String.localizedStringWithFormat(
+            String(localized: "%lld screens", comment: "Control panel: number of floating screens."),
+            n
+        )
+        return String.localizedStringWithFormat(
+            String(localized: "%1$@, each %2$@ wide", comment: "Control panel: screens and their angular width."),
+            screens,
+            SettingsFormat.degrees(store.s.widthDeg)
+        )
     }
 
     var body: some View {
@@ -518,7 +543,7 @@ struct ControlPanelPad: View {
             }
             .opacity(steady ? 0.28 : 1)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Your floating screens, seen from the front"))
+            .accessibilityLabel(Text(String(localized: "Your floating screens, seen from the front", comment: "Control panel: pad accessibility label.")))
             .accessibilityValue(Text(spoken))
             if !isStatic {
                 ControlPanelScrollCatcher(enabled: true) { dy in scrolled(dy) }
@@ -541,7 +566,7 @@ struct ControlPanelPad: View {
     @ViewBuilder
     private var words: some View {
         if steady {
-            Text("Steady mode: the glasses hold the picture. − and + change its size.")
+            Text(String(localized: "Steady mode: the glasses hold the picture. − and + change its size.", comment: "Control panel: what Steady mode means in the pad."))
                 .font(Font.lookNote)
                 .foregroundColor(Color.lookInk)
                 .multilineTextAlignment(.center)
@@ -574,16 +599,16 @@ struct ControlPanelPad: View {
     }
 
     private var hint: String {
-        if state.panels.isEmpty { return "Your floating screens will show here." }
-        if state.panels.count == 1 { return "Drag to move. Pinch or scroll to resize." }
-        return "Drag one screen, or beside them for all. Pinch to resize."
+        if state.panels.isEmpty { return String(localized: "Your floating screens will show here.", comment: "Control panel: pad hint with no screens.") }
+        if state.panels.count == 1 { return String(localized: "Drag to move. Pinch or scroll to resize.", comment: "Control panel: pad hint with one screen.") }
+        return String(localized: "Drag one screen, or beside them for all. Pinch to resize.", comment: "Control panel: pad hint with several screens.")
     }
 
     /// Shown once a screen has been moved by hand: puts every screen back in its place in the layout.
     @ViewBuilder
     private var lineUp: some View {
         if !steady && store.s.screensMoved {
-            ControlPanelSmallButton("Line up") { actions.target?.resetScreenMoves() }
+            ControlPanelSmallButton(String(localized: "Line up", comment: "Control panel: puts the screens back in their layout.")) { actions.target?.resetScreenMoves() }
                 .padding(8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
         }
@@ -594,17 +619,17 @@ struct ControlPanelPad: View {
         HStack(alignment: .center, spacing: 6) {
             ControlPanelPairButton(
                 leftSymbol: "minus",
-                leftLabel: "Smaller",
+                leftLabel: String(localized: "Smaller", comment: "Control panel: makes the screens smaller."),
                 rightSymbol: "plus",
-                rightLabel: "Bigger",
+                rightLabel: String(localized: "Bigger", comment: "Control panel: makes the screens bigger."),
                 left: { actions.target?.adjust(.smaller) },
                 right: { actions.target?.adjust(.bigger) }
             )
             Spacer(minLength: 8)
             // A flat picture has no nearer or further: in Steady mode only the size changes.
             Group {
-                ControlPanelSmallButton("Nearer") { actions.target?.adjust(.nearer) }
-                ControlPanelSmallButton("Further") { actions.target?.adjust(.further) }
+                ControlPanelSmallButton(String(localized: "Nearer", comment: "Control panel: brings the screens nearer.")) { actions.target?.adjust(.nearer) }
+                ControlPanelSmallButton(String(localized: "Further", comment: "Control panel: pushes the screens further away.")) { actions.target?.adjust(.further) }
             }
             .disabled(steady)
             .opacity(steady ? 0.4 : 1)
@@ -701,9 +726,9 @@ struct ControlPanelRecentreButton: View {
             .focusEffectDisabled()
             .focused($focused)
             .onHover { hover = $0 }
-            .accessibilityLabel(Text("Recentre"))
-            .accessibilityHint(Text(keys.map { "Shortcut: " + SettingsKeys.spoken($0) } ?? ""))
-            .help("Bring the screens back in front of you")
+            .accessibilityLabel(Text(String(localized: "Recentre", comment: "Control panel: recentre button accessibility label.")))
+            .accessibilityHint(Text(keys.map { String.localizedStringWithFormat(String(localized: "Shortcut: %@", comment: "Control panel: the recentre shortcut."), SettingsKeys.spoken($0)) } ?? ""))
+            .help(String(localized: "Bring the screens back in front of you", comment: "Control panel: what Recentre does."))
     }
 
     private var face: some View {
@@ -711,7 +736,7 @@ struct ControlPanelRecentreButton: View {
             HStack(spacing: 6) {
                 Image(systemName: "scope")
                     .font(Font.system(size: 12, weight: .medium))
-                Text("Recentre")
+                Text(String(localized: "Recentre", comment: "Control panel: recentre button."))
                     .font(Font.lookButton)
             }
             if let keys {
