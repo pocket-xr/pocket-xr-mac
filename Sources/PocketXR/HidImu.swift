@@ -41,11 +41,11 @@ private struct HidCandidate {
 /// Which HID device: the Air's IMU is USB interface 3 (2 on the Air 2 Ultra). IOHIDDevice has no interface number of
 /// its own, so it is read from the device's parent in the IORegistry (the IOUSBHostInterface's "bInterfaceNumber").
 /// If macOS exposes that number for none of the glasses' HID devices, the fallback is the devices with a 64 byte
-/// input report, vendor defined usage page first, tried one at a time. VITURE: the Beast's interface 5 first, then
-/// each other HID device of the glasses in turn, as the Deck does. First generation VITURE glasses (the Pro XR, Pro,
-/// Luma, Luma Pro, Luma XR; Glasses.isVitureGen1) speak another protocol on two HID devices at once: commands to
-/// interface 1, motion from interface 0 (VitureGen1Protocol, after Android's VitureGen1Link). Every candidate seen is
-/// logged, so a tester's log shows what the Mac listed.
+/// input report, vendor defined usage page first, tried one at a time. VITURE: the Beast's interface 5 and the Pro 2's
+/// interface 0 first, then each other HID device of the glasses in turn, as the Deck does. First generation VITURE
+/// glasses (the Pro XR, Pro, Luma, Luma Pro, Luma XR; Glasses.isVitureGen1) speak another protocol on two HID devices
+/// at once: commands to interface 1, motion from interface 0 (VitureGen1Protocol, after Android's VitureGen1Link).
+/// Every candidate seen is logged, so a tester's log shows what the Mac listed.
 ///
 /// What is written to the glasses: only the Air's stream command (0x19, start or stop), VITURE's raw stream command
 /// (0x0301, start or stop) and the first generation's motion command (0x15, start or stop), exactly as
@@ -275,10 +275,13 @@ final class HidImuReader: @unchecked Sendable {
                 return a.usagePage > b.usagePage
             }
         }
-        // VITURE: the Beast's motion sensor is interface 5; other models are tried interface by interface.
+        // VITURE: the Beast's motion sensor is interface 5, the Pro 2's is interface 0; other models are tried
+        // interface by interface.
         return found.sorted { (a: HidCandidate, b: HidCandidate) -> Bool in
-            let fa: Bool = Glasses.isBeastProduct(a.product) && a.interface == VitureImuProtocol.beastImuInterface
-            let fb: Bool = Glasses.isBeastProduct(b.product) && b.interface == VitureImuProtocol.beastImuInterface
+            let wa: Int? = VitureImuProtocol.imuInterface(a.product)
+            let wb: Int? = VitureImuProtocol.imuInterface(b.product)
+            let fa: Bool = wa != nil && a.interface == wa
+            let fb: Bool = wb != nil && b.interface == wb
             if fa != fb { return fa }
             return (a.interface ?? 1000) < (b.interface ?? 1000)
         }

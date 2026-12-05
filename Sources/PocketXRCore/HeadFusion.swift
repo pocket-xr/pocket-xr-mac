@@ -23,13 +23,12 @@ public struct HeadSample: Equatable, Sendable {
 /// Head orientation from gyro and accelerometer: a small complementary filter, ported as it is from Pocket XR for
 /// Steam Deck's fusion.py (tuned there on Mike's Aura, 11 and 12 November 2026).
 ///
-/// Head axes are x right, y up, z back. The Aura's sensor already uses them; the One family is x right, y down, z front
-/// (Pocket XR's AxisMap), so its y and z are negated.
+/// Head axes are x right, y up, z back. `ImuAxisMap` maps the sensor's axes onto them: the Aura's sensor already uses
+/// them; the One family is x right, y down, z front, so its y and z are negated. A model's custom map and its gyro
+/// sensitivity come from `ImuTuning`.
 public final class HeadFusion: @unchecked Sendable {
-    public enum Axes: Sendable {
-        case aura, one
-        var sign: SIMD3<Double> { self == .aura ? SIMD3(1, 1, 1) : SIMD3(1, -1, -1) }
-    }
+    /// The sensor axes map: `ImuAxisMap` has the `.aura`, `.one` and `.viturePro2` presets.
+    public typealias Axes = ImuAxisMap
 
     static let kp = 1.0 // how hard tilt follows gravity, 1/s
     static let restBlock = 500 // reports, half a second at 1 kHz
@@ -42,17 +41,15 @@ public final class HeadFusion: @unchecked Sendable {
     static let restRun = 4
     static let restGain = 0.5
     static let firstRecentreS = 5.0
-    /// A recentre that follows the head's tilt takes its pitch as straight ahead only past this, degrees (Pocket XR's
-    /// FusionSettings.recentreTiltMinDeg).
-    public static let recentreTiltMinDeg = 15.0
-    /// Looking nearly straight up or down, the forward's heading is noise: the head's right side gives it instead.
-    static let nearVerticalDeg = 80.0
 
     private let lock = NSLock()
-    private let sign: SIMD3<Double>
+    private let axes: Axes
+    private var gain: SIMD3<Double>
+    private var mount: Quat
     private let restMax: Double
     private var q = Quat.identity // world from head
     private var ref = Quat.identity // the recentre
+    private var accelMean = SIMD3<Double>(0, 0, 0)
     private var lastTs: UInt64?
     private var firstTs: UInt64 = 0
     private var bias = SIMD3<Double>(0, 0, 0)
@@ -63,11 +60,7 @@ public final class HeadFusion: @unchecked Sendable {
     private var gMag: Double?
     private var wantRecentre = true
     private var recentreYaw = 0.0
-    // The pitch the last recentre took as straight ahead, radians (0 on the horizon), and whether the recentre that
-    // waits was asked for by the user (it decides the pitch again) or is the fusion's own (it keeps the pitch).
-    private var refPitch = 0.0
-    private var recentreSetsTilt = false
-    private var recentreFollowsTilt = false
+    private var recentrePitch = 0.0
     private var clock = ImuClock()
     private var newest: HeadSample?
     private var sink: ((HeadSample) -> Void)?
@@ -75,11 +68,6 @@ public final class HeadFusion: @unchecked Sendable {
 
     /// Recentres made so far (the first sample's and the one when the bias is first known count too).
     public private(set) var recentres = 0
-    /// The pitch the last recentre took as straight ahead, degrees up; 0 on the horizon.
-    public var recentrePitchDeg: Double {
-        lock.lock(); defer { lock.unlock() }
-        return refPitch * 180 / .pi
-    }
 
     public private(set) var count = 0
     public private(set) var biasReady = false
@@ -92,23 +80,55 @@ public final class HeadFusion: @unchecked Sendable {
         return stepCounts
     }
 
-    public init(axes: Axes) {
-        sign = axes.sign
+    public init(axes: Axes, gain: SIMD3<Double> = SIMD3(1, 1, 1), mount: Quat = .identity) {
+        self.axes = axes
+        self.gain = Self.safeGain(gain)
+        self.mount = mount.normalized
         restMax = axes == .aura ? Self.restMaxAura : Self.restMaxOther
+    }
+
+    /// Rate gain per head axis, from the settings. Live: neither the reader nor the pose chain is restarted.
+    public func setRateGain(_ gain: SIMD3<Double>) {
+        lock.lock(); defer { lock.unlock() }
+        self.gain = Self.safeGain(gain)
+    }
+
+    /// The IMU's mounting rotation against the display. Live: the output pose turns by the difference.
+    public func setMount(_ mount: Quat) {
+        lock.lock(); defer { lock.unlock() }
+        self.mount = mount.normalized
+    }
+
+    /// The mount angles the current accelerometer mean reads, when the head is still and its size is gravity's.
+    /// Degrees, for the Level now button. Nil while the stream is moving or its size is not 1 g.
+    public func levelReading() -> (rollDeg: Double, pitchDeg: Double)? {
+        lock.lock(); defer { lock.unlock() }
+        let n = (accelMean * accelMean).sum().squareRoot()
+        let rate = (lastGyro * lastGyro).sum().squareRoot()
+        guard n > 1e-6, abs(n - 9.81) < 0.3, rate < 0.05 else { return nil }
+        return ImuMount.angles(up: accelMean / n)
+    }
+
+    private static func safeGain(_ gain: SIMD3<Double>) -> SIMD3<Double> {
+        func one(_ v: Double) -> Double { v.isFinite ? min(max(v, 0.01), 10) : 1 }
+        return SIMD3(one(gain.x), one(gain.y), one(gain.z))
     }
 
     /// One sample from the glasses, which arrived at [arrived] on the host's clock (seconds, the clock HeadPose's
     /// drawPose is called with).
     public func report(_ s: ImuSample, arrived: Double = ProcessInfo.processInfo.systemUptime) {
-        let g = s.gyro * sign
-        let a = s.accel * sign
+        let g = axes.apply(s.gyro)
+        let a = axes.apply(s.accel)
         lock.lock()
         var out: HeadSample?
         var to: ((HeadSample) -> Void)?
         if integrate(s, g, a) {
             let host: Int64 = clock.toHost(deviceNs: Int64(bitPattern: s.timestampNs), arrivedNs: Int64(arrived * 1e9))
             let made = HeadSample(
-                orientation: (ref.conjugate * q).normalized, rate: lastGyro, hostTime: Double(host) / 1e9, recentres: recentres
+                orientation: (ref.conjugate * q * mount).normalized,
+                rate: mount.conjugate.rotate(lastGyro),
+                hostTime: Double(host) / 1e9,
+                recentres: recentres
             )
             newest = made
             out = made
@@ -137,9 +157,10 @@ public final class HeadFusion: @unchecked Sendable {
         }
         stepCounts.used += 1
         let an = (a * a).sum().squareRoot()
+        accelMean = accelMean + (a - accelMean) * 0.002
         gMag = gMag.map { 0.999 * $0 + 0.001 * an } ?? an
         learnBias(g, s.timestampNs)
-        var w = g - bias
+        var w = (g - bias) * gain
         lastGyro = w
         // Tilt: the accelerometer reads the reaction to gravity, "up", in head axes.
         if an > 0, let gm = gMag, abs(an / gm - 1) < 0.1 {
@@ -161,26 +182,12 @@ public final class HeadFusion: @unchecked Sendable {
         return true
     }
 
-    /// Makes the head's heading straight ahead (the lock is held). A recentre the user asked for with the head more
-    /// than recentreTiltMinDeg up or down takes that pitch as straight ahead too, never the roll (Pocket XR 1.2.13);
-    /// the fusion's own recentres keep the pitch the last one took.
+    /// Makes the screens' middle the centre of the view (the lock is held): yaw and pitch to that middle, roll zero.
+    /// The whole current pose is taken as that target, so the screen stays exactly where recentre put it.
     private func applyRecentre() {
-        let f = q.rotate(SIMD3(0, 0, -1))
-        let headPitch = asin(min(1.0, max(-1.0, f.y)))
-        if recentreSetsTilt {
-            let past = abs(headPitch) > Self.recentreTiltMinDeg * Double.pi / 180
-            refPitch = (recentreFollowsTilt && past) ? headPitch : 0
-            recentreSetsTilt = false
-        }
-        var yaw = q.yaw
-        if abs(headPitch) >= Self.nearVerticalDeg * Double.pi / 180 {
-            // up x right: where the head faces along the floor.
-            let r = q.rotate(SIMD3(1, 0, 0))
-            let sideLength = (r.z * r.z + r.x * r.x).squareRoot()
-            if sideLength >= 0.2 { yaw = atan2(-r.z, r.x) }
-        }
-        let turn = Quat.aboutY(yaw - recentreYaw)
-        ref = refPitch == 0 ? turn : (turn * Quat.aboutX(refPitch)).normalized
+        let display = (q * mount).normalized
+        let target = (Quat.aboutY(recentreYaw) * Quat.aboutX(recentrePitch)).normalized
+        ref = (display * target.conjugate).normalized
         recentres += 1
     }
 
@@ -230,14 +237,13 @@ public final class HeadFusion: @unchecked Sendable {
         q = Quat(cos(ang / 2), axis.x * k, 0, axis.z * k).normalized
     }
 
-    /// The head's heading becomes straight ahead, with the view turned [yawDeg] (left positive), so the panels' middle
-    /// comes in front of the head. With [followTilt] and the head more than recentreTiltMinDeg up or down, the head's
-    /// pitch becomes straight ahead too, so the screens come to where the head looks. Takes effect with the next sample.
-    public func recentre(yawDeg: Double = 0, followTilt: Bool = false) {
+    /// The screens' middle becomes the centre of the view, with the view turned [yawDeg] left and [pitchDeg] up.
+    /// The current pose is taken as that target, so the middle of the screens is exactly in the centre (roll zero).
+    /// Takes effect with the next sample.
+    public func recentre(yawDeg: Double = 0, pitchDeg: Double = 0) {
         lock.lock(); defer { lock.unlock() }
         recentreYaw = yawDeg * .pi / 180
-        recentreFollowsTilt = followTilt
-        recentreSetsTilt = true
+        recentrePitch = pitchDeg * .pi / 180
         wantRecentre = true
     }
 
@@ -254,9 +260,9 @@ public final class HeadFusion: @unchecked Sendable {
         sink = receiver
     }
 
-    /// The head's orientation relative to the recentred forward.
+    /// The head's orientation relative to the recentred forward, in display axes.
     public func view() -> Quat {
         lock.lock(); defer { lock.unlock() }
-        return ref.conjugate * q
+        return (ref.conjugate * q * mount).normalized
     }
 }

@@ -93,17 +93,16 @@ private func trackingSettingsChecks() {
     var s = SpaceSettings()
     let d = TrackingOptions(s)
     check(d.headTracking && d.mode == .bodyAnchor && d.drawSmoothing && d.stillLock, "the default settings track, smooth and hold")
-    check(d.displayDelayMs == 8 && d.recentreFollowsTilt && !d.headScroll, "the default delay, tilt and Head scroll")
+    check(d.displayDelayMs == 8 && !d.headScroll, "the default delay and Head scroll")
     s.headTracking = false
     s.trackingMode = .smoothFollow
     s.drawSmoothing = false
     s.stillLock = false
     s.displayDelayMs = 12
-    s.recentreFollowsTilt = false
     s.headScroll = true
     let o = TrackingOptions(s)
     check(!o.headTracking && o.mode == .smoothFollow && !o.drawSmoothing && !o.stillLock, "the switches are carried over")
-    check(o.displayDelayMs == 12 && !o.recentreFollowsTilt && o.headScroll, "the delay, tilt and Head scroll are carried over")
+    check(o.displayDelayMs == 12 && o.headScroll, "the delay and Head scroll are carried over")
     check(o != d, "options compare by value")
 }
 
@@ -404,33 +403,41 @@ private func trackingChainRecentreChecks() {
     rig.run(1.0)
     check(near(rig.pose.yawPitchDeg.yaw, 40, 1.0), "the head turned 40 deg left is drawn there (\(rig.pose.yawPitchDeg.yaw))")
     let before: Int = rig.fusion.recentres
-    rig.pose.recentre(yawDeg: 0, followTilt: false)
+    rig.pose.recentre(yawDeg: 0)
     rig.run(0.5)
     check(rig.fusion.recentres == before + 1, "one recentre is made")
     check(near(rig.pose.yawPitchDeg.yaw, 0, 0.5), "recentre makes the heading forward (\(rig.pose.yawPitchDeg.yaw))")
-    rig.pose.recentre(yawDeg: 10, followTilt: false)
+    rig.pose.recentre(yawDeg: 10)
     rig.run(0.5)
     check(near(rig.pose.yawPitchDeg.yaw, 10, 0.5), "recentre with the screens' middle 10 deg left puts the head there (\(rig.pose.yawPitchDeg.yaw))")
+    // After recentre the screens stay in the room: a head turn moves them across the view.
+    rig.run(0.349, gyro: SIMD3<Double>(0, 1, 0)) // 20 degrees to the left
+    rig.run(0.2)
+    check(near(rig.pose.yawPitchDeg.yaw, 30, 1.5), "after recentre a 20 degree turn moves the view 20 degrees (\(rig.pose.yawPitchDeg.yaw))")
+    rig.pose.recentre(yawDeg: 0, pitchDeg: 15)
+    rig.run(0.5)
+    check(near(rig.pose.yawPitchDeg.pitch, 15, 0.5), "recentre with the screens' middle 15 deg up puts it in the centre (\(rig.pose.yawPitchDeg.pitch))")
+    check(near(rig.pose.yawPitchDeg.yaw, 0, 0.5), "and the heading is forward")
 
-    // A head 25 degrees up: the horizon unless recentre follows the tilt.
-    let up = TrackingRig(pitchDeg: 25)
+    // A head 25 degrees up: recentre puts the middle of the screen in the centre, pitch too.
+    let up = TrackingRig()
     up.run(2.5)
-    check(near(up.pose.yawPitchDeg.pitch, 25, 0.5), "a head 25 deg up is drawn so (\(up.pose.yawPitchDeg.pitch))")
-    up.pose.recentre(yawDeg: 0, followTilt: false)
+    let upPitch = 25 * trackingRad
+    up.accel = SIMD3<Double>(0, 9.81 * cos(upPitch), -9.81 * sin(upPitch))
+    up.run(4.0)
+    check(near(up.pose.yawPitchDeg.pitch, 25, 1.0), "a head 25 deg up is drawn so (\(up.pose.yawPitchDeg.pitch))")
+    up.pose.recentre(yawDeg: 0)
     up.run(0.5)
-    check(near(up.pose.yawPitchDeg.pitch, 25, 0.5) && up.fusion.recentrePitchDeg == 0, "a plain recentre keeps the screens on the horizon")
-    up.pose.recentre(yawDeg: 0, followTilt: true)
-    up.run(0.5)
-    check(near(up.fusion.recentrePitchDeg, 25, 0.5), "a recentre that follows the tilt takes the head's pitch (\(up.fusion.recentrePitchDeg))")
-    check(near(up.pose.yawPitchDeg.pitch, 0, 0.5), "so the screens come to where the head looks (\(up.pose.yawPitchDeg.pitch))")
+    check(near(up.pose.yawPitchDeg.pitch, 0, 0.5), "a recentre takes the head's pose as the screen's middle (\(up.pose.yawPitchDeg.pitch))")
     check(near(up.pose.yawPitchDeg.yaw, 0, 0.5), "and the heading is forward")
 
-    // Within 15 degrees of level the horizon is kept.
-    let low = TrackingRig(pitchDeg: 10)
-    low.run(2.5)
-    low.pose.recentre(yawDeg: 0, followTilt: true)
-    low.run(0.5)
-    check(low.fusion.recentrePitchDeg == 0 && near(low.pose.yawPitchDeg.pitch, 10, 0.5), "a head 10 deg up keeps the horizon")
+    // Smooth Follow does not change the pitch the recentre put in the centre.
+    let follow = TrackingRig(pitchDeg: 10)
+    follow.options.mode = .smoothFollow
+    follow.run(2.5)
+    follow.pose.recentre(yawDeg: 0, pitchDeg: 15)
+    follow.run(0.5)
+    check(near(follow.pose.yawPitchDeg.pitch, 15, 0.5), "Smooth Follow keeps the recentred pitch (\(follow.pose.yawPitchDeg.pitch))")
 }
 
 private func trackingChainFollowChecks() {

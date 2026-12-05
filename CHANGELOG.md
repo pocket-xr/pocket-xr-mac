@@ -2,6 +2,30 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## 0.5.20
+
+Details: [docs/release-notes-0.5.20.md](docs/release-notes-0.5.20.md).
+
+- **VITURE Pro 2 support.** The Pro 2 (USB 35CA:1301) is VITURE's second generation beside the Beast, and its raw motion
+  stream is the protocol Pocket XR already reads. It has one HID interface, 0, and is now named "VITURE Pro 2" in
+  Settings and in the Glasses report. Its head tracking starts with the glasses, without the experimental USB HID
+  switch, which stays for the XREAL Air family and other VITURE models.
+- **Motion sensor settings** (Settings, Glasses), kept per model: map each app axis (right, up, back) to a sensor axis
+  with a sign, and set a general sensitivity plus one for each axis (25% to 300%). Automatic uses the model's own
+  layout. Changing the axes restarts head tracking so the bias is learnt again; a sensitivity change applies at once.
+  The Glasses report and the log say what is in use.
+- **Mount roll and pitch** correct a sensor mounted at an angle against the display. **Level now** measures them while
+  the glasses are held level; the sliders can also be set by hand. This keeps a yaw from turning into a roll.
+- **Three taps switch view is off by default** (Settings, Head tracking, under Taps on the glasses). A double tap that
+  catches a third jolt no longer switches Body Anchor and Smooth Follow by accident; the menu and shortcut still do.
+  Turn it on to use three taps for Steady mode, or Body Anchor and Smooth Follow.
+- **Recentre puts the middle of the screen you are looking at in the centre of the view**, on every axis: yaw, pitch
+  and roll. It uses the screen under the gaze, or the nearest one between screens.
+- The Pro 2 starts with x left, y back, z up, measured on the Pro 2; the custom map can correct that if another pair
+  shows a different layout.
+- Compiled and the core checks pass. Tested on a VITURE Pro 2 on a Mac; the XREAL Air family and other VITURE models
+  remain experimental.
+
 ## 0.5.19
 
 Details: [docs/release-notes-0.5.19.md](docs/release-notes-0.5.19.md). From corvusmod's VITURE Luma Ultra report

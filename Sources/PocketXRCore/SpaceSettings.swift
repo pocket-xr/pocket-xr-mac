@@ -231,8 +231,6 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     // Head tracking
     public var headTracking = true
     public var trackingMode = TrackingMode.bodyAnchor
-    /// Recentre with the head more than 15 degrees up or down puts the screens where you look.
-    public var recentreFollowsTilt = true
     public var drawSmoothing = true
     public var stillLock = true
     /// The glasses' display delay the pose is predicted across, milliseconds.
@@ -244,11 +242,16 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     /// Quick pointer (PointerSpot): Pocket XR draws the pointer itself at each frame, instead of the one in the
     /// captured picture. Off by default: not yet tried with glasses.
     public var quickPointer = false
-    /// Taps on the glasses' frame (GlassesTaps): two recentre, three switch the view. Off by default: not yet tried
-    /// with real taps.
+    /// Taps on the glasses' frame (GlassesTaps): two recentre, three switch the view when [glassesTapsSwitchView] is on.
+    /// Off by default: not yet tried with real taps.
     public var glassesTaps = false
+    /// Three taps switch the view (Steady mode, or Body Anchor and Smooth Follow). Off by default: a double tap that
+    /// catches a third jolt must not change the view by accident.
+    public var glassesTapsSwitchView = false
     /// Tap sensitivity, percent (25 to 300): above 100 softer taps count, below only firmer ones.
     public var tapSensitivity = 100.0
+    /// Motion sensor tuning by glasses model (`Glasses.key`, such as "35CA:1301"): a custom axis map and sensitivity.
+    public var imuTunings = [String: ImuTuning]()
 
     // Steady mode
     /// Steady mode uses the glasses' Spatial Anchor (6DoF) where they have it.
@@ -390,6 +393,21 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
             + "\(deg(new.widthDeg)) degrees, screen moves \(moved(old)) -> \(moved(new)), display \(size(old)) -> \(size(new))"
     }
 
+    /// The motion sensor tuning for the glasses model [key] (`Glasses.key`), or its defaults.
+    public func imuTuning(for key: String) -> ImuTuning { imuTunings[key] ?? ImuTuning() }
+
+    /// Sets the motion sensor tuning for [key], clamped. A tuning equal to the defaults is not kept, so the file stays
+    /// small and a reset really forgets the old values.
+    public mutating func setImuTuning(_ tuning: ImuTuning, for key: String) {
+        guard !key.isEmpty else { return }
+        let c = tuning.clamped
+        if c == ImuTuning() {
+            imuTunings.removeValue(forKey: key)
+        } else {
+            imuTunings[key] = c
+        }
+    }
+
     /// Every value brought inside its range (a hand-edited or older file).
     public var clamped: SpaceSettings {
         var s = self
@@ -411,6 +429,11 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         if s.pinnedApps.count > Self.maxPinnedApps { s.pinnedApps = Array(s.pinnedApps.prefix(Self.maxPinnedApps)) }
         s.tapSensitivity = s.tapSensitivity.isNaN ? 100
             : min(max(s.tapSensitivity, GlassesTaps.sensitivityRange.lowerBound), GlassesTaps.sensitivityRange.upperBound)
+        s.imuTunings = s.imuTunings.reduce(into: [String: ImuTuning]()) { out, pair in
+            guard !pair.key.isEmpty else { return }
+            let t = pair.value.clamped
+            if t != ImuTuning() { out[pair.key] = t }
+        }
         if !Self.textScales.contains(s.textScale) {
             s.textScale = Self.textScales.min { abs($0 - s.textScale) < abs($1 - s.textScale) } ?? 100
         }
@@ -437,7 +460,6 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         brightness = try c.decodeIfPresent(Double.self, forKey: .brightness) ?? d.brightness
         headTracking = try c.decodeIfPresent(Bool.self, forKey: .headTracking) ?? d.headTracking
         trackingMode = try c.decodeIfPresent(TrackingMode.self, forKey: .trackingMode) ?? d.trackingMode
-        recentreFollowsTilt = try c.decodeIfPresent(Bool.self, forKey: .recentreFollowsTilt) ?? d.recentreFollowsTilt
         drawSmoothing = try c.decodeIfPresent(Bool.self, forKey: .drawSmoothing) ?? d.drawSmoothing
         stillLock = try c.decodeIfPresent(Bool.self, forKey: .stillLock) ?? d.stillLock
         displayDelayMs = try c.decodeIfPresent(Double.self, forKey: .displayDelayMs) ?? d.displayDelayMs
@@ -445,7 +467,9 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         pointerFollowsHead = try c.decodeIfPresent(Bool.self, forKey: .pointerFollowsHead) ?? d.pointerFollowsHead
         quickPointer = try c.decodeIfPresent(Bool.self, forKey: .quickPointer) ?? d.quickPointer
         glassesTaps = try c.decodeIfPresent(Bool.self, forKey: .glassesTaps) ?? d.glassesTaps
+        glassesTapsSwitchView = try c.decodeIfPresent(Bool.self, forKey: .glassesTapsSwitchView) ?? d.glassesTapsSwitchView
         tapSensitivity = try c.decodeIfPresent(Double.self, forKey: .tapSensitivity) ?? d.tapSensitivity
+        imuTunings = (try? c.decode([String: ImuTuning].self, forKey: .imuTunings)) ?? d.imuTunings
         steadySixDof = try c.decodeIfPresent(Bool.self, forKey: .steadySixDof) ?? d.steadySixDof
         hidTracking = try c.decodeIfPresent(Bool.self, forKey: .hidTracking) ?? d.hidTracking
         shortcuts = try c.decodeIfPresent(Bool.self, forKey: .shortcuts) ?? d.shortcuts

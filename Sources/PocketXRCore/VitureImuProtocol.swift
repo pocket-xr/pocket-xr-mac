@@ -21,7 +21,8 @@ import Foundation
 /// f32 in g.
 ///
 /// Axes: the write-up does not say which way the sensor's axes point, so the sensor's x, y, z are passed on as they
-/// are. Pocket XR takes the Beast as x right, y down, z front (HeadFusion's `.one`, which Glasses.axes gives for it).
+/// are. Pocket XR takes the Beast as x right, y down, z front (HeadFusion's `.one`), and the Pro 2 as x left, y back,
+/// z up (HeadFusion's `.viturePro2`, measured on the Pro 2). The Motion sensor settings can map either model.
 public enum VitureImuProtocol {
     public static let vendor = 0x35CA
     public static let packetBytes = 64
@@ -38,8 +39,17 @@ public enum VitureImuProtocol {
     public static let rate120: UInt8 = 2
     /// The smallest raw payload holding the gyro and the accelerometer.
     public static let rawMinPayload = 34
-    /// The Beast's motion sensor is on HID interface 5 (found on the Deck); other models are tried interface by interface.
+    /// The Beast's motion sensor is on HID interface 5 (found on the Deck); the Pro 2's is on interface 0.
     public static let beastImuInterface = 5
+    public static let pro2ImuInterface = 0
+
+    /// The HID interface a model's raw stream uses, when Pocket XR knows it: the Beast's 5, the Pro 2's 0. Other
+    /// VITURE models are tried interface by interface.
+    public static func imuInterface(_ product: Int) -> Int? {
+        if Glasses.isBeastProduct(product) { return beastImuInterface }
+        if product == Glasses.viturePro2 { return pro2ImuInterface }
+        return nil
+    }
 
     public struct Frame: Equatable, Sendable {
         public var msgId: Int

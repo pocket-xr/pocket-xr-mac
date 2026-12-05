@@ -9,7 +9,6 @@ public struct TrackingOptions: Equatable, Sendable {
     public var stillLock: Bool
     /// Extra prediction for the glasses' own delay, milliseconds.
     public var displayDelayMs: Double
-    public var recentreFollowsTilt: Bool
     public var headScroll: Bool
 
     public init(_ s: SpaceSettings) {
@@ -18,7 +17,6 @@ public struct TrackingOptions: Equatable, Sendable {
         drawSmoothing = s.drawSmoothing
         stillLock = s.stillLock
         displayDelayMs = s.displayDelayMs
-        recentreFollowsTilt = s.recentreFollowsTilt
         headScroll = s.headScroll
     }
 }
@@ -319,11 +317,10 @@ public final class HeadPose: @unchecked Sendable {
         return follow.stop
     }
 
-    /// Recentres: the head's heading becomes forward, the view turned `yawDeg` left so the middle of the screens is
-    /// ahead; with `followTilt` and the head more than 15 degrees up or down, the screens also come to that pitch.
-    /// Takes effect with the glasses' next sample; Smooth Follow and Head scroll start again from there.
-    public func recentre(yawDeg: Double, followTilt: Bool) {
-        fusion.recentre(yawDeg: yawDeg, followTilt: followTilt)
+    /// Recentres: the screens' middle becomes the centre of the view, turned `yawDeg` left and `pitchDeg` up, with
+    /// roll zero. Takes effect with the glasses' next sample; Smooth Follow and Head scroll start again from there.
+    public func recentre(yawDeg: Double, pitchDeg: Double = 0) {
+        fusion.recentre(yawDeg: yawDeg, pitchDeg: pitchDeg)
     }
 
     /// The Still lock is holding the picture now (for the diagnostics pane).

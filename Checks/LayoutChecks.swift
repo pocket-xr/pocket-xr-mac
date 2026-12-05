@@ -152,6 +152,12 @@ func layoutChecks() {
     check(near(offMid.yawDeg, 30) && near(offMid.pitchDeg, 10), "middle: one screen's own centre")
     let none = SpaceLayout.middle([])
     check(none.yawDeg == 0 && none.pitchDeg == 0, "middle: (0, 0) with no screens")
+    // A head with the screen's own turn sees the screen's centre at the centre of the view, pitch included.
+    let centrePanel = PanelPlacement(yawDeg: 20, pitchDeg: 15, widthDeg: 40, aspect: wide, distance: 1.4)
+    let centre = centrePanel.turn.rotate(SIMD3<Double>(0, 0, -centrePanel.distance))
+    let seen = SpaceMath.view(head: centrePanel.turn, eyeX: 0)
+        * SIMD4<Float>(Float(centre.x), Float(centre.y), Float(centre.z), 1)
+    check(abs(seen.x) < 1e-4 && abs(seen.y) < 1e-4, "a screen at 20 by 15 degrees is centred when the head has its turn: \(seen)")
 
     // A flat mesh is the unit quad times the model matrix.
     let tilted = PanelPlacement(yawDeg: 25, pitchDeg: -10, widthDeg: 40, aspect: wide, distance: 1.4)

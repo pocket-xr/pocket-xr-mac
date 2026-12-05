@@ -88,7 +88,7 @@ struct SettingsSpacePane: View {
         SettingsCard("Size and shape") {
             if state.steady { steadyShape } else { shape }
             SettingsDivider()
-            SettingsRow("Recentre", note: "Brings the screens in front of where you are looking now.") {
+            SettingsRow("Recentre", note: "Puts the middle of the screen you are looking at in the centre of the view, on every axis.") {
                 SettingsButton("Recentre", symbol: "scope", kind: .primary) {
                     actions.target?.recentre()
                 }
@@ -425,12 +425,6 @@ struct SettingsTrackingPane: View {
             }
             SettingsDivider()
             SettingsToggleRow(
-                "Recentre follows head tilt",
-                note: "Recentre with your head more than 15 degrees up or down puts the screens where you look.",
-                isOn: $store.s.recentreFollowsTilt
-            )
-            SettingsDivider()
-            SettingsToggleRow(
                 "Head scroll",
                 note: "Turn your head a little past the screen in front and the row slides that way. Works in Smooth Follow and in Steady mode, not in Body Anchor, where the screens already stay put.",
                 isOn: $store.s.headScroll
@@ -452,8 +446,15 @@ struct SettingsTrackingPane: View {
             SettingsDivider()
             SettingsToggleRow(
                 "Taps on the glasses",
-                note: "Tap the glasses' frame twice to recentre, three times to switch the view: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.",
+                note: "Tap the glasses' frame twice to recentre. Three taps switch the view only when the switch below is on: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.",
                 isOn: $store.s.glassesTaps
+            )
+            SettingsDivider()
+            SettingsToggleRow(
+                "Three taps switch view",
+                note: "Off: three taps do nothing; use the menu or shortcut. On: three taps switch Steady mode where the glasses have it, else Body Anchor and Smooth Follow.",
+                isOn: $store.s.glassesTapsSwitchView,
+                enabled: store.s.glassesTaps
             )
             SettingsSliderRow(
                 "Tap sensitivity",
@@ -546,8 +547,9 @@ struct SettingsGlassesPane: View {
             steadyCard.settingsArrive(2)
             recordingCard.settingsArrive(3)
             experimentalCard.settingsArrive(4)
-            SettingsSupportCard().settingsArrive(5)
-            toolsCard.settingsArrive(6)
+            SettingsMotionSensorCard(store: store, state: state, actions: actions).settingsArrive(5)
+            SettingsSupportCard().settingsArrive(6)
+            toolsCard.settingsArrive(7)
         }
     }
 
@@ -633,11 +635,12 @@ struct SettingsGlassesPane: View {
     }
 
     private var experimentalCard: some View {
-        SettingsCard("Experimental") {
+        SettingsCard("USB HID") {
             SettingsToggleRow(
-                "Head tracking for XREAL Air and VITURE (USB HID)",
-                note: "Untested on a Mac. macOS may ask you to allow Input Monitoring.",
-                isOn: $store.s.hidTracking
+                "Head tracking for XREAL Air and other VITURE models (USB HID)",
+                note: "The VITURE Pro 2 starts head tracking by itself. This switch is for the XREAL Air family and other VITURE models, which are untested on a Mac. macOS may ask you to allow Input Monitoring.",
+                isOn: $store.s.hidTracking,
+                enabled: !state.glassesHidWithoutSwitch
             )
         }
     }
@@ -655,6 +658,160 @@ struct SettingsGlassesPane: View {
     }
 }
 
+/// Motion sensor tuning for the glasses plugged in: a custom axis map and the gyro sensitivity. Kept per model, so
+/// another pair keeps its own.
+struct SettingsMotionSensorCard: View {
+    @ObservedObject var store: SettingsStore
+    @ObservedObject var state: AppState
+    let actions: SettingsActionsRef
+
+    var body: some View {
+        if let key = state.glassesKey {
+            card(key: key)
+        } else {
+            SettingsCard("Motion sensor") {
+                SettingsNote("Plug in your glasses to set their motion sensor.")
+            }
+        }
+    }
+
+    private func card(key: String) -> some View {
+        SettingsCard("Motion sensor") {
+            SettingsRow("Settings for", note: "Kept for this model (\(key)). Other glasses keep their own.") {
+                SettingsChip(state.glassesName ?? "Glasses", lit: true)
+            }
+            SettingsDivider()
+            SettingsToggleRow(
+                "Use this model's axes",
+                note: "On: \(state.glassesAxes.label). Off: choose which sensor axis each app axis reads.",
+                isOn: automatic
+            )
+            if tuning.wrappedValue.axes != nil {
+                SettingsDivider()
+                axisRow(.x)
+                SettingsDivider()
+                axisRow(.y)
+                SettingsDivider()
+                axisRow(.z)
+                SettingsNote("Choosing an axis another row uses swaps the two, so every app axis keeps its own sensor axis.")
+            }
+            SettingsDivider()
+            SettingsSliderRow(
+                "Sensitivity",
+                value: tuning.sensitivity,
+                range: ImuTuning.sensitivityRange,
+                step: 5,
+                valueText: percent(tuning.wrappedValue.sensitivity)
+            )
+            SettingsDivider()
+            SettingsSliderRow(
+                "Up/down (pitch, app X)",
+                value: tuning.xSensitivity,
+                range: ImuTuning.sensitivityRange,
+                step: 5,
+                valueText: percent(tuning.wrappedValue.xSensitivity)
+            )
+            SettingsDivider()
+            SettingsSliderRow(
+                "Left/right (yaw, app Y)",
+                value: tuning.ySensitivity,
+                range: ImuTuning.sensitivityRange,
+                step: 5,
+                valueText: percent(tuning.wrappedValue.ySensitivity)
+            )
+            SettingsDivider()
+            SettingsSliderRow(
+                "Tilt (roll, app Z)",
+                value: tuning.zSensitivity,
+                range: ImuTuning.sensitivityRange,
+                step: 5,
+                valueText: percent(tuning.wrappedValue.zSensitivity)
+            )
+            SettingsDivider()
+            SettingsSliderRow(
+                "Mount roll",
+                value: tuning.mountRollDeg,
+                range: ImuTuning.mountRollRange,
+                step: 0.5,
+                valueText: SettingsFormat.signedDegrees(tuning.wrappedValue.mountRollDeg)
+            )
+            SettingsDivider()
+            SettingsSliderRow(
+                "Mount pitch",
+                value: tuning.mountPitchDeg,
+                range: ImuTuning.mountPitchRange,
+                step: 0.5,
+                valueText: SettingsFormat.signedDegrees(tuning.wrappedValue.mountPitchDeg)
+            )
+            SettingsRow("Mounting", note: "Hold the glasses and the screens level and still, then measure the sensor's angle. If the sliders do not move, the reading was not steady; try again.") {
+                HStack(spacing: 8) {
+                    SettingsButton("Level now") { actions.target?.levelMount() }
+                    SettingsButton("Reset mount") {
+                        var t = tuning.wrappedValue
+                        t.mountRollDeg = 0
+                        t.mountPitchDeg = 0
+                        tuning.wrappedValue = t
+                    }
+                }
+            }
+            SettingsNote("Mount roll and pitch are the sensor's angle against the display, in degrees. 0 is level with the display. Use the sliders by hand if a head turn moves the view on another axis.")
+            SettingsNote("Higher moves the screens more for the same head turn. 100% keeps the glasses' own motion; each axis multiplies the sensitivity. Changing the axes restarts head tracking, so the view may recentre.")
+            if state.steady {
+                SettingsNote("Steady mode uses the glasses' own tracking; these settings do not change it.")
+            }
+            SettingsDivider()
+            SettingsRow("Reset", note: "Back to this model's axes, 100% and no mount.") {
+                SettingsButton("Reset") {
+                    store.s.setImuTuning(ImuTuning(), for: key)
+                }
+            }
+        }
+    }
+
+    private func axisRow(_ app: ImuAxisMap.AppAxis) -> some View {
+        let title = "\(app.title) (app \(app.rawValue.uppercased()))"
+        return SettingsStackedRow(title) {
+            SettingsSegmented(selection: source(app), values: ImuAxisMap.Source.all, label: title) { source in
+                source.label
+            }
+        }
+    }
+
+    private var tuning: Binding<ImuTuning> {
+        let key = state.glassesKey ?? ""
+        return Binding(
+            get: { store.s.imuTuning(for: key) },
+            set: { store.s.setImuTuning($0, for: key) }
+        )
+    }
+
+    private var automatic: Binding<Bool> {
+        Binding(
+            get: { tuning.wrappedValue.axes == nil },
+            set: { automatic in
+                var t = tuning.wrappedValue
+                t.axes = automatic ? nil : (t.axes ?? state.glassesAxes)
+                tuning.wrappedValue = t
+            }
+        )
+    }
+
+    private func source(_ app: ImuAxisMap.AppAxis) -> Binding<ImuAxisMap.Source> {
+        Binding(
+            get: { (tuning.wrappedValue.axes ?? state.glassesAxes)[app] },
+            set: { source in
+                var axes = tuning.wrappedValue.axes ?? state.glassesAxes
+                axes.set(source, for: app)
+                var t = tuning.wrappedValue
+                t.axes = axes
+                tuning.wrappedValue = t
+            }
+        )
+    }
+
+    private func percent(_ v: Double) -> String { "\(Int(v.rounded()))%" }
+}
+
 /// Which glasses do what on a Mac, said exactly: only the Aura has been run on one.
 struct SettingsSupportCard: View {
     var body: some View {
@@ -667,7 +824,11 @@ struct SettingsSupportCard: View {
                 SettingsChip("Not tried yet")
             }
             SettingsDivider()
-            SettingsRow("XREAL Air family and VITURE", note: "Head tracking with the experimental switch above. Untested on a Mac.") {
+            SettingsRow("VITURE Pro 2 XR", note: "Works on a Mac: 3D and head tracking.") {
+                SettingsChip("Works", lit: true)
+            }
+            SettingsDivider()
+            SettingsRow("XREAL Air family and other VITURE models", note: "Head tracking with the USB HID switch above. Untested on a Mac.") {
                 SettingsChip("Experimental")
             }
             SettingsDivider()

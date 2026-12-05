@@ -67,6 +67,8 @@ enum SettingsRender {
             SpacePreset(name: "Work", layout: .row, widthDeg: 40, distance: 1.4, curve: 1.0),
             SpacePreset(name: "Film", layout: .theater, widthDeg: 70, distance: 4.0, curve: 0),
         ]
+        // The Motion sensor card shows its custom controls, so the design can be looked over.
+        s.setImuTuning(ImuTuning(axes: .aura, sensitivity: 125, ySensitivity: 150), for: "3318:0439")
         store.s = s
         return store
     }
@@ -75,7 +77,9 @@ enum SettingsRender {
     private static func sampleState() -> AppState {
         let state = AppState()
         state.glassesName = "XREAL Aura"
+        state.glassesKey = "3318:0439"
         state.glassesFamily = .aura
+        state.glassesAxes = .aura
         state.displayText = "3840 x 1080, 60 Hz"
         state.stereo = true
         state.fps = 60

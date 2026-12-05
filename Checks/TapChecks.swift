@@ -161,4 +161,13 @@ func tapChecks() {
     check(soft(100, 0.35) == [2], "they count at 100%")
 
     check(GlassesTaps.jobName(2) == "recentre" && GlassesTaps.jobName(3) == "switch view", "the jobs' names")
+
+    // Three taps switch the view only when the app's own switch is on; an older file leaves it off.
+    let older = try? JSONDecoder().decode(SpaceSettings.self, from: Data(#"{"glassesTaps": true}"#.utf8))
+    check(older?.glassesTapsSwitchView == false, "an older file leaves three taps switch view off")
+    check(SpaceSettings().glassesTapsSwitchView == false, "three taps switch view is off by default")
+    var tapSettings = SpaceSettings()
+    tapSettings.glassesTapsSwitchView = true
+    let switchBack = try? JSONDecoder().decode(SpaceSettings.self, from: JSONEncoder().encode(tapSettings))
+    check(switchBack?.glassesTapsSwitchView == true, "three taps switch view is saved and read back")
 }

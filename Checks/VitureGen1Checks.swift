@@ -17,6 +17,7 @@ func vitureGen1Checks() {
 
     let luma = Glasses(name: "VITURE Luma XR", family: .viture, vendor: Glasses.viture, product: 0x1131)
     check(luma.isVitureGen1 && !luma.isBeast, "Luma XR glasses take the first generation reader")
+    check(!luma.hidTrackingWithoutSwitch, "first generation VITURE still needs the experimental USB HID switch")
     check(luma.axes == .aura, "its samples are in head axes")
     check(luma.hidImu, "it is read over USB HID")
     let beast = Glasses(name: "VITURE Beast", family: .viture, vendor: Glasses.viture, product: 0x1211)

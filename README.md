@@ -15,7 +15,7 @@ same rules, no account and no paid tier.
 
 ## Download
 
-1. Download `PocketXR-Mac-0.5.19.zip` from [Releases](https://github.com/pocket-xr/pocket-xr-mac/releases/latest) and
+1. Download `PocketXR-Mac-0.5.20.zip` from [Releases](https://github.com/pocket-xr/pocket-xr-mac/releases/latest) and
    open it. Move **Pocket XR** to Applications.
 2. Plug your glasses in and open Pocket XR. It lives in the menu bar, under a pair of glasses.
 3. macOS asks to allow **Screen Recording**: allow it in System Settings, Privacy & Security, Screen Recording, then
@@ -135,10 +135,18 @@ screen more or fewer. Holding Control and Option, moving the pointer carries the
 - **Hand tracking** (Control-Option-H): point and pinch, seen by the glasses' camera, or by the Mac's camera turned
   to face you (an air trackpad). A pinch clicks once Pocket XR is allowed under Accessibility. On a 2018 MacBook Air
   it finds a hand three or four times a second with the Aura's camera.
-- **Taps on the glasses** (Settings, Head tracking; off by default): tap the frame twice to recentre, three times to
-  switch the view (Steady mode on or off where the glasses have it, else Body Anchor and Smooth Follow in turn). Read
-  from the head tracking stream, so it needs head tracking. **Tap sensitivity** beside it: higher for softer taps.
-  Not yet tried on a Mac with glasses.
+- **Taps on the glasses** (Settings, Head tracking; off by default): tap the frame twice to recentre. Three taps switch
+  the view only when **Three taps switch view** is also on: Steady mode on or off where the glasses have it, else Body
+  Anchor and Smooth Follow in turn. Read from the head tracking stream, so it needs head tracking. **Tap sensitivity**
+  beside it: higher for softer taps. Not yet tried on a Mac with glasses.
+- **Motion sensor** (Settings, Glasses): each model keeps its own axis map and sensitivity. Automatic uses the model's
+  own layout. A custom map says which sensor axis reads as each app axis (right, up, back) and with which sign;
+  choosing an axis another row uses swaps the two. **Sensitivity** is 25% to 300%, with its own value for pitch,
+  yaw and roll. 100% keeps the glasses' own motion; higher makes the screens move more for the same head turn.
+  **Mount roll** and **Mount pitch** correct a sensor mounted at an angle against the display; **Level now** measures
+  them while the glasses are held level. Changing the axes restarts head tracking, so the view may recentre.
+- **Recentre** puts the middle of the screen you are looking at in the centre of the view, on every axis: yaw, pitch
+  and roll. It uses the screen under your gaze, or the nearest one when you are between screens.
 
 Every control has a key that works in any app, all with Control-Option: R recentre, S Steady mode, = and - size,
 ] and [ distance, . and , curve, L next layout, D 3D, P pointer to the screen you look at, Space the launcher,
@@ -161,15 +169,23 @@ To see every tour step and settings pane as pictures, without glasses:
 | XREAL 1S | A user's report (M4 Pro MacBook Pro, Nov 2026): works, three screens; head tracking not said | 3D showed everything in the middle until 0.5.9; not yet retried |
 | XREAL One, One Pro, One Pro+ | Written, not tried on a Mac | Written, not tried on a Mac |
 | XREAL Air | A user's report (MacBook Air): head tracking ran, and screens showed once Pocket XR found the display macOS names "Air" (0.5.3); Smooth Follow half screens fixed in 0.5.5 | From the glasses' own menu |
-| XREAL Air 2, Air 2 Pro, Air 2 Ultra, VITURE | Experimental switch in Settings, not tried on a Mac | From the glasses' own menu |
+| XREAL Air 2, Air 2 Pro, Air 2 Ultra, other VITURE models | Experimental switch in Settings, not tried on a Mac | From the glasses' own menu |
+| VITURE Pro 2 | Works on a Mac: 3D and head tracking, no experimental switch; axes and sensitivity under Motion sensor | From the glasses' own menu |
 | VITURE Luma Ultra | A user's report ([#21](https://github.com/pocket-xr/pocket-xr-mac/issues/21), 0.5.11): two screens shown; head tracking not tried (the switch was off). Hand tracking worked with the USB camera setting, mirrored | From the glasses' own menu |
 | VITURE Pro XR, Pro, Luma, Luma Pro, Luma XR (first generation) | Experimental switch in Settings, their own protocol (0.5.16, from a Pro XR user on an M1 MacBook Air with no head tracking), untested on a Mac | From the glasses' own menu |
 | XBX A01, XBX A01+ | Experimental switch in Settings (the Air's stream on HID interface 1), untested | From the glasses' own menu |
 
-USB HID head tracking (the Air family, the XBX and VITURE) is off until **Head tracking for XREAL Air and VITURE
-(USB HID)** is turned on in Settings. macOS may also want Pocket XR allowed under Privacy & Security, **Input
-Monitoring**. If no head tracking comes, the glasses report (control panel) says why: the HID device it looked for,
-whether it opened, whether the start was taken, and Input Monitoring.
+USB HID head tracking for the XREAL Air family, the XBX and VITURE models other than the Pro 2 is off until **Head
+tracking for XREAL Air and other VITURE models (USB HID)** is turned on in Settings. The VITURE Pro 2 starts its own
+head tracking, so that switch does not apply to it. macOS may also want Pocket XR allowed under Privacy & Security,
+**Input Monitoring**. If no head tracking comes, the glasses report (control panel) says why: the HID device it looked
+for, whether it opened, whether the start was taken, and Input Monitoring.
+
+The automatic sensor axes are x right, y up, z back for the Aura, x left, y back, z up for the VITURE Pro 2, and
+x right, y down, z front for the One family and the VITURE Beast. If a model reports another layout, Settings, Glasses,
+**Motion sensor** can map each app axis to a sensor axis and sign, per model, and set the general and per-axis
+sensitivity. (The Air family's reader already turns its report into head axes, so the map applies to what Pocket XR
+reads from it.)
 
 Settings on the glasses themselves, as on Android:
 

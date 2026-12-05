@@ -17,6 +17,7 @@ func check(_ ok: Bool, _ what: @autoclosure () -> String, file: StaticString = #
 func near(_ a: Double, _ b: Double, _ tolerance: Double = 1e-6) -> Bool { abs(a - b) <= tolerance }
 
 settingsChecks()
+imuTuningChecks()
 trackingChecks()
 layoutChecks()
 glassesChecks()

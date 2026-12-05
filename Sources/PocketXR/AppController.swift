@@ -96,7 +96,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private func resetSteadyScroll() {
         steadyScroll.stop()
         steadyScrollYaw = 0
-        headPose?.recentre(yawDeg: 0, followTilt: false)
+        headPose?.recentre(yawDeg: 0)
     }
     private static let displayGoneGraceS = 8.0
 
@@ -289,7 +289,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         settingsState = SettingsControl.State()
         glasses = g
         state.glassesName = g?.name
+        state.glassesKey = g?.key
         state.glassesFamily = g?.family
+        state.glassesAxes = g?.axes ?? .aura
+        state.glassesHidWithoutSwitch = g?.hidTrackingWithoutSwitch ?? false
         let fovY = GlassesOptics.fovYDeg(glasses: g)
         state.glassesFovYDeg = fovY
         // Readability on from other glasses (or from before 0.5.18): its width follows these ones.
@@ -371,14 +374,16 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     }
 
     private func startTracking(_ g: Glasses) {
-        let useHid = !g.networkImu && g.hidImu && store.s.hidTracking
+        let useHid = !g.networkImu && g.hidImu && (store.s.hidTracking || g.hidTrackingWithoutSwitch)
         guard g.trackingOnMac || useHid else {
             plog(g.hidImu
                 ? "head tracking: \(g.name) uses USB HID, which is an untested switch in Settings; the screens are shown flat"
                 : "head tracking: none on the Mac for \(g.name); the screens are shown flat")
             return
         }
-        let f = HeadFusion(axes: g.axes)
+        let tuning = store.s.imuTuning(for: g.key)
+        plog("head tracking: \(g.name) (\(g.key)), \(tuning.logLine)")
+        let f = HeadFusion(axes: tuning.axes ?? g.axes, gain: tuning.gains, mount: tuning.mount)
         fusion = f
         headPose = HeadPose(fusion: f)
         if let a = placements.map(\.yawDeg).min(), let b = placements.map(\.yawDeg).max() { headPose?.setScrollRange(lowDeg: a, highDeg: b) }
@@ -573,10 +578,37 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             plog("taps on the glasses: \(new.glassesTaps ? "on" : "off")")
             taps.enabled = new.glassesTaps
         }
-        if old.hidTracking != new.hidTracking, let g = glasses, !g.networkImu {
+        if let g = glasses {
+            let oldTuning = old.imuTuning(for: g.key)
+            let newTuning = new.imuTuning(for: g.key)
+            let axesChanged = oldTuning.axes != newTuning.axes
+            let gainsChanged = oldTuning.gains != newTuning.gains
+            let mountChanged = oldTuning.mount != newTuning.mount
+            let hidChanged = old.hidTracking != new.hidTracking && !g.networkImu && !g.hidTrackingWithoutSwitch
+            if axesChanged {
+                plog("head tracking axes for \(g.name) (\(g.key)): \(newTuning.axes?.detail ?? "automatic, \(g.axes.label)")")
+            }
+            if gainsChanged {
+                plog("head tracking sensitivity for \(g.name) (\(g.key)): \(newTuning.text)")
+            }
+            if mountChanged {
+                plog(String(format: "head tracking mount for %@ (%@): roll %+.1f, pitch %+.1f deg",
+                            g.name, g.key, newTuning.mountRollDeg, newTuning.mountPitchDeg))
+            }
+            if hidChanged {
+                plog("head tracking over USB HID: \(new.hidTracking ? "on" : "off")")
+            }
+            if axesChanged || hidChanged {
+                // A new axis map needs a fresh fusion: its bias was learnt in the old head axes.
+                stopTracking()
+                startTracking(g)
+            } else {
+                // The gain and the mount reach the output at once; the bias stays as it is.
+                if gainsChanged { fusion?.setRateGain(newTuning.gains) }
+                if mountChanged { fusion?.setMount(newTuning.mount) }
+            }
+        } else if old.hidTracking != new.hidTracking {
             plog("head tracking over USB HID: \(new.hidTracking ? "on" : "off")")
-            stopTracking()
-            startTracking(g)
         }
         updateMenu()
     }
@@ -920,17 +952,59 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             settings?.recentreCanvas()
             resetSteadyScroll()
         } else {
+            // The screen being looked at is the one to centre, not the gap in the middle of a row.
+            // The fusion's view is the head in the Space's frame, even in Smooth Follow.
+            let look: Quat = fusion?.view() ?? .identity
+            let lookedAt: Int? = LookTarget.hit(head: look, panels: placements)?.index
+                ?? nearestPanel(to: look, in: placements)
             // Recentre is "in front of me, now": a move by hand is undone first.
             if store.s.offsetYawDeg != 0 || store.s.offsetPitchDeg != 0 {
                 store.s.offsetYawDeg = 0
                 store.s.offsetPitchDeg = 0
                 recompute()
             }
-            let middle = SpaceLayout.middle(placements)
-            headPose?.recentre(yawDeg: middle.yawDeg, followTilt: store.s.recentreFollowsTilt)
+            let target: (yawDeg: Double, pitchDeg: Double)
+            if let i = lookedAt, i < placements.count {
+                target = (placements[i].yawDeg, placements[i].pitchDeg)
+            } else {
+                target = SpaceLayout.middle(placements)
+            }
+            headPose?.recentre(yawDeg: target.yawDeg, pitchDeg: target.pitchDeg)
+            plog(String(format: "recentre: screen %@ at yaw %+.1f, pitch %+.1f, mode %@",
+                        lookedAt.map(String.init) ?? "middle", target.yawDeg, target.pitchDeg, store.s.trackingMode.rawValue))
         }
         state.recentred = true
-        plog("recentre")
+    }
+
+    /// The panel whose middle is nearest the direction [look], for a recentre between screens.
+    private func nearestPanel(to look: Quat, in panels: [PanelPlacement]) -> Int? {
+        guard !panels.isEmpty else { return nil }
+        let forward = look.rotate(SIMD3<Double>(0, 0, -1))
+        var best = 0
+        var bestDot = -Double.infinity
+        for (i, p) in panels.enumerated() {
+            let middle = p.turn.rotate(SIMD3<Double>(0, 0, -1))
+            let dot = forward.x * middle.x + forward.y * middle.y + forward.z * middle.z
+            if dot > bestDot { bestDot = dot; best = i }
+        }
+        return best
+    }
+
+    /// Measures the IMU's mounting roll and pitch while the head is still and the screens are held level.
+    func levelMount() {
+        guard let g = glasses, let f = fusion else {
+            plog("mount level: head tracking is not running")
+            return
+        }
+        guard let reading = f.levelReading() else {
+            plog("mount level: no steady 1 g reading; hold still and level, then try again")
+            return
+        }
+        var t = store.s.imuTuning(for: g.key)
+        t.mountRollDeg = reading.rollDeg
+        t.mountPitchDeg = reading.pitchDeg
+        store.s.setImuTuning(t, for: g.key)
+        plog(String(format: "mount level for %@: roll %+.1f, pitch %+.1f deg", g.name, reading.rollDeg, reading.pitchDeg))
     }
 
     func adjust(_ a: SpaceAdjust) {
@@ -965,11 +1039,15 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     }
 
     /// Every control that turns Steady mode on or off comes here, and the choice is kept for the next start.
-    /// Taps on the glasses (GlassesTaps): two recentre; three switch the view, the Mac's nearest to the Deck's switch
-    /// between the Space and Steady mode: Steady mode on or off where the glasses have it, else Body Anchor and Smooth
-    /// Follow in turn.
+    /// Taps on the glasses (GlassesTaps): two recentre; three switch the view when `glassesTapsSwitchView` is on, the
+    /// Mac's nearest to the Deck's switch between the Space and Steady mode: Steady mode on or off where the glasses
+    /// have it, else Body Anchor and Smooth Follow in turn.
     private func glassesTapped(_ n: Int) {
         guard store.s.glassesTaps, headPose != nil else { return }
+        if n == 3 && !store.s.glassesTapsSwitchView {
+            plog("taps on the glasses: 3, switch view is off")
+            return
+        }
         plog("taps on the glasses: \(n), \(GlassesTaps.jobName(n))")
         if n == 2 {
             recentre()
@@ -1164,13 +1242,14 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         if let line = hidDiagnostics() {
             tracking += ". Diagnostics: \(line)"
             plog("glasses report: hid imu: \(line)")
-        } else if state.imuHz == 0, glasses?.hidImu == true, !store.s.hidTracking {
+        } else if state.imuHz == 0, let g = glasses, g.hidImu, !store.s.hidTracking, !g.hidTrackingWithoutSwitch {
             tracking += ". USB HID head tracking is off in Settings"
         }
         let text = GlassesReport.text(
             appVersion: state.version, system: ProcessInfo.processInfo.operatingSystemVersionString, glasses: glasses,
             usb: usb, links: GlassesNet.routes().map(\.description), displays: shown,
-            state: settings == nil ? nil : settingsState, trackingLine: tracking)
+            state: settings == nil ? nil : settingsState, trackingLine: tracking,
+            tuning: glasses.map { store.s.imuTuning(for: $0.key) })
         let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
         let folder = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
             ?? FileManager.default.homeDirectoryForCurrentUser

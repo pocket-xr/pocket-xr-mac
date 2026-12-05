@@ -1,8 +1,8 @@
 import Foundation
 
-/// Taps on the glasses, read from their own motion sensor: two taps recentre, three switch the view. Ported from
-/// Pocket XR for Steam Deck 0.7.11 (pocketxr/taps.py) with the same values, asked for by a tester (Pierre Zammit,
-/// 23 Nov 2026) so the jobs work with nothing in your hands.
+/// Taps on the glasses, read from their own motion sensor: two taps recentre; three switch the view when the app's
+/// "Three taps switch view" setting is on. Ported from Pocket XR for Steam Deck 0.7.11 (pocketxr/taps.py) with the same
+/// values, asked for by a tester (Pierre Zammit, 23 Nov 2026) so the jobs work with nothing in your hands.
 ///
 /// What a tap looks like, from his XBX A01+ (about 1000 reports a second):
 /// - The first version (the Deck's 0.7.5, which the Mac's 0.5.8 ported) wanted a jolt of 0.8 g, back under 0.3 g

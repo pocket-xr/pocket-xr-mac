@@ -59,7 +59,13 @@ final class SettingsStore: ObservableObject {
 final class AppState: ObservableObject {
     /// The glasses' name, nil with none plugged in.
     @Published var glassesName: String?
+    /// The glasses model's settings key (`Glasses.key`), nil with none plugged in.
+    @Published var glassesKey: String? = nil
     @Published var glassesFamily: Glasses.Family?
+    /// The glasses' automatic sensor axes (`Glasses.axes`), for the Motion sensor settings.
+    @Published var glassesAxes: ImuAxisMap = .aura
+    /// The glasses start USB HID head tracking without the experimental switch (the VITURE Pro 2).
+    @Published var glassesHidWithoutSwitch = false
     /// The glasses' picture's height in degrees (GlassesOptics.fovYDeg), the Aura's with none plugged in: Readability's
     /// width comes from it.
     @Published var glassesFovYDeg = GlassesOptics.auraFovYDeg
@@ -152,6 +158,8 @@ enum SpaceAdjust: CaseIterable {
 @MainActor
 protocol AppActions: AnyObject {
     func recentre()
+    /// Measures the IMU's mounting roll and pitch while the head is still and the screens are level.
+    func levelMount()
     func adjust(_ a: SpaceAdjust)
     func setSteady(_ on: Bool)
     /// Moves the whole Space by hand, degrees (left and up positive). Added to what is already there.

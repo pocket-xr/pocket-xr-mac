@@ -32,6 +32,16 @@ public struct Glasses: Equatable, Sendable {
     public static let vitureBeast1201 = 0x1201
     /// The VITURE Beast's USB product ids.
     public static let beastProducts: Set<Int> = [vitureBeast, vitureBeast1201]
+    /// The VITURE Pro 2 XR Glasses, VITURE's second generation beside the Beast. Its raw IMU stream was the one a
+    /// public protocol write-up was measured on (35CA:1301), and it has one HID interface, 0.
+    public static let viturePro2 = 0x1301
+    /// VITURE's known USB products and the name Pocket XR shows for them.
+    public static let vitureNames: [Int: String] = [
+        0x1019: "VITURE Pro", 0x101D: "VITURE Pro XR",
+        0x1131: "VITURE Luma", 0x1121: "VITURE Luma Pro", 0x1141: "VITURE Luma XR",
+        vitureBeast: "VITURE Beast", vitureBeast1201: "VITURE Beast",
+        viturePro2: "VITURE Pro 2",
+    ]
 
     public static func isBeastProduct(_ product: Int) -> Bool { beastProducts.contains(product) }
     public static let vitureMicrophone = 0x1102
@@ -72,16 +82,31 @@ public struct Glasses: Equatable, Sendable {
 
     public var isBeast: Bool { family == .viture && Self.isBeastProduct(product) }
 
+    /// VITURE's second generation seen by Pocket XR: the Beast on either USB product, and the Pro 2.
+    public var isVitureGen2: Bool { family == .viture && (Self.isBeastProduct(product) || product == Self.viturePro2) }
+
     /// First generation VITURE glasses (the Pro XR, Pro, Luma, Luma Pro, Luma XR), which speak VitureGen1Protocol, not
     /// the Beast's VitureImuProtocol. Their samples come out in head axes, so `.aura` below is right for them too.
     public var isVitureGen1: Bool { family == .viture && VitureGen1Protocol.isGen1(product) }
 
-    /// The One family and the VITURE Beast send x right, y down, z front; the Aura x right, y up, z back.
-    public var axes: HeadFusion.Axes { family == .one || isBeast ? .one : .aura }
+    /// The One family and the VITURE Beast send x right, y down, z front; the Aura x right, y up, z back; the Pro 2
+    /// x left, y back, z up (measured on the Pro 2). Motion sensor settings can map any model.
+    public var axes: HeadFusion.Axes {
+        if family == .one || isBeast { return .one }
+        if product == Self.viturePro2 { return .viturePro2 }
+        return .aura
+    }
 
-    /// Head tracking the Mac app reads without asking: the network stream. The Air family and VITURE (USB HID, [hidImu])
-    /// are read only when the app's own setting says so, as they are untested on a Mac.
+    /// The settings key for this model: vendor and product as four hex digits, such as "35CA:1301".
+    public var key: String { String(format: "%04X:%04X", vendor, product) }
+
+    /// Head tracking the Mac app reads without asking: the network stream. HID models use [hidTrackingWithoutSwitch]
+    /// or the experimental USB HID switch in Settings.
     public var trackingOnMac: Bool { networkImu }
+
+    /// Head tracking over USB HID that starts with the glasses, not behind the experimental switch. The VITURE Pro 2
+    /// has been run on a Mac; other Air and VITURE models still need the switch.
+    public var hidTrackingWithoutSwitch: Bool { family == .viture && product == Self.viturePro2 }
 
     /// A One family model Pocket XR knows by its USB product id (not other XREAL glasses merely taken as One family).
     public var knownOne: Bool { family == .one && Self.oneFamily[product] != nil }
@@ -117,8 +142,11 @@ public struct Glasses: Equatable, Sendable {
                            vendor: d.vendor, product: d.product)
         }
         let vit = devices.filter { $0.vendor == viture && $0.product != vitureMicrophone }
-        if let d = vit.first(where: { isBeastProduct($0.product) }) ?? vit.first {
-            return Glasses(name: d.name.isEmpty ? "VITURE glasses" : d.name, family: .viture, vendor: d.vendor, product: d.product)
+        if let d = vit.first(where: { isBeastProduct($0.product) })
+            ?? vit.first(where: { $0.product == viturePro2 })
+            ?? vit.first {
+            let name = vitureNames[d.product] ?? (d.name.isEmpty ? "VITURE glasses" : d.name)
+            return Glasses(name: name, family: .viture, vendor: d.vendor, product: d.product)
         }
         if let d = devices.first(where: { $0.vendor == xreal && $0.interfaceClasses.contains(0x02) }) {
             return Glasses(name: d.name.isEmpty ? "XREAL glasses" : d.name, family: .one, vendor: d.vendor, product: d.product, eye: eye)
