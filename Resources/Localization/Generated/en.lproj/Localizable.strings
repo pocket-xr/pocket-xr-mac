@@ -1,0 +1,1200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>    For the glasses plugged into this Mac. Glasses on a phone open PC screens from the phone.</key>
+	<string>    For the glasses plugged into this Mac. Glasses on a phone open PC screens from the phone.</string>
+	<key>    No glasses are plugged into this Mac. Glasses on a phone open PC screens from the phone.</key>
+	<string>    No glasses are plugged into this Mac. Glasses on a phone open PC screens from the phone.</string>
+	<key>"Quit and put the glasses back" returns your glasses to normal.</key>
+	<string>"Quit and put the glasses back" returns your glasses to normal.</string>
+	<key>%1$@ · %2$@ wide · %3$@ away</key>
+	<string>%1$@ · %2$@ wide · %3$@ away</string>
+	<key>%1$@, each %2$@ wide</key>
+	<string>%1$@, each %2$@ wide</string>
+	<key>%1$lld of %2$lld</key>
+	<string>%1$lld of %2$lld</string>
+	<key>%@ did not let this Mac in. Try again, or pair in Moonlight.</key>
+	<string>%@ did not let this Mac in. Try again, or pair in Moonlight.</string>
+	<key>%@ gives one PC screen. For more, choose Set up PC screens in the Pocket XR PC helper there.</key>
+	<string>%@ gives one PC screen. For more, choose Set up PC screens in the Pocket XR PC helper there.</string>
+	<key>%@ on its own would stop that key typing. Add Control, Option or Command. Esc cancels.</key>
+	<string>%@ on its own would stop that key typing. Add Control, Option or Command. Esc cancels.</string>
+	<key>%@ shows or hides this</key>
+	<string>%@ shows or hides this</string>
+	<key>%@, pinch and hold</key>
+	<string>%@, pinch and hold</string>
+	<key>%@, then a short pinch</key>
+	<string>%@, then a short pinch</string>
+	<key>%@: screens show, without head tracking.</key>
+	<string>%@: screens show, without head tracking.</string>
+	<key>%@: screens show. Head tracking is an experimental switch in Settings, untested on a Mac.</key>
+	<string>%@: screens show. Head tracking is an experimental switch in Settings, untested on a Mac.</string>
+	<key>%@: uses the same head tracking as the Aura. Not tried on a Mac yet.</key>
+	<string>%@: uses the same head tracking as the Aura. Not tried on a Mac yet.</string>
+	<key>%@: works on a Mac, tested by the Pocket XR project.</key>
+	<string>%@: works on a Mac, tested by the Pocket XR project.</string>
+	<key>1 hand</key>
+	<string>1 hand</string>
+	<key>2 hands</key>
+	<string>2 hands</string>
+	<key>3D</key>
+	<string>3D</string>
+	<key>3D and Steady mode</key>
+	<string>3D and Steady mode</string>
+	<key>3D on or off</key>
+	<string>3D on or off</string>
+	<key>3D side by side</key>
+	<string>3D side by side</string>
+	<key>3D, brightness and the light around the screen you look at.</key>
+	<string>3D, brightness and the light around the screen you look at.</string>
+	<key>A PC screen is on its way.</key>
+	<string>A PC screen is on its way.</string>
+	<key>A fade to black at the edges of what you see, so screens do not end at a hard line.</key>
+	<string>A fade to black at the edges of what you see, so screens do not end at a hard line.</string>
+	<key>A game controller as a remote for the Space, and Pocket mode.</key>
+	<string>A game controller as a remote for the Space, and Pocket mode.</string>
+	<key>A phone is pairing with this Mac's PC screen %@.</key>
+	<string>A phone is pairing with this Mac's PC screen %@.</string>
+	<key>A pinch still clicks where the pointer is, and the palm gestures still work.</key>
+	<string>A pinch still clicks where the pointer is, and the palm gestures still work.</string>
+	<key>Accessibility</key>
+	<string>Accessibility</string>
+	<key>Accessibility: allowed</key>
+	<string>Accessibility: allowed</string>
+	<key>Add a screen</key>
+	<string>Add a screen</string>
+	<key>Advanced</key>
+	<string>Advanced</string>
+	<key>Air trackpad</key>
+	<string>Air trackpad</string>
+	<key>Allow</key>
+	<string>Allow</string>
+	<key>Allow Pocket XR to show this Mac on your phone</key>
+	<string>Allow Pocket XR to show this Mac on your phone</string>
+	<key>Allow Screen Recording, so Pocket XR can draw your screens.</key>
+	<string>Allow Screen Recording, so Pocket XR can draw your screens.</string>
+	<key>Allow camera</key>
+	<string>Allow camera</string>
+	<key>Allow in System Settings</key>
+	<string>Allow in System Settings</string>
+	<key>Allow the camera under Permissions, then start hands again.</key>
+	<string>Allow the camera under Permissions, then start hands again.</string>
+	<key>Allowed</key>
+	<string>Allowed</string>
+	<key>Allowed.</key>
+	<string>Allowed.</string>
+	<key>Allowed. Pocket XR can show your screens in the glasses.</key>
+	<string>Allowed. Pocket XR can show your screens in the glasses.</string>
+	<key>Almost there</key>
+	<string>Almost there</string>
+	<key>Always</key>
+	<string>Always</string>
+	<key>Always in your menu bar</key>
+	<string>Always in your menu bar</string>
+	<key>Amber</key>
+	<string>Amber</string>
+	<key>Another app may be using it.</key>
+	<string>Another app may be using it.</string>
+	<key>Arrangement</key>
+	<string>Arrangement</string>
+	<key>Arrangement name</key>
+	<string>Arrangement name</string>
+	<key>As in a mirror. The box is the whole screen: keep your hand inside it. The dot is the spot on your hand that moves the pointer.</key>
+	<string>As in a mirror. The box is the whole screen: keep your hand inside it. The dot is the spot on your hand that moves the pointer.</string>
+	<key>Back</key>
+	<string>Back</string>
+	<key>Back to setup</key>
+	<string>Back to setup</string>
+	<key>Battery %@</key>
+	<string>Battery %@</string>
+	<key>Battery %@, plugged in</key>
+	<string>Battery %@, plugged in</string>
+	<key>Bigger</key>
+	<string>Bigger</string>
+	<key>Blue</key>
+	<string>Blue</string>
+	<key>Body Anchor</key>
+	<string>Body Anchor</string>
+	<key>Bottom button: Recentre. Right button: next layout. Left button: Steady mode. Top button: launcher.</key>
+	<string>Bottom button: Recentre. Right button: next layout. Left button: Steady mode. Top button: launcher.</string>
+	<key>Brightness</key>
+	<string>Brightness</string>
+	<key>Bring the screens back in front of you</key>
+	<string>Bring the screens back in front of you</string>
+	<key>Brings the screens in front of where you are looking now.</key>
+	<string>Brings the screens in front of where you are looking now.</string>
+	<key>Calibrate hand aim</key>
+	<string>Calibrate hand aim</string>
+	<key>Calibrating</key>
+	<string>Calibrating</string>
+	<key>Calibration</key>
+	<string>Calibration</string>
+	<key>Calibration could not find the floating screen to show its dots on.</key>
+	<string>Calibration could not find the floating screen to show its dots on.</string>
+	<key>Calibration stopped.</key>
+	<string>Calibration stopped.</string>
+	<key>Camera</key>
+	<string>Camera</string>
+	<key>Cancel</key>
+	<string>Cancel</string>
+	<key>Center</key>
+	<string>Center</string>
+	<key>Change</key>
+	<string>Change</string>
+	<key>Change how many screens you have in Settings. It takes effect when Pocket XR opens again.</key>
+	<string>Change how many screens you have in Settings. It takes effect when Pocket XR opens again.</string>
+	<key>Change the Space from the keyboard, in any app.</key>
+	<string>Change the Space from the keyboard, in any app.</string>
+	<key>Changed keys</key>
+	<string>Changed keys</string>
+	<key>Changes your screens all the time.</key>
+	<string>Changes your screens all the time.</string>
+	<key>Changing it restarts Pocket XR</key>
+	<string>Changing it restarts Pocket XR</string>
+	<key>Changing the glasses' settings…</key>
+	<string>Changing the glasses' settings…</string>
+	<key>Click Cancel with the trackpad. It also stops by itself after 30 seconds without a pinch.</key>
+	<string>Click Cancel with the trackpad. It also stops by itself after 30 seconds without a pinch.</string>
+	<key>Click Yes on %@ to let this Mac in.</key>
+	<string>Click Yes on %@ to let this Mac in.</string>
+	<key>Click the glasses icon to open the menu.</key>
+	<string>Click the glasses icon to open the menu.</string>
+	<key>Close</key>
+	<string>Close</string>
+	<key>Command</key>
+	<string>Command</string>
+	<key>Connect a DualSense, Xbox or Switch Pro controller, or a pair of Joy-Cons, with Bluetooth or a cable.</key>
+	<string>Connect a DualSense, Xbox or Switch Pro controller, or a pair of Joy-Cons, with Bluetooth or a cable.</string>
+	<key>Connected</key>
+	<string>Connected</string>
+	<key>Connected: %@.</key>
+	<string>Connected: %@.</string>
+	<key>Control</key>
+	<string>Control</string>
+	<key>Control panel</key>
+	<string>Control panel</string>
+	<key>Controls</key>
+	<string>Controls</string>
+	<key>Curve</key>
+	<string>Curve</string>
+	<key>D-pad left, right</key>
+	<string>D-pad left, right</string>
+	<key>D-pad up and down: further and nearer. D-pad left and right: less curve and more curve.</key>
+	<string>D-pad up and down: further and nearer. D-pad left and right: less curve and more curve.</string>
+	<key>D-pad up, down</key>
+	<string>D-pad up, down</string>
+	<key>Delete %@</key>
+	<string>Delete %@</string>
+	<key>Displays</key>
+	<string>Displays</string>
+	<key>Distance</key>
+	<string>Distance</string>
+	<key>Don't Allow</key>
+	<string>Don't Allow</string>
+	<key>Done</key>
+	<string>Done</string>
+	<key>Dot %1$lld of %2$lld</key>
+	<string>Dot %1$lld of %2$lld</string>
+	<key>Drag a control: the screens in your glasses change as you do.</key>
+	<string>Drag a control: the screens in your glasses change as you do.</string>
+	<key>Drag a window onto a floating screen.</key>
+	<string>Drag a window onto a floating screen.</string>
+	<key>Drag one screen, or beside them for all. Pinch to resize.</key>
+	<string>Drag one screen, or beside them for all. Pinch to resize.</string>
+	<key>Drag to move. Pinch or scroll to resize.</key>
+	<string>Drag to move. Pinch or scroll to resize.</string>
+	<key>Drags. Keep the pinch and move your hand; let go to drop.</key>
+	<string>Drags. Keep the pinch and move your hand; let go to drop.</string>
+	<key>Drags. Keep the pinch and turn your head; let go to drop.</key>
+	<string>Drags. Keep the pinch and turn your head; let go to drop.</string>
+	<key>Draw smoothing</key>
+	<string>Draw smoothing</string>
+	<key>Drift</key>
+	<string>Drift</string>
+	<key>Each eye gets its own picture, so screens sit at real depth.</key>
+	<string>Each eye gets its own picture, so screens sit at real depth.</string>
+	<key>Each eye gets its own picture, so the screens sit at a depth.</key>
+	<string>Each eye gets its own picture, so the screens sit at a depth.</string>
+	<key>Edge fade</key>
+	<string>Edge fade</string>
+	<key>Evens out the head's movement from one frame to the next.</key>
+	<string>Evens out the head's movement from one frame to the next.</string>
+	<key>Every floating screen shows a PC screen.</key>
+	<string>Every floating screen shows a PC screen.</string>
+	<key>Every floating screen shows a PC screen. Add a floating screen in Settings for another.</key>
+	<string>Every floating screen shows a PC screen. Add a floating screen in Settings for another.</string>
+	<key>Every screen %@ gives is open.</key>
+	<string>Every screen %@ gives is open.</string>
+	<key>Every setting goes back to how it came, saved arrangements included. This cannot be undone.</key>
+	<string>Every setting goes back to how it came, saved arrangements included. This cannot be undone.</string>
+	<key>Experimental</key>
+	<string>Experimental</string>
+	<key>Eye distance</key>
+	<string>Eye distance</string>
+	<key>Five across</key>
+	<string>Five across</string>
+	<key>Five dots on the floating screen your pointer is on. Hold your hand over each one and pinch.</key>
+	<string>Five dots on the floating screen your pointer is on. Hold your hand over each one and pinch.</string>
+	<key>Flat</key>
+	<string>Flat</string>
+	<key>Floating screens</key>
+	<string>Floating screens</string>
+	<key>Floating screens appear when your glasses are plugged in.</key>
+	<string>Floating screens appear when your glasses are plugged in.</string>
+	<key>Follows your head</key>
+	<string>Follows your head</string>
+	<key>For reading and working: the glasses hold the picture completely still themselves. %@ turns it on and off.</key>
+	<string>For reading and working: the glasses hold the picture completely still themselves. %@ turns it on and off.</string>
+	<key>For reading and working: the glasses hold the picture completely still themselves. Works with the Aura; the One series is not tried on a Mac yet.</key>
+	<string>For reading and working: the glasses hold the picture completely still themselves. Works with the Aura; the One series is not tried on a Mac yet.</string>
+	<key>Forget phones</key>
+	<string>Forget phones</string>
+	<key>Four across</key>
+	<string>Four across</string>
+	<key>Frames a second</key>
+	<string>Frames a second</string>
+	<key>Free and open source, GPL-3.0.</key>
+	<string>Free and open source, GPL-3.0.</string>
+	<key>Further</key>
+	<string>Further</string>
+	<key>Further, nearer</key>
+	<string>Further, nearer</string>
+	<key>Game controller</key>
+	<string>Game controller</string>
+	<key>Gap</key>
+	<string>Gap</string>
+	<key>Get set up</key>
+	<string>Get set up</string>
+	<key>Gives each screen twice the pixels (HiDPI). Takes effect when Pocket XR opens again.</key>
+	<string>Gives each screen twice the pixels (HiDPI). Takes effect when Pocket XR opens again.</string>
+	<key>Gives the glasses back the settings Pocket XR changed, then closes.</key>
+	<string>Gives the glasses back the settings Pocket XR changed, then closes.</string>
+	<key>Glasses</key>
+	<string>Glasses</string>
+	<key>Glasses display delay</key>
+	<string>Glasses display delay</string>
+	<key>Glasses report</key>
+	<string>Glasses report</string>
+	<key>Glasses' camera</key>
+	<string>Glasses' camera</string>
+	<key>Glow colour</key>
+	<string>Glow colour</string>
+	<key>Goes back to the estimate of where the camera points.</key>
+	<string>Goes back to the estimate of where the camera points.</string>
+	<key>Green</key>
+	<string>Green</string>
+	<key>Hand ray</key>
+	<string>Hand ray</string>
+	<key>Hand tracking</key>
+	<string>Hand tracking</string>
+	<key>Hand tracking has not been tried on a Mac yet. The hand ray needs glasses with a camera macOS can open: the XREAL Aura on firmware 16.1.03 or older. Newer Aura firmware turns the camera off.</key>
+	<string>Hand tracking has not been tried on a Mac yet. The hand ray needs glasses with a camera macOS can open: the XREAL Aura on firmware 16.1.03 or older. Newer Aura firmware turns the camera off.</string>
+	<key>Hand tracking starts when your glasses are plugged in.</key>
+	<string>Hand tracking starts when your glasses are plugged in.</string>
+	<key>Hands</key>
+	<string>Hands</string>
+	<key>Hands do not aim in Steady mode</key>
+	<string>Hands do not aim in Steady mode</string>
+	<key>Hands do not aim in Steady mode, so there is nothing to calibrate.</key>
+	<string>Hands do not aim in Steady mode, so there is nothing to calibrate.</string>
+	<key>Head direction</key>
+	<string>Head direction</string>
+	<key>Head scroll</key>
+	<string>Head scroll</string>
+	<key>Head tracking</key>
+	<string>Head tracking</string>
+	<key>Head tracking for XREAL Air and VITURE (USB HID)</key>
+	<string>Head tracking for XREAL Air and VITURE (USB HID)</string>
+	<key>Head tracking is off</key>
+	<string>Head tracking is off</string>
+	<key>Head tracking on</key>
+	<string>Head tracking on</string>
+	<key>Head tracking with the experimental switch above. Untested on a Mac.</key>
+	<string>Head tracking with the experimental switch above. Untested on a Mac.</string>
+	<key>Help</key>
+	<string>Help</string>
+	<key>Hold Control and Option: moving the pointer carries the screens with it, scrolling makes them larger or smaller.</key>
+	<string>Hold Control and Option: moving the pointer carries the screens with it, scrolling makes them larger or smaller.</string>
+	<key>Hold a hand up in front of the glasses.</key>
+	<string>Hold a hand up in front of the glasses.</string>
+	<key>Hold a hand up where the camera can see it.</key>
+	<string>Hold a hand up where the camera can see it.</string>
+	<key>Hold a hand up where the glasses can see it.</key>
+	<string>Hold a hand up where the glasses can see it.</string>
+	<key>Hold in for these controls</key>
+	<string>Hold in for these controls</string>
+	<key>Hold the left stick in to use it on your screens.</key>
+	<string>Hold the left stick in to use it on your screens.</string>
+	<key>Hold the mouse or trackpad button here for a second to leave</key>
+	<string>Hold the mouse or trackpad button here for a second to leave</string>
+	<key>Hold the trackpad button and move back onto your Mac's screen, then keep holding for a second.</key>
+	<string>Hold the trackpad button and move back onto your Mac's screen, then keep holding for a second.</string>
+	<key>Hold to leave Pocket mode</key>
+	<string>Hold to leave Pocket mode</string>
+	<key>Hold your hand so it covers the dot, then touch thumb and first finger together. Go by your hand, not by the pointer: the pointer may be off until this is done.</key>
+	<string>Hold your hand so it covers the dot, then touch thumb and first finger together. Go by your hand, not by the pointer: the pointer may be off until this is done.</string>
+	<key>Hold your hand where it is comfortable and pinch.</key>
+	<string>Hold your hand where it is comfortable and pinch.</string>
+	<key>Hold your hand where it is comfortable and pinch. That spot becomes the middle of the screen.</key>
+	<string>Hold your hand where it is comfortable and pinch. That spot becomes the middle of the screen.</string>
+	<key>Holds the screens exactly still while your head is still.</key>
+	<string>Holds the screens exactly still while your head is still.</string>
+	<key>How far ahead Pocket XR works out where your head will be, to make up for the time the glasses take to show a frame.</key>
+	<string>How far ahead Pocket XR works out where your head will be, to make up for the time the glasses take to show a frame.</string>
+	<key>How many of this Mac's screens Pocket XR on your phone can show at once. Changes at once; a screen your phone is showing stays until it closes it.</key>
+	<string>How many of this Mac's screens Pocket XR on your phone can show at once. Changes at once; a screen your phone is showing stays until it closes it.</string>
+	<key>How the screens stay put as you turn your head.</key>
+	<string>How the screens stay put as you turn your head.</string>
+	<key>In Steady mode the glasses show your screens side by side on one flat picture. Change their size here. Turn Steady mode off for 3D, layouts, distance and curve.</key>
+	<string>In Steady mode the glasses show your screens side by side on one flat picture. Change their size here. Turn Steady mode off for 3D, layouts, distance and curve.</string>
+	<key>In use</key>
+	<string>In use</string>
+	<key>Install</key>
+	<string>Install</string>
+	<key>Install Moonlight?</key>
+	<string>Install Moonlight?</string>
+	<key>It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet.</key>
+	<string>It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet.</string>
+	<key>It is always in the menu bar, under the glasses icon.</key>
+	<string>It is always in the menu bar, under the glasses icon.</string>
+	<key>It needs a floating screen to show its dots on.</key>
+	<string>It needs a floating screen to show its dots on.</string>
+	<key>Keep your head still for two seconds so Pocket XR can learn the glasses' drift.</key>
+	<string>Keep your head still for two seconds so Pocket XR can learn the glasses' drift.</string>
+	<key>Keyboard shortcuts</key>
+	<string>Keyboard shortcuts</string>
+	<key>Keyboard shortcuts are switched off, under Shortcuts.</key>
+	<string>Keyboard shortcuts are switched off, under Shortcuts.</string>
+	<key>Larger text on every screen, the screens as wide as before, so the side screens do not move further out. Each screen gets fewer points (125%: 1536 x 864, 150%: 1280 x 720) and is drawn HiDPI, so it stays sharp. Takes effect when Pocket XR opens again. Readability uses its own size.</key>
+	<string>Larger text on every screen, the screens as wide as before, so the side screens do not move further out. Each screen gets fewer points (125%: 1536 x 864, 150%: 1280 x 720) and is drawn HiDPI, so it stays sharp. Takes effect when Pocket XR opens again. Readability uses its own size.</string>
+	<key>Larger, clearer text: one screen at 1440 x 810, %@ wide, one pixel for each of your glasses' pixels. Turning it off puts your screens and size back as they were. Takes effect when Pocket XR opens again. Not yet tried with glasses.</key>
+	<string>Larger, clearer text: one screen at 1440 x 810, %@ wide, one pixel for each of your glasses' pixels. Turning it off puts your screens and size back as they were. Takes effect when Pocket XR opens again. Not yet tried with glasses.</string>
+	<key>Launcher</key>
+	<string>Launcher</string>
+	<key>Layout</key>
+	<string>Layout</string>
+	<key>Learning</key>
+	<string>Learning</string>
+	<key>Learnt</key>
+	<string>Learnt</string>
+	<key>Leave without the keyboard</key>
+	<string>Leave without the keyboard</string>
+	<key>Left bumper</key>
+	<string>Left bumper</string>
+	<key>Left stick</key>
+	<string>Left stick</string>
+	<key>Left to your games.</key>
+	<string>Left to your games.</string>
+	<key>Left trigger</key>
+	<string>Left trigger</string>
+	<key>Less curve</key>
+	<string>Less curve</string>
+	<key>Less curve, more curve</key>
+	<string>Less curve, more curve</string>
+	<key>Let %@ show this Mac's screens?</key>
+	<string>Let %@ show this Mac's screens?</string>
+	<key>Lets Pocket XR see your hands. The picture is used on this Mac only and is never kept.</key>
+	<string>Lets Pocket XR see your hands. The picture is used on this Mac only and is never kept.</string>
+	<key>Lets a pinch click for you.</key>
+	<string>Lets a pinch click for you.</string>
+	<key>Light</key>
+	<string>Light</string>
+	<key>Line up</key>
+	<string>Line up</string>
+	<key>Look</key>
+	<string>Look</string>
+	<key>Look and pinch</key>
+	<string>Look and pinch</string>
+	<key>Look and pinch aims with your head and needs no calibration.</key>
+	<string>Look and pinch aims with your head and needs no calibration.</string>
+	<key>Look around</key>
+	<string>Look around</string>
+	<key>Looking for apps</key>
+	<string>Looking for apps</string>
+	<key>Looking for the camera</key>
+	<string>Looking for the camera</string>
+	<key>Looking for the glasses' camera</key>
+	<string>Looking for the glasses' camera</string>
+	<key>Looking for your PC…</key>
+	<string>Looking for your PC…</string>
+	<key>Looks where you look, so your hand aims like a ray.</key>
+	<string>Looks where you look, so your hand aims like a ray.</string>
+	<key>Lost them, or sitting somewhere new? Recentre brings them back in front of you: press %@, or pick Recentre in the menu.</key>
+	<string>Lost them, or sitting somewhere new? Recentre brings them back in front of you: press %@, or pick Recentre in the menu.</string>
+	<key>Main + five stacked</key>
+	<string>Main + five stacked</string>
+	<key>Main + four stacked</key>
+	<string>Main + four stacked</string>
+	<key>Main + side</key>
+	<string>Main + side</string>
+	<key>Main + three stacked</key>
+	<string>Main + three stacked</string>
+	<key>Main + two stacked</key>
+	<string>Main + two stacked</string>
+	<key>Make the Space yours</key>
+	<string>Make the Space yours</string>
+	<key>Makes a zip of the log, with emails, Wi-Fi names and other addresses taken out, and opens an email.</key>
+	<string>Makes a zip of the log, with emails, Wi-Fi names and other addresses taken out, and opens an email.</string>
+	<key>Menu or Options</key>
+	<string>Menu or Options</string>
+	<key>Menu or Options: control panel.</key>
+	<string>Menu or Options: control panel.</string>
+	<key>Moonlight did not start.</key>
+	<string>Moonlight did not start.</string>
+	<key>Moonlight was not installed</key>
+	<string>Moonlight was not installed</string>
+	<key>More curve</key>
+	<string>More curve</string>
+	<key>Move and resize with the pointer</key>
+	<string>Move and resize with the pointer</string>
+	<key>Move the pointer off the %@ edge of this screen to reach your floating screen, or click it here.</key>
+	<string>Move the pointer off the %@ edge of this screen to reach your floating screen, or click it here.</string>
+	<key>Move the pointer off the %@ edge of this screen to reach your floating screens, or click one here.</key>
+	<string>Move the pointer off the %@ edge of this screen to reach your floating screens, or click one here.</string>
+	<key>Move the pointer off the right edge of your Mac's screen. It is now on the first floating screen, and a ring in the glasses shows where it landed.</key>
+	<string>Move the pointer off the right edge of your Mac's screen. It is now on the first floating screen, and a ring in the glasses shows where it landed.</string>
+	<key>Move the screens</key>
+	<string>Move the screens</string>
+	<key>Move your hand</key>
+	<string>Move your hand</string>
+	<key>Name</key>
+	<string>Name</string>
+	<key>Nearer</key>
+	<string>Nearer</string>
+	<key>Next</key>
+	<string>Next</string>
+	<key>Next layout</key>
+	<string>Next layout</string>
+	<key>No Wi-Fi</key>
+	<string>No Wi-Fi</string>
+	<key>No apps found</key>
+	<string>No apps found</string>
+	<key>No camera found</key>
+	<string>No camera found</string>
+	<key>No camera found on these glasses</key>
+	<string>No camera found on these glasses</string>
+	<key>No controller connected</key>
+	<string>No controller connected</string>
+	<key>No floating screens yet</key>
+	<string>No floating screens yet</string>
+	<key>No glasses</key>
+	<string>No glasses</string>
+	<key>No glasses are plugged into this Mac</key>
+	<string>No glasses are plugged into this Mac</string>
+	<key>No head tracking</key>
+	<string>No head tracking</string>
+	<key>No head tracking reports are arriving.</key>
+	<string>No head tracking reports are arriving.</string>
+	<key>No other computer found. On it, start Apollo (or Pocket XR for Windows), on the same network as this Mac.</key>
+	<string>No other computer found. On it, start Apollo (or Pocket XR for Windows), on the same network as this Mac.</string>
+	<key>No settings link</key>
+	<string>No settings link</string>
+	<key>None saved yet. Save the Space as it is now and come back to it with one click, here or from the control panel.</key>
+	<string>None saved yet. Save the Space as it is now and come back to it with one click, here or from the control panel.</string>
+	<key>Not allowed yet.</key>
+	<string>Not allowed yet.</string>
+	<key>Not allowed yet. Pocket XR needs it to show your screens in the glasses.</key>
+	<string>Not allowed yet. Pocket XR needs it to show your screens in the glasses.</string>
+	<key>Not calibrated. The aim uses an estimate of where the camera points.</key>
+	<string>Not calibrated. The aim uses an estimate of where the camera points.</string>
+	<key>Not in Steady mode.</key>
+	<string>Not in Steady mode.</string>
+	<key>Not in Steady mode: the glasses hold one flat picture there, so 3D comes back when Steady mode is off.</key>
+	<string>Not in Steady mode: the glasses hold one flat picture there, so 3D comes back when Steady mode is off.</string>
+	<key>Not now</key>
+	<string>Not now</string>
+	<key>Not plugged in yet. Plug them into a USB-C port that carries video. The tour works without them.</key>
+	<string>Not plugged in yet. Plug them into a USB-C port that carries video. The tour works without them.</string>
+	<key>Not saved</key>
+	<string>Not saved</string>
+	<key>Not set. The box rests in the middle of the picture, a little low.</key>
+	<string>Not set. The box rests in the middle of the picture, a little low.</string>
+	<key>Not tried on a Mac yet</key>
+	<string>Not tried on a Mac yet</string>
+	<key>Not tried with a controller on a Mac yet. It moves, resizes and recentres your screens; it does not click for you.</key>
+	<string>Not tried with a controller on a Mac yet. It moves, resizes and recentres your screens; it does not click for you.</string>
+	<key>Not tried yet</key>
+	<string>Not tried yet</string>
+	<key>Not used in Steady mode: the screens sit in a row on the glasses' flat picture.</key>
+	<string>Not used in Steady mode: the screens sit in a row on the glasses' flat picture.</string>
+	<key>Nothing is called “%@”.</key>
+	<string>Nothing is called “%@”.</string>
+	<key>Nothing saved yet.</key>
+	<string>Nothing saved yet.</string>
+	<key>Nothing to hold</key>
+	<string>Nothing to hold</string>
+	<key>Now</key>
+	<string>Now</string>
+	<key>Off</key>
+	<string>Off</string>
+	<key>On</key>
+	<string>On</string>
+	<key>On: your phone can show this Mac's screens</key>
+	<string>On: your phone can show this Mac's screens</string>
+	<key>One more screen, to the left of the others, showing your Mac's own screen as it is, so you can read it in the glasses without moving apps over. Takes effect at once. Not yet tried with glasses.</key>
+	<string>One more screen, to the left of the others, showing your Mac's own screen as it is, so you can read it in the glasses without moving apps over. Takes effect at once. Not yet tried with glasses.</string>
+	<key>Open Accessibility</key>
+	<string>Open Accessibility</string>
+	<key>Open Displays settings</key>
+	<string>Open Displays settings</string>
+	<key>Open Pocket XR again to use this change.</key>
+	<string>Open Pocket XR again to use this change.</string>
+	<key>Open Screen Recording</key>
+	<string>Open Screen Recording</string>
+	<key>Open System Settings</key>
+	<string>Open System Settings</string>
+	<key>Open at login</key>
+	<string>Open at login</string>
+	<key>Open moonlight-stream.org</key>
+	<string>Open moonlight-stream.org</string>
+	<key>Open the control panel</key>
+	<string>Open the control panel</string>
+	<key>Open the control panel when Pocket XR starts</key>
+	<string>Open the control panel when Pocket XR starts</string>
+	<key>Open the tour</key>
+	<string>Open the tour</string>
+	<key>Opening %@…</key>
+	<string>Opening %@…</string>
+	<key>Opens or closes the launcher.</key>
+	<string>Opens or closes the launcher.</string>
+	<key>Option</key>
+	<string>Option</string>
+	<key>Optional</key>
+	<string>Optional</string>
+	<key>Other computer</key>
+	<string>Other computer</string>
+	<key>Other glasses</key>
+	<string>Other glasses</string>
+	<key>Page %1$lld of %2$lld</key>
+	<string>Page %1$lld of %2$lld</string>
+	<key>Pair</key>
+	<string>Pair</string>
+	<key>Pairing with %@…</key>
+	<string>Pairing with %@…</string>
+	<key>Palm to your face</key>
+	<string>Palm to your face</string>
+	<key>Palm to your face (back of the hand to the camera)</key>
+	<string>Palm to your face (back of the hand to the camera)</string>
+	<key>Permission</key>
+	<string>Permission</string>
+	<key>Permissions</key>
+	<string>Permissions</string>
+	<key>Permissions it needs…</key>
+	<string>Permissions it needs…</string>
+	<key>Picture</key>
+	<string>Picture</string>
+	<key>Picture: a Mac and glasses, the cable not plugged in yet.</key>
+	<string>Picture: a Mac and glasses, the cable not plugged in yet.</string>
+	<key>Picture: a Mac joined to glasses by a cable, with light running along it.</key>
+	<string>Picture: a Mac joined to glasses by a cable, with light running along it.</string>
+	<key>Picture: glass screens floating in an arc above a small Mac, the middle one lit.</key>
+	<string>Picture: glass screens floating in an arc above a small Mac, the middle one lit.</string>
+	<key>Picture: the menu opens from the glasses icon in the menu bar. Then the cable is unplugged and the windows glide back onto the Mac's screen.</key>
+	<string>Picture: the menu opens from the glasses icon in the menu bar. Then the cable is unplugged and the windows glide back onto the Mac's screen.</string>
+	<key>Picture: the pointer leaves the right edge of the Mac's screen and is on the first floating screen. Then it carries a window across.</key>
+	<string>Picture: the pointer leaves the right edge of the Mac's screen and is on the first floating screen. Then it carries a window across.</string>
+	<key>Picture: the view turns away and the screens slide out of sight. A press on Control, Option and R brings them back in front.</key>
+	<string>Picture: the view turns away and the screens slide out of sight. A press on Control, Option and R brings them back in front.</string>
+	<key>Picture: two pictures, one for each eye, come together into screens at depth. Then the screens line up in a row that holds still.</key>
+	<string>Picture: two pictures, one for each eye, come together into screens at depth. Then the screens line up in a row that holds still.</string>
+	<key>Picture: your screens around your Mac, and a tick.</key>
+	<string>Picture: your screens around your Mac, and a tick.</string>
+	<key>Picture: your screens around your Mac.</key>
+	<string>Picture: your screens around your Mac.</string>
+	<key>Picture: your screens seen from behind your seat. They grow, come nearer and curve as the controls change.</key>
+	<string>Picture: your screens seen from behind your seat. They grow, come nearer and curve as the controls change.</string>
+	<key>Pinch</key>
+	<string>Pinch</string>
+	<key>Pinch and move</key>
+	<string>Pinch and move</string>
+	<key>Pinch now</key>
+	<string>Pinch now</string>
+	<key>Pink</key>
+	<string>Pink</string>
+	<key>Place</key>
+	<string>Place</string>
+	<key>Plug in your glasses</key>
+	<string>Plug in your glasses</string>
+	<key>Plug in your glasses first</key>
+	<string>Plug in your glasses first</string>
+	<key>Plug in your glasses.</key>
+	<string>Plug in your glasses.</string>
+	<key>Pocket XR captures its own virtual screens to draw them in your glasses. Nothing leaves your Mac.</key>
+	<string>Pocket XR captures its own virtual screens to draw them in your glasses. Nothing leaves your Mac.</string>
+	<key>Pocket XR draws the pointer itself, so it moves as soon as your mouse does instead of a frame or more late. Not yet tried with glasses.</key>
+	<string>Pocket XR draws the pointer itself, so it moves as soon as your mouse does instead of a frame or more late. Not yet tried with glasses.</string>
+	<key>Pocket XR needs two permissions, in System Settings, Privacy &amp; Security:</key>
+	<string>Pocket XR needs two permissions, in System Settings, Privacy &amp; Security:</string>
+	<key>Pocket XR now does the PC helper's job</key>
+	<string>Pocket XR now does the PC helper's job</string>
+	<key>Pocket XR on the phone wants to show this Mac's screens in the glasses, with its mouse and keyboard. You can take this back with Forget phones in Pocket XR's menu.</key>
+	<string>Pocket XR on the phone wants to show this Mac's screens in the glasses, with its mouse and keyboard. You can take this back with Forget phones in Pocket XR's menu.</string>
+	<key>Pocket XR puts your Mac's screens in your glasses, as large screens floating around you. They hold their place as you look around, and your keyboard and trackpad work as always.</key>
+	<string>Pocket XR puts your Mac's screens in your glasses, as large screens floating around you. They hold their place as you look around, and your keyboard and trackpad work as always.</string>
+	<key>Pocket XR shows your PC's screens with Moonlight, a free app (moonlight-stream.org). Pocket XR can download it from its makers on GitHub and put it in your Applications folder. It takes a minute.</key>
+	<string>Pocket XR shows your PC's screens with Moonlight, a free app (moonlight-stream.org). Pocket XR can download it from its makers on GitHub and put it in your Applications folder. It takes a minute.</string>
+	<key>Pocket XR starts when you log in to your Mac.</key>
+	<string>Pocket XR starts when you log in to your Mac.</string>
+	<key>Pocket XR switches the glasses to 3D by itself where they allow it; the Aura does. %@ turns it on and off.</key>
+	<string>Pocket XR switches the glasses to 3D by itself where they allow it; the Aura does. %@ turns it on and off.</string>
+	<key>Pocket XR waits in the menu bar for your glasses.</key>
+	<string>Pocket XR waits in the menu bar for your glasses.</string>
+	<key>Pocket mode</key>
+	<string>Pocket mode</string>
+	<key>Point</key>
+	<string>Point</string>
+	<key>Point and pinch in the air, seen by your glasses' camera.</key>
+	<string>Point and pinch in the air, seen by your glasses' camera.</string>
+	<key>Point at the dot and pinch</key>
+	<string>Point at the dot and pinch</string>
+	<key>Point it at you, with your hand in view.</key>
+	<string>Point it at you, with your hand in view.</string>
+	<key>Pointer follows head</key>
+	<string>Pointer follows head</string>
+	<key>Pointer to the screen I look at</key>
+	<string>Pointer to the screen I look at</string>
+	<key>Pointer: next screen</key>
+	<string>Pointer: next screen</string>
+	<key>Pointer: previous screen</key>
+	<string>Pointer: previous screen</string>
+	<key>Press the left stick in and keep it in to use the controls below. Let go, and the controller is your game's again.</key>
+	<string>Press the left stick in and keep it in to use the controls below. Let go, and the controller is your game's again.</string>
+	<key>Press the new keys…</key>
+	<string>Press the new keys…</string>
+	<key>Purple</key>
+	<string>Purple</string>
+	<key>Put the pointer on %@</key>
+	<string>Put the pointer on %@</string>
+	<key>Put the pointer on this Mac's screen</key>
+	<string>Put the pointer on this Mac's screen</string>
+	<key>Puts the box back in the middle of the picture, a little low.</key>
+	<string>Puts the box back in the middle of the picture, a little low.</string>
+	<key>Putting the glasses back…</key>
+	<string>Putting the glasses back…</string>
+	<key>Quick pointer</key>
+	<string>Quick pointer</string>
+	<key>Quit</key>
+	<string>Quit</string>
+	<key>Quit the old Pocket XR PC helper (Pocket XR does its job now)…</key>
+	<string>Quit the old Pocket XR PC helper (Pocket XR does its job now)…</string>
+	<key>Quit them</key>
+	<string>Quit them</string>
+	<key>Readability</key>
+	<string>Readability</string>
+	<key>Recentre</key>
+	<string>Recentre</string>
+	<key>Recentre follows head tilt</key>
+	<string>Recentre follows head tilt</string>
+	<key>Recentre with your head more than 15 degrees up or down puts the screens where you look.</key>
+	<string>Recentre with your head more than 15 degrees up or down puts the screens where you look.</string>
+	<key>Recentres the screens in front of you.</key>
+	<string>Recentres the screens in front of you.</string>
+	<key>Red</key>
+	<string>Red</string>
+	<key>Remove %@</key>
+	<string>Remove %@</string>
+	<key>Remove a screen</key>
+	<string>Remove a screen</string>
+	<key>Rename %@</key>
+	<string>Rename %@</string>
+	<key>Rename in Settings…</key>
+	<string>Rename in Settings…</string>
+	<key>Reopen Pocket XR</key>
+	<string>Reopen Pocket XR</string>
+	<key>Reports a second</key>
+	<string>Reports a second</string>
+	<key>Reset calibration</key>
+	<string>Reset calibration</string>
+	<key>Reset everything</key>
+	<string>Reset everything</string>
+	<key>Reset reach</key>
+	<string>Reset reach</string>
+	<key>Reset to defaults</key>
+	<string>Reset to defaults</string>
+	<key>Reset…</key>
+	<string>Reset…</string>
+	<key>Restart Pocket XR</key>
+	<string>Restart Pocket XR</string>
+	<key>Restart Pocket XR for the new screens</key>
+	<string>Restart Pocket XR for the new screens</string>
+	<key>Restore settings from a file</key>
+	<string>Restore settings from a file</string>
+	<key>Restore…</key>
+	<string>Restore…</string>
+	<key>Right bumper</key>
+	<string>Right bumper</string>
+	<key>Right bumper: pointer to the next screen. Left bumper: pointer to the previous screen.</key>
+	<string>Right bumper: pointer to the next screen. Left bumper: pointer to the previous screen.</string>
+	<key>Right stick</key>
+	<string>Right stick</string>
+	<key>Right stick: move the screens.</key>
+	<string>Right stick: move the screens.</string>
+	<key>Right trigger</key>
+	<string>Right trigger</string>
+	<key>Right trigger: bigger. Left trigger: smaller.</key>
+	<string>Right trigger: bigger. Left trigger: smaller.</string>
+	<key>Right-click an app to pin it here.</key>
+	<string>Right-click an app to pin it here.</string>
+	<key>Save</key>
+	<string>Save</string>
+	<key>Save a Glasses report</key>
+	<string>Save a Glasses report</string>
+	<key>Save or load</key>
+	<string>Save or load</string>
+	<key>Save settings to a file</key>
+	<string>Save settings to a file</string>
+	<key>Save this arrangement</key>
+	<string>Save this arrangement</string>
+	<key>Saved arrangements</key>
+	<string>Saved arrangements</string>
+	<key>Saved arrangements: %@</key>
+	<string>Saved arrangements: %@</string>
+	<key>Saves what Pocket XR knows about your glasses to a file, to send when something is wrong.</key>
+	<string>Saves what Pocket XR knows about your glasses to a file, to send when something is wrong.</string>
+	<key>Save…</key>
+	<string>Save…</string>
+	<key>Screen %lld</key>
+	<string>Screen %lld</string>
+	<key>Screen 1 is this Mac's own screen</key>
+	<string>Screen 1 is this Mac's own screen</string>
+	<key>Screen Recording</key>
+	<string>Screen Recording</string>
+	<key>Screen Recording: allowed</key>
+	<string>Screen Recording: allowed</string>
+	<key>Screen gap</key>
+	<string>Screen gap</string>
+	<key>Screens</key>
+	<string>Screens</string>
+	<key>Screens drift after your head, so they are always nearly in front of you.</key>
+	<string>Screens drift after your head, so they are always nearly in front of you.</string>
+	<key>Screens for your phone</key>
+	<string>Screens for your phone</string>
+	<key>Screens only</key>
+	<string>Screens only</string>
+	<key>Screens shown without head tracking.</key>
+	<string>Screens shown without head tracking.</string>
+	<key>Screens stay where they are as you turn your head.</key>
+	<string>Screens stay where they are as you turn your head.</string>
+	<key>Screens stay where they are in the room as you turn your head.</key>
+	<string>Screens stay where they are in the room as you turn your head.</string>
+	<key>Search apps</key>
+	<string>Search apps</string>
+	<key>Sees your hands through a camera that faces you.</key>
+	<string>Sees your hands through a camera that faces you.</string>
+	<key>Sees your hands through the camera in your glasses.</key>
+	<string>Sees your hands through the camera in your glasses.</string>
+	<key>Selected</key>
+	<string>Selected</string>
+	<key>Send logs</key>
+	<string>Send logs</string>
+	<key>Set your reach</key>
+	<string>Set your reach</string>
+	<key>Set: the box is centred where you pinched.</key>
+	<string>Set: the box is centred where you pinched.</string>
+	<key>Settings</key>
+	<string>Settings</string>
+	<key>Settings link open</key>
+	<string>Settings link open</string>
+	<key>Settings lists every shortcut.</key>
+	<string>Settings lists every shortcut.</string>
+	<key>Settings…</key>
+	<string>Settings…</string>
+	<key>Sharper text</key>
+	<string>Sharper text</string>
+	<key>Shift</key>
+	<string>Shift</string>
+	<key>Shortcut %@</key>
+	<string>Shortcut %@</string>
+	<key>Shortcut: %@</key>
+	<string>Shortcut: %@</string>
+	<key>Shortcuts</key>
+	<string>Shortcuts</string>
+	<key>Show another computer in these glasses</key>
+	<string>Show another computer in these glasses</string>
+	<key>Show this Mac on your phone</key>
+	<string>Show this Mac on your phone</string>
+	<key>Side by side</key>
+	<string>Side by side</string>
+	<key>Six across</key>
+	<string>Six across</string>
+	<key>Size</key>
+	<string>Size</string>
+	<key>Size and shape</key>
+	<string>Size and shape</string>
+	<key>Skip</key>
+	<string>Skip</string>
+	<key>Smaller</key>
+	<string>Smaller</string>
+	<key>Smooth Follow</key>
+	<string>Smooth Follow</string>
+	<key>So your phone can reach this Mac from anywhere, over Tailscale or the like, without waking it. While plugged in, this Mac does not sleep when left idle; its screen still can. Uses some power. Closing a MacBook's lid still sleeps it, unless a display is connected. On battery it sleeps as usual.</key>
+	<string>So your phone can reach this Mac from anywhere, over Tailscale or the like, without waking it. While plugged in, this Mac does not sleep when left idle; its screen still can. Uses some power. Closing a MacBook's lid still sleeps it, unless a display is connected. On battery it sleeps as usual.</string>
+	<key>Soft</key>
+	<string>Soft</string>
+	<key>Space</key>
+	<string>Space</string>
+	<key>Stacked</key>
+	<string>Stacked</string>
+	<key>Standard</key>
+	<string>Standard</string>
+	<key>Start hands</key>
+	<string>Start hands</string>
+	<key>Start hands first.</key>
+	<string>Start hands first.</string>
+	<key>Start hands to see the picture.</key>
+	<string>Start hands to see the picture.</string>
+	<key>Start over</key>
+	<string>Start over</string>
+	<key>Start with the glasses</key>
+	<string>Start with the glasses</string>
+	<key>Starting</key>
+	<string>Starting</string>
+	<key>Status</key>
+	<string>Status</string>
+	<key>Stay awake on the power adapter</key>
+	<string>Stay awake on the power adapter</string>
+	<key>Stay awake on the power adapter (the screen may sleep)</key>
+	<string>Stay awake on the power adapter (the screen may sleep)</string>
+	<key>Steady</key>
+	<string>Steady</string>
+	<key>Steady mode</key>
+	<string>Steady mode</string>
+	<key>Steady mode in 6DoF</key>
+	<string>Steady mode in 6DoF</string>
+	<key>Steady mode is on: the glasses show your screens in a row on one flat picture. Size and Screen gap here change that row. Distance, Curve and Layout come back when Steady mode is off.</key>
+	<string>Steady mode is on: the glasses show your screens in a row on one flat picture. Size and Screen gap here change that row. Distance, Curve and Layout come back when Steady mode is off.</string>
+	<key>Steady mode needs glasses that can hold the picture themselves. None are plugged in.</key>
+	<string>Steady mode needs glasses that can hold the picture themselves. None are plugged in.</string>
+	<key>Steady mode: the glasses hold the picture. − and + change its size.</key>
+	<string>Steady mode: the glasses hold the picture. − and + change its size.</string>
+	<key>Step %1$lld of %2$lld</key>
+	<string>Step %1$lld of %2$lld</string>
+	<key>Still lock</key>
+	<string>Still lock</string>
+	<key>Stop hands</key>
+	<string>Stop hands</string>
+	<key>Takes effect when Pocket XR opens again.</key>
+	<string>Takes effect when Pocket XR opens again.</string>
+	<key>Tap sensitivity</key>
+	<string>Tap sensitivity</string>
+	<key>Tap the glasses' frame twice to recentre, three times to switch the view: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.</key>
+	<string>Tap the glasses' frame twice to recentre, three times to switch the view: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.</string>
+	<key>Taps on the glasses</key>
+	<string>Taps on the glasses</string>
+	<key>Teach it where you point</key>
+	<string>Teach it where you point</string>
+	<key>Ten apps are pinned. Unpin one first.</key>
+	<string>Ten apps are pinned. Unpin one first.</string>
+	<key>Text size</key>
+	<string>Text size</string>
+	<key>That is not a Pocket XR settings file.</key>
+	<string>That is not a Pocket XR settings file.</string>
+	<key>That's the tour. Here is what is still to do:</key>
+	<string>That's the tour. Here is what is still to do:</string>
+	<key>The air trackpad, with a camera that faces you, has not been tried yet either. Lighting and the camera's angle matter: have the light on your hand, not behind it, and turn the camera until your hand sits in the box.</key>
+	<string>The air trackpad, with a camera that faces you, has not been tried yet either. Lighting and the camera's angle matter: have the light on your hand, not behind it, and turn the camera until your hand sits in the box.</string>
+	<key>The camera could not be opened</key>
+	<string>The camera could not be opened</string>
+	<key>The camera is not allowed yet</key>
+	<string>The camera is not allowed yet</string>
+	<key>The camera's light is on while hands are running.</key>
+	<string>The camera's light is on while hands are running.</string>
+	<key>The camera's picture is black. Is its lens covered, or the room dark?</key>
+	<string>The camera's picture is black. Is its lens covered, or the room dark?</string>
+	<key>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs.</key>
+	<string>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs.</string>
+	<key>The controller is left to your games.</key>
+	<string>The controller is left to your games.</string>
+	<key>The controller is off for Pocket XR.</key>
+	<string>The controller is off for Pocket XR.</string>
+	<key>The controls below work all the time. For when you are not playing a game.</key>
+	<string>The controls below work all the time. For when you are not playing a game.</string>
+	<key>The glasses are in 2D now.</key>
+	<string>The glasses are in 2D now.</string>
+	<key>The glasses are in 3D now.</key>
+	<string>The glasses are in 3D now.</string>
+	<key>The hand aims, a pinch clicks.</key>
+	<string>The hand aims, a pinch clicks.</string>
+	<key>The keys beside each control do the same from anywhere. Or hold Control and Option: moving the pointer carries the screens, scrolling resizes them.</key>
+	<string>The keys beside each control do the same from anywhere. Or hold Control and Option: moving the pointer carries the screens, scrolling resizes them.</string>
+	<key>The outline of the screen you are looking at.</key>
+	<string>The outline of the screen you are looking at.</string>
+	<key>The pointer follows the first hand it saw.</key>
+	<string>The pointer follows the first hand it saw.</string>
+	<key>The pointer follows where you look.</key>
+	<string>The pointer follows where you look.</string>
+	<key>The pointer goes where you look while a hand is in view.</key>
+	<string>The pointer goes where you look while a hand is in view.</string>
+	<key>The pointer goes where your hand is, as you see it through the glasses.</key>
+	<string>The pointer goes where your hand is, as you see it through the glasses.</string>
+	<key>The pointer is here</key>
+	<string>The pointer is here</string>
+	<key>The pointer jumps to the screen you look at when it is on another screen.</key>
+	<string>The pointer jumps to the screen you look at when it is on another screen.</string>
+	<key>The pointer moves over the screen you are looking at, as on a trackpad in the air.</key>
+	<string>The pointer moves over the screen you are looking at, as on a trackpad in the air.</string>
+	<key>The same head tracking as the Aura. The 1S reported working on an M4 Pro Mac; the others not tried on a Mac yet.</key>
+	<string>The same head tracking as the Aura. The 1S reported working on an M4 Pro Mac; the others not tried on a Mac yet.</string>
+	<key>The screens hold their place as you turn your head.</key>
+	<string>The screens hold their place as you turn your head.</string>
+	<key>The space between screens in Steady mode.</key>
+	<string>The space between screens in Steady mode.</string>
+	<key>The tour, logs, your settings as a file, and the app itself.</key>
+	<string>The tour, logs, your settings as a file, and the app itself.</string>
+	<key>Theater</key>
+	<string>Theater</string>
+	<key>There is no scroll gesture yet. A pinch is a press, moving is a drag, letting go lets go.</key>
+	<string>There is no scroll gesture yet. A pinch is a press, moving is a drag, letting go lets go.</string>
+	<key>These glasses cannot do Steady mode, or their settings link is not open yet.</key>
+	<string>These glasses cannot do Steady mode, or their settings link is not open yet.</string>
+	<key>These glasses have no camera macOS can open, so your Mac's camera is used: turn it to face you.</key>
+	<string>These glasses have no camera macOS can open, so your Mac's camera is used: turn it to face you.</string>
+	<key>These glasses have no camera macOS can open.</key>
+	<string>These glasses have no camera macOS can open.</string>
+	<key>They work in any app while Pocket XR is open.</key>
+	<string>They work in any app while Pocket XR is open.</string>
+	<key>This Mac</key>
+	<string>This Mac</string>
+	<key>This Mac's own camera. Turn it to face you.</key>
+	<string>This Mac's own camera. Turn it to face you.</string>
+	<key>This Mac's screen in the glasses</key>
+	<string>This Mac's screen in the glasses</string>
+	<key>This shows another computer's screen in glasses plugged into this Mac. Plug your glasses into this Mac first.
+
+Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this Mac there, use Show this Mac on your phone in this menu.</key>
+	<string>This shows another computer's screen in glasses plugged into this Mac. Plug your glasses into this Mac first.
+
+Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this Mac there, use Show this Mac on your phone in this menu.</string>
+	<key>This tour is always in the menu, and in Settings under Help.</key>
+	<string>This tour is always in the menu, and in Settings under Help.</string>
+	<key>This tour takes about two minutes. Skip it any time: it stays in the menu.</key>
+	<string>This tour takes about two minutes. Skip it any time: it stays in the menu.</string>
+	<key>Three across</key>
+	<string>Three across</string>
+	<key>Thumb and first finger together is a press; apart again is a click.</key>
+	<string>Thumb and first finger together is a press; apart again is a click.</string>
+	<key>Tilt</key>
+	<string>Tilt</string>
+	<key>To do</key>
+	<string>To do</string>
+	<key>To let your phone wake this Mac: System Settings &gt; Battery &gt; Options &gt; Wake for network access</key>
+	<string>To let your phone wake this Mac: System Settings &gt; Battery &gt; Options &gt; Wake for network access</string>
+	<key>To let your phone wake this Mac: turn on Wake for network access (System Settings, Battery or Energy)</key>
+	<string>To let your phone wake this Mac: turn on Wake for network access (System Settings, Battery or Energy)</string>
+	<key>Tools</key>
+	<string>Tools</string>
+	<key>Tour</key>
+	<string>Tour</string>
+	<key>Tour of Pocket XR</key>
+	<string>Tour of Pocket XR</string>
+	<key>Tracking</key>
+	<string>Tracking</string>
+	<key>Tracking mode</key>
+	<string>Tracking mode</string>
+	<key>Try it: press %@</key>
+	<string>Try it: press %@</string>
+	<key>Trying for 30 seconds, then it stops.</key>
+	<string>Trying for 30 seconds, then it stops.</string>
+	<key>Turn</key>
+	<string>Turn</string>
+	<key>Turn Pocket XR on in each list. If macOS asks as well, choose Open System Settings. macOS lets Pocket XR record the screen only after it is reopened: once Screen Recording is on, choose Reopen Pocket XR.</key>
+	<string>Turn Pocket XR on in each list. If macOS asks as well, choose Open System Settings. macOS lets Pocket XR record the screen only after it is reopened: once Screen Recording is on, choose Reopen Pocket XR.</string>
+	<key>Turn it on and off from the keyboard</key>
+	<string>Turn it on and off from the keyboard</string>
+	<key>Turn your head a little past the screen in front and the row slides that way. Works in Smooth Follow and in Steady mode, not in Body Anchor, where the screens already stay put.</key>
+	<string>Turn your head a little past the screen in front and the row slides that way. Works in Smooth Follow and in Steady mode, not in Body Anchor, where the screens already stay put.</string>
+	<key>Turned %1$@, tilted %2$@</key>
+	<string>Turned %1$@, tilted %2$@</string>
+	<key>Two minutes: setup, your screens, Recentre, 3D and Steady mode</key>
+	<string>Two minutes: setup, your screens, Recentre, 3D and Steady mode</string>
+	<key>Two rows</key>
+	<string>Two rows</string>
+	<key>Two things are needed; one is optional.</key>
+	<string>Two things are needed; one is optional.</string>
+	<key>Type %1$@ on %2$@, in Apollo's page (https://localhost:%3$lld/pin).</key>
+	<string>Type %1$@ on %2$@, in Apollo's page (https://localhost:%3$lld/pin).</string>
+	<key>Type the PIN your phone shows</key>
+	<string>Type the PIN your phone shows</string>
+	<key>Type to search  ·  Return opens  ·  Esc closes</key>
+	<string>Type to search  ·  Return opens  ·  Esc closes</string>
+	<key>Unplug the glasses and the floating screens go away by themselves. Your windows come back to your Mac's screen.</key>
+	<string>Unplug the glasses and the floating screens go away by themselves. Your windows come back to your Mac's screen.</string>
+	<key>Untested on a Mac. macOS may ask you to allow Input Monitoring.</key>
+	<string>Untested on a Mac. macOS may ask you to allow Input Monitoring.</string>
+	<key>Use</key>
+	<string>Use</string>
+	<key>Use %@ again</key>
+	<string>Use %@ again</string>
+	<key>Use it to move and resize your screens</key>
+	<string>Use it to move and resize your screens</string>
+	<key>Use the usual keys for all</key>
+	<string>Use the usual keys for all</string>
+	<key>Uses the glasses' Spatial Anchor where they have it, so the picture also stays put when you lean or move.</key>
+	<string>Uses the glasses' Spatial Anchor where they have it, so the picture also stays put when you lean or move.</string>
+	<key>Version</key>
+	<string>Version</string>
+	<key>Waiting</key>
+	<string>Waiting</string>
+	<key>Waiting for the glasses' display.</key>
+	<string>Waiting for the glasses' display.</string>
+	<key>Watching for your hands</key>
+	<string>Watching for your hands</string>
+	<key>What each control does</key>
+	<string>What each control does</string>
+	<key>What is plugged in and what Pocket XR can do with it.</key>
+	<string>What is plugged in and what Pocket XR can do with it.</string>
+	<key>What the camera sees</key>
+	<string>What the camera sees</string>
+	<key>What your hands do</key>
+	<string>What your hands do</string>
+	<key>When the controller changes your screens</key>
+	<string>When the controller changes your screens</string>
+	<key>Where macOS places your virtual screens.</key>
+	<string>Where macOS places your virtual screens.</string>
+	<key>Where you look aims, a pinch anywhere clicks.</key>
+	<string>Where you look aims, a pinch anywhere clicks.</string>
+	<key>Where your screens float, how large and how far.</key>
+	<string>Where your screens float, how large and how far.</string>
+	<key>Which glasses work</key>
+	<string>Which glasses work</string>
+	<key>While holding the left stick in</key>
+	<string>While holding the left stick in</string>
+	<key>While the left stick is held in:</key>
+	<string>While the left stick is held in:</string>
+	<key>White</key>
+	<string>White</string>
+	<key>Wi-Fi</key>
+	<string>Wi-Fi</string>
+	<key>Wi-Fi connected</key>
+	<string>Wi-Fi connected</string>
+	<key>Wi-Fi not connected</key>
+	<string>Wi-Fi not connected</string>
+	<key>Wide</key>
+	<string>Wide</string>
+	<key>Window glow</key>
+	<string>Window glow</string>
+	<key>With Control, Option or Command. Esc cancels.</key>
+	<string>With Control, Option or Command. Esc cancels.</string>
+	<key>Without it the pointer still follows your hand, but a pinch cannot click yet.</key>
+	<string>Without it the pointer still follows your hand, but a pinch cannot click yet.</string>
+	<key>Works</key>
+	<string>Works</string>
+	<key>Works on a Mac: 3D and head tracking.</key>
+	<string>Works on a Mac: 3D and head tracking.</string>
+	<key>Works with the XREAL Aura. The One series has not been tried on a Mac yet.</key>
+	<string>Works with the XREAL Aura. The One series has not been tried on a Mac yet.</string>
+	<key>XREAL Air family and VITURE</key>
+	<string>XREAL Air family and VITURE</string>
+	<key>You can install it yourself from moonlight-stream.org.</key>
+	<string>You can install it yourself from moonlight-stream.org.</string>
+	<key>You're set</key>
+	<string>You're set</string>
+	<key>Your Mac's own screen goes black and the pointer stays on your floating screens. Everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.</key>
+	<string>Your Mac's own screen goes black and the pointer stays on your floating screens. Everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.</string>
+	<key>Your Mac, all around you</key>
+	<string>Your Mac, all around you</string>
+	<key>Your Space, seen from above</key>
+	<string>Your Space, seen from above</string>
+	<key>Your floating screens are past the right edge of this screen</key>
+	<string>Your floating screens are past the right edge of this screen</string>
+	<key>Your floating screens will show here.</key>
+	<string>Your floating screens will show here.</string>
+	<key>Your floating screens, seen from the front</key>
+	<string>Your floating screens, seen from the front</string>
+	<key>Your glasses are connected and your screens are showing. Put your glasses on and look up.</key>
+	<string>Your glasses are connected and your screens are showing. Put your glasses on and look up.</string>
+	<key>Your glasses are connected, but the screens are not showing on them yet. The menu says where things stand.</key>
+	<string>Your glasses are connected, but the screens are not showing on them yet. The menu says where things stand.</string>
+	<key>Your hand moves the pointer, a pinch clicks.</key>
+	<string>Your hand moves the pointer, a pinch clicks.</string>
+	<key>Your phone can wake this Mac from sleep (Wake for network access is on)</key>
+	<string>Your phone can wake this Mac from sleep (Wake for network access is on)</string>
+	<key>Your phone can wake this Mac from sleep while it is on its power adapter</key>
+	<string>Your phone can wake this Mac from sleep while it is on its power adapter</string>
+	<key>Your phone shows this Mac through Pocket XR itself now, with no Sunshine. Quit the old Pocket XR PC helper and the Sunshines it runs? Phones it allowed stay allowed. Afterwards you can move Pocket XR PC helper and Sunshine from Applications to the Bin.</key>
+	<string>Your phone shows this Mac through Pocket XR itself now, with no Sunshine. Quit the old Pocket XR PC helper and the Sunshines it runs? Phones it allowed stay allowed. Afterwards you can move Pocket XR PC helper and Sunshine from Applications to the Bin.</string>
+	<key>Your phone's first PC screen shows this Mac's main screen, the one with the menu bar, instead of an extra screen. With Pocket XR 1.6.51 on your phone, each PC screen can choose this itself (Screen, Its own), and PC screens 2 and on then show your other monitors. Takes effect the next time your phone opens the screen.</key>
+	<string>Your phone's first PC screen shows this Mac's main screen, the one with the menu bar, instead of an extra screen. With Pocket XR 1.6.51 on your phone, each PC screen can choose this itself (Screen, Its own), and PC screens 2 and on then show your other monitors. Takes effect the next time your phone opens the screen.</string>
+	<key>Your reach</key>
+	<string>Your reach</string>
+	<key>Your screens</key>
+	<string>Your screens</string>
+	<key>Your screens are real displays</key>
+	<string>Your screens are real displays</string>
+	<key>Your settings</key>
+	<string>Your settings</string>
+	<key>Your view</key>
+	<string>Your view</string>
+	<key>allow Screen Recording to see your screens</key>
+	<string>allow Screen Recording to see your screens</string>
+	<key>allowed</key>
+	<string>allowed</string>
+	<key>changing settings…</key>
+	<string>changing settings…</string>
+	<key>comma</key>
+	<string>comma</string>
+	<key>curve %@</key>
+	<string>curve %@</string>
+	<key>equals</key>
+	<string>equals</string>
+	<key>flat</key>
+	<string>flat</string>
+	<key>for Mac</key>
+	<string>for Mac</string>
+	<key>full stop</key>
+	<string>full stop</string>
+	<key>head tracking off</key>
+	<string>head tracking off</string>
+	<key>head tracking on</key>
+	<string>head tracking on</string>
+	<key>head tracking starting</key>
+	<string>head tracking starting</string>
+	<key>key %lld</key>
+	<string>key %lld</string>
+	<key>launcher.controlPanel</key>
+	<string>launcher.controlPanel</string>
+	<key>launcher.otherComputer</key>
+	<string>launcher.otherComputer</string>
+	<key>left</key>
+	<string>left</string>
+	<key>left bracket</key>
+	<string>left bracket</string>
+	<key>macOS 15 and later asks again about once a month.</key>
+	<string>macOS 15 and later asks again about once a month.</string>
+	<key>macOS asks you to quit and reopen Pocket XR after you allow it.</key>
+	<string>macOS asks you to quit and reopen Pocket XR after you allow it.</string>
+	<key>macOS does not see their display yet. The port or the cable may not carry video.</key>
+	<string>macOS does not see their display yet. The port or the cable may not carry video.</string>
+	<key>macOS sees one to six extra displays, to the right of your own screen. Full screen and Mission Control work on them as on any display.</key>
+	<string>macOS sees one to six extra displays, to the right of your own screen. Full screen and Mission Control work on them as on any display.</string>
+	<key>macOS sees their display: %@.</key>
+	<string>macOS sees their display: %@.</string>
+	<key>macOS shows no such camera. Choose another under Camera.</key>
+	<string>macOS shows no such camera. Choose another under Camera.</string>
+	<key>macOS would not give Pocket XR these keys, so this one does not work.</key>
+	<string>macOS would not give Pocket XR these keys, so this one does not work.</string>
+	<key>menu.quit</key>
+	<string>Quit and put the glasses back</string>
+	<key>menu.settings</key>
+	<string>Settings…</string>
+	<key>menu.tour</key>
+	<string>Tour of Pocket XR</string>
+	<key>minus</key>
+	<string>minus</string>
+	<key>not allowed yet</key>
+	<string>not allowed yet</string>
+	<key>right</key>
+	<string>right</string>
+	<key>right bracket</key>
+	<string>right bracket</string>
+	<key>status.plugInGlasses</key>
+	<string>Plug in your glasses.</string>
+	<key>waiting for its display</key>
+	<string>waiting for its display</string>
+	<key>• Accessibility, for your phone's mouse and keys: %@</key>
+	<string>• Accessibility, for your phone's mouse and keys: %@</string>
+	<key>• Screen &amp; System Audio Recording, for the picture and sound: %@</key>
+	<string>• Screen &amp; System Audio Recording, for the picture and sound: %@</string>
+</dict>
+</plist>

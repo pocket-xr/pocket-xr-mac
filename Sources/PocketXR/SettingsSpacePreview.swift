@@ -6,28 +6,70 @@ import SwiftUI
 // head, seen from above and a little behind, with the field of view as a wedge of light that swings with the head.
 // Also the head gauge of the Head tracking pane. Both are drawn in a Canvas from the same numbers the glasses get.
 
-/// How the settings' numbers are written for people.
+/// How the settings' numbers are written for people. The values follow the user's locale: decimal comma, unit spacing
+/// and the local names of units, rather than a fixed English format.
 enum SettingsFormat {
-    static func degrees(_ v: Double) -> String { "\(Int(v.rounded()))°" }
-    static func metres(_ v: Double) -> String { String(format: "%.1f m", v) }
-    static func percent(_ v: Double) -> String { "\(Int((v * 100).rounded())) %" }
-    static func millimetres(_ v: Double) -> String { "\(Int(v.rounded())) mm" }
-    static func milliseconds(_ v: Double) -> String { "\(Int(v.rounded())) ms" }
+    static func degrees(_ v: Double) -> String {
+        "\(decimal(v, fractionDigits: 0))°"
+    }
+
+    static func metres(_ v: Double) -> String {
+        measurement(v, unit: UnitLength.meters, fractionDigits: 1)
+    }
+
+    static func percent(_ v: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .percent
+        formatter.maximumFractionDigits = 0
+        formatter.minimumFractionDigits = 0
+        return formatter.string(from: NSNumber(value: v)) ?? "\(Int((v * 100).rounded())) %"
+    }
+
+    static func millimetres(_ v: Double) -> String {
+        measurement(v, unit: UnitLength.millimeters, fractionDigits: 1)
+    }
+
+    static func milliseconds(_ v: Double) -> String {
+        measurement(v, unit: UnitDuration.milliseconds, fractionDigits: 0)
+    }
 
     /// "Flat" at 0, else how far towards the strongest curve.
     static func curve(_ v: Double) -> String {
         let top: Double = SpaceSettings.curveRange.upperBound
-        if v <= 0.0001 || top <= 0 { return "Flat" }
-        return "\(Int((v / top * 100).rounded())) %"
+        if v <= 0.0001 || top <= 0 { return String(localized: "Flat", comment: "Settings value: no curve.") }
+        return percent(v / top)
     }
 
     /// "Off" at 0, else a percentage.
     static func glow(_ v: Double) -> String {
-        v <= 0.0001 ? "Off" : percent(v)
+        v <= 0.0001 ? String(localized: "Off", comment: "Settings value: a light or effect is off.") : percent(v)
     }
 
     static func signedDegrees(_ v: Double) -> String {
-        String(format: "%+.1f°", v)
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.positivePrefix = "+"
+        formatter.minimumFractionDigits = 1
+        formatter.maximumFractionDigits = 1
+        return (formatter.string(from: NSNumber(value: v)) ?? String(format: "%+.1f", v)) + "°"
+    }
+
+    private static func decimal(_ v: Double, fractionDigits: Int) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.minimumFractionDigits = fractionDigits
+        formatter.maximumFractionDigits = fractionDigits
+        return formatter.string(from: NSNumber(value: v)) ?? "\(Int(v.rounded()))"
+    }
+
+    private static func measurement<Unit: Dimension>(_ v: Double, unit: Unit, fractionDigits: Int) -> String {
+        let formatter = MeasurementFormatter()
+        formatter.locale = .current
+        formatter.unitOptions = .providedUnit
+        formatter.unitStyle = .short
+        formatter.numberFormatter.minimumFractionDigits = fractionDigits
+        formatter.numberFormatter.maximumFractionDigits = fractionDigits
+        return formatter.string(from: Measurement(value: v, unit: unit))
     }
 }
 
@@ -423,8 +465,10 @@ struct SettingsSpacePreview: View {
 
     private var summary: String {
         let s: SpaceSettings = store.s
-        let screens: String = s.screens == 1 ? "1 screen" : "\(s.screens) screens"
-        return "\(screens) · \(SettingsFormat.degrees(s.widthDeg)) wide · \(SettingsFormat.metres(s.distance)) away"
+        let screensFormat = String(localized: "%lld screens", comment: "Settings > Space preview: number of screens.")
+        let screens = String.localizedStringWithFormat(screensFormat, s.screens)
+        let format = String(localized: "%1$@ · %2$@ wide · %3$@ away", comment: "Settings > Space preview: screens, angular width and distance.")
+        return String.localizedStringWithFormat(format, screens, SettingsFormat.degrees(s.widthDeg), SettingsFormat.metres(s.distance))
     }
 
     private var canvas: some View {
@@ -452,7 +496,12 @@ struct SettingsSpacePreview: View {
                 .font(Font.system(size: 12.5, weight: .regular).monospacedDigit())
                 .foregroundColor(Color.lookInk2)
             Spacer(minLength: 8)
-            SettingsChip(state.trackingOn ? "Follows your head" : "Head tracking is off", lit: state.trackingOn)
+            SettingsChip(
+                state.trackingOn
+                    ? String(localized: "Follows your head", comment: "Settings > Space preview: head tracking is on.")
+                    : String(localized: "Head tracking is off", comment: "Settings > Space preview: head tracking is off."),
+                lit: state.trackingOn
+            )
         }
         .padding(.horizontal, 14)
         .padding(.top, 12)
@@ -476,7 +525,7 @@ struct SettingsSpacePreview: View {
                 .strokeBorder(Color.lookRim, lineWidth: 1)
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Your Space, seen from above"))
+        .accessibilityLabel(Text(String(localized: "Your Space, seen from above", comment: "Settings > Space preview accessibility label.")))
         .accessibilityValue(Text(summary))
     }
 }
@@ -499,8 +548,14 @@ struct SettingsHeadGauge: View {
         }
         .frame(width: 112, height: 112)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Head direction"))
-        .accessibilityValue(Text("Turned \(SettingsFormat.signedDegrees(yawDeg)), tilted \(SettingsFormat.signedDegrees(pitchDeg))"))
+        .accessibilityLabel(Text(String(localized: "Head direction", comment: "Settings > Space preview: head direction accessibility label.")))
+        .accessibilityValue(Text(
+            String.localizedStringWithFormat(
+                String(localized: "Turned %1$@, tilted %2$@", comment: "Settings > Space preview: head yaw and pitch."),
+                SettingsFormat.signedDegrees(yawDeg),
+                SettingsFormat.signedDegrees(pitchDeg)
+            )
+        ))
     }
 
     static func draw(_ context: inout GraphicsContext, size: CGSize, yawDeg: Double, pitchDeg: Double, live: Bool) {

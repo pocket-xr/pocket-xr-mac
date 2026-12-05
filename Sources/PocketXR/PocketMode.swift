@@ -267,10 +267,10 @@ struct PocketCoverFace: View {
             }
             .frame(width: Self.ring, height: Self.ring)
             VStack(spacing: 6) {
-                Text("Pocket mode")
+                Text(String(localized: "Pocket mode", comment: "Pocket mode cover: the mode's name."))
                     .font(Font.system(size: 13, weight: .medium))
                     .foregroundColor(Color.white.opacity(Self.faint))
-                Text("Hold to leave Pocket mode")
+                Text(String(localized: "Hold to leave Pocket mode", comment: "Pocket mode cover: how to leave."))
                     .font(Font.lookNote)
                     .foregroundColor(Color.white.opacity(0.56))
                     .opacity(hintShown ? 1 : 0)
@@ -283,7 +283,7 @@ struct PocketCoverFace: View {
         .animation(Animation.lookEnter(Look.quick), value: held)
         .ignoresSafeArea()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Pocket mode"))
-        .accessibilityHint(Text("Hold the mouse or trackpad button here for a second to leave"))
+        .accessibilityLabel(Text(String(localized: "Pocket mode", comment: "Pocket mode cover accessibility label.")))
+        .accessibilityHint(Text(String(localized: "Hold the mouse or trackpad button here for a second to leave", comment: "Pocket mode cover accessibility hint.")))
     }
 }

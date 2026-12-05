@@ -29,7 +29,7 @@ struct ControllerDiagram: View {
         .frame(maxWidth: .infinity, alignment: .center)
         .opacity(chosen == .off ? 0.4 : 1)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("What each control does"))
+        .accessibilityLabel(Text(String(localized: "What each control does", comment: "Settings > Controls: controller diagram accessibility label.")))
         .accessibilityValue(Text(Self.spoken(chosen)))
     }
 
@@ -37,16 +37,16 @@ struct ControllerDiagram: View {
     static func spoken(_ mode: ControllerMode) -> String {
         var lines = [String]()
         switch mode {
-        case .off: lines.append("The controller is off for Pocket XR.")
-        case .held: lines.append("While the left stick is held in:")
+        case .off: lines.append(String(localized: "The controller is off for Pocket XR.", comment: "Settings > Controls: controller diagram, mode off."))
+        case .held: lines.append(String(localized: "While the left stick is held in:", comment: "Settings > Controls: controller diagram, mode held."))
         case .always: break
         }
-        lines.append("Right stick: move the screens.")
-        lines.append("Right trigger: bigger. Left trigger: smaller.")
-        lines.append("D-pad up and down: further and nearer. D-pad left and right: less curve and more curve.")
-        lines.append("Bottom button: Recentre. Right button: next layout. Left button: Steady mode. Top button: launcher.")
-        lines.append("Right bumper: pointer to the next screen. Left bumper: pointer to the previous screen.")
-        lines.append("Menu or Options: control panel.")
+        lines.append(String(localized: "Right stick: move the screens.", comment: "Settings > Controls: controller diagram."))
+        lines.append(String(localized: "Right trigger: bigger. Left trigger: smaller.", comment: "Settings > Controls: controller diagram."))
+        lines.append(String(localized: "D-pad up and down: further and nearer. D-pad left and right: less curve and more curve.", comment: "Settings > Controls: controller diagram."))
+        lines.append(String(localized: "Bottom button: Recentre. Right button: next layout. Left button: Steady mode. Top button: launcher.", comment: "Settings > Controls: controller diagram."))
+        lines.append(String(localized: "Right bumper: pointer to the next screen. Left bumper: pointer to the previous screen.", comment: "Settings > Controls: controller diagram."))
+        lines.append(String(localized: "Menu or Options: control panel.", comment: "Settings > Controls: controller diagram."))
         return lines.joined(separator: " ")
     }
 
@@ -190,28 +190,51 @@ struct ControllerDiagram: View {
         let leftTrigger: CGFloat = origin.x + 53
         let rightTrigger: CGFloat = origin.x + bodyWidth - 53
         line(&context, [CGPoint(x: leftLine, y: 30), CGPoint(x: leftTrigger, y: 30), CGPoint(x: leftTrigger, y: origin.y - 5)])
-        label(&context, "Smaller", "Left trigger", x: leftText, y: 30, anchor: .trailing)
+        label(&context,
+              String(localized: "Smaller", comment: "Settings > Controls: controller diagram."),
+              String(localized: "Left trigger", comment: "Settings > Controls: controller diagram."),
+              x: leftText, y: 30, anchor: .trailing)
         line(&context, [CGPoint(x: rightLine, y: 30), CGPoint(x: rightTrigger, y: 30), CGPoint(x: rightTrigger, y: origin.y - 5)])
-        label(&context, "Bigger", "Right trigger", x: rightText, y: 30, anchor: .leading)
+        label(&context,
+              String(localized: "Bigger", comment: "Settings > Controls: controller diagram."),
+              String(localized: "Right trigger", comment: "Settings > Controls: controller diagram."),
+              x: rightText, y: 30, anchor: .leading)
 
         // The bumpers: straight across.
         let bumperY: CGFloat = origin.y + 9
         line(&context, [CGPoint(x: leftLine, y: bumperY), CGPoint(x: origin.x + 31, y: bumperY)])
-        label(&context, "Pointer: previous screen", "Left bumper", x: leftText, y: bumperY, anchor: .trailing)
+        label(&context,
+              String(localized: "Pointer: previous screen", comment: "Settings > Controls: controller diagram."),
+              String(localized: "Left bumper", comment: "Settings > Controls: controller diagram."),
+              x: leftText, y: bumperY, anchor: .trailing)
         line(&context, [CGPoint(x: rightLine, y: bumperY), CGPoint(x: origin.x + bodyWidth - 31, y: bumperY)])
-        label(&context, "Pointer: next screen", "Right bumper", x: rightText, y: bumperY, anchor: .leading)
+        label(&context,
+              String(localized: "Pointer: next screen", comment: "Settings > Controls: controller diagram."),
+              String(localized: "Right bumper", comment: "Settings > Controls: controller diagram."),
+              x: rightText, y: bumperY, anchor: .leading)
 
         // The D-pad: two pairs of words beside a bar.
         let midY: CGFloat = origin.y + dpad.y
         line(&context, [CGPoint(x: leftLine, y: midY - 22), CGPoint(x: leftLine, y: midY + 44)], dot: false)
         line(&context, [CGPoint(x: leftLine, y: midY), CGPoint(x: origin.x + dpad.x - 17, y: midY)])
-        label(&context, "Further, nearer", "D-pad up, down", x: leftText, y: midY - 7, anchor: .trailing)
-        label(&context, "Less curve, more curve", "D-pad left, right", x: leftText, y: midY + 29, anchor: .trailing)
+        label(&context,
+              String(localized: "Further, nearer", comment: "Settings > Controls: controller diagram."),
+              String(localized: "D-pad up, down", comment: "Settings > Controls: controller diagram."),
+              x: leftText, y: midY - 7, anchor: .trailing)
+        label(&context,
+              String(localized: "Less curve, more curve", comment: "Settings > Controls: controller diagram."),
+              String(localized: "D-pad left, right", comment: "Settings > Controls: controller diagram."),
+              x: leftText, y: midY + 29, anchor: .trailing)
 
         // The face buttons: four rows beside a bar, each with the button's place lit.
         line(&context, [CGPoint(x: rightLine, y: midY - 22), CGPoint(x: rightLine, y: midY + 52)], dot: false)
         line(&context, [CGPoint(x: rightLine, y: midY), CGPoint(x: origin.x + face.x + 22, y: midY)])
-        let rows: [String] = ["Launcher", "Next layout", "Recentre", "Steady mode"]
+        let rows: [String] = [
+            String(localized: "Launcher", comment: "Settings > Controls: controller diagram."),
+            String(localized: "Next layout", comment: "Settings > Controls: controller diagram."),
+            String(localized: "Recentre", comment: "Settings > Controls: controller diagram."),
+            String(localized: "Steady mode", comment: "Settings > Controls: controller diagram."),
+        ]
         for (index, title) in rows.enumerated() {
             let y: CGFloat = midY - 12 + CGFloat(index) * 18
             faceGlyph(&context, centre: CGPoint(x: rightText + 8, y: y), lit: index)
@@ -221,7 +244,10 @@ struct ControllerDiagram: View {
         // Menu: straight up to the top.
         let menuX: CGFloat = origin.x + menu.x
         line(&context, [CGPoint(x: menuX, y: 40), CGPoint(x: menuX, y: origin.y + menu.y - 5)])
-        label(&context, "Control panel", "Menu or Options", x: menuX, y: 20, anchor: .center)
+        label(&context,
+              String(localized: "Control panel", comment: "Settings > Controls: controller diagram."),
+              String(localized: "Menu or Options", comment: "Settings > Controls: controller diagram."),
+              x: menuX, y: 20, anchor: .center)
 
         // The sticks: straight down, between the grips.
         let stickTop: CGFloat = origin.y + leftStick.y + 16
@@ -231,10 +257,19 @@ struct ControllerDiagram: View {
         line(&context, [CGPoint(x: rightX, y: 226), CGPoint(x: rightX, y: stickTop)], dot: false)
         switch mode {
         case .held:
-            label(&context, "Hold in for these controls", "Left stick", x: leftX + 6, y: 242, anchor: .trailing, strong: true)
+            label(&context,
+                  String(localized: "Hold in for these controls", comment: "Settings > Controls: controller diagram."),
+                  String(localized: "Left stick", comment: "Settings > Controls: controller diagram."),
+                  x: leftX + 6, y: 242, anchor: .trailing, strong: true)
         case .always, .off:
-            label(&context, "Nothing to hold", "Left stick", x: leftX + 6, y: 242, anchor: .trailing)
+            label(&context,
+                  String(localized: "Nothing to hold", comment: "Settings > Controls: controller diagram."),
+                  String(localized: "Left stick", comment: "Settings > Controls: controller diagram."),
+                  x: leftX + 6, y: 242, anchor: .trailing)
         }
-        label(&context, "Move the screens", "Right stick", x: rightX - 6, y: 242, anchor: .leading)
+        label(&context,
+              String(localized: "Move the screens", comment: "Settings > Controls: controller diagram."),
+              String(localized: "Right stick", comment: "Settings > Controls: controller diagram."),
+              x: rightX - 6, y: 242, anchor: .leading)
     }
 }

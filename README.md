@@ -77,6 +77,11 @@ scripts/core-check.sh
 scripts/make-app.sh
 ```
 
+The app's translations live in `Resources/Localization/Source` as String Catalogs and are compiled into the committed
+`.lproj` files that `make-app.sh` puts in the bundle. To change a translation, edit the catalog, then run
+`scripts/localize.sh` and `scripts/localize-check.sh` on a Mac with Xcode. The generated files stay in the repository,
+so building with only the command line tools still works; see [Localization](docs/LOCALIZATION.md).
+
 On a Mac with only the command line tools, where `swift build` stops at "Invalid manifest", build without SwiftPM:
 
 ```bash

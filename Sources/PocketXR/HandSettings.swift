@@ -39,33 +39,53 @@ struct HandsSettingsSection: View {
 
     private var statusTitle: String {
         if !state.handsStatus.isEmpty { return state.handsStatus }
-        return state.handsRunning ? "Starting" : "Off"
+        return state.handsRunning
+            ? String(localized: "Starting", comment: "Settings > Hands: hand tracking is starting.")
+            : String(localized: "Off", comment: "Settings > Hands: hand tracking is off.")
     }
 
     private var statusNote: String {
         let line: String = state.handsStatus
-        if line == HandTracking.Line.looking || line == HandTracking.Line.lookingAny { return "Trying for 30 seconds, then it stops." }
-        if line == HandTracking.Line.noCamera || line == HandTracking.Line.noCameraAny { return "macOS shows no such camera. Choose another under Camera." }
-        if line == HandTracking.Line.notAllowed { return "Allow the camera under Permissions, then start hands again." }
-        if line == HandTracking.Line.noOpen { return "Another app may be using it." }
-        if line == HandTracking.Line.steady { return "A pinch still clicks where the pointer is, and the palm gestures still work." }
+        if line == HandTracking.Line.looking || line == HandTracking.Line.lookingAny {
+            return String(localized: "Trying for 30 seconds, then it stops.", comment: "Settings > Hands: looking for the camera.")
+        }
+        if line == HandTracking.Line.noCamera || line == HandTracking.Line.noCameraAny {
+            return String(localized: "macOS shows no such camera. Choose another under Camera.", comment: "Settings > Hands: no camera found.")
+        }
+        if line == HandTracking.Line.notAllowed {
+            return String(localized: "Allow the camera under Permissions, then start hands again.", comment: "Settings > Hands: camera not allowed.")
+        }
+        if line == HandTracking.Line.noOpen {
+            return String(localized: "Another app may be using it.", comment: "Settings > Hands: the camera could not be opened.")
+        }
+        if line == HandTracking.Line.steady {
+            return String(localized: "A pinch still clicks where the pointer is, and the palm gestures still work.", comment: "Settings > Hands: hands in Steady mode.")
+        }
         if state.handsRunning {
             if state.handsSeen == 0 {
-                return prefs.facing ? "Hold a hand up where the camera can see it." : "Hold a hand up in front of the glasses."
+                return prefs.facing
+                    ? String(localized: "Hold a hand up where the camera can see it.", comment: "Settings > Hands: no hand seen by the Mac's camera.")
+                    : String(localized: "Hold a hand up in front of the glasses.", comment: "Settings > Hands: no hand seen by the glasses' camera.")
             }
-            return look ? "The pointer follows where you look." : "The pointer follows the first hand it saw."
+            return look
+                ? String(localized: "The pointer follows where you look.", comment: "Settings > Hands: look and pinch is active.")
+                : String(localized: "The pointer follows the first hand it saw.", comment: "Settings > Hands: hand ray is active.")
         }
-        return prefs.facing ? "Sees your hands through a camera that faces you." : "Sees your hands through the camera in your glasses."
+        return prefs.facing
+            ? String(localized: "Sees your hands through a camera that faces you.", comment: "Settings > Hands: using the Mac's camera.")
+            : String(localized: "Sees your hands through the camera in your glasses.", comment: "Settings > Hands: using the glasses' camera.")
     }
 
     private var trackingCard: some View {
-        SettingsCard("Hand tracking") {
+        SettingsCard(String(localized: "Hand tracking", comment: "Settings > Hands: hand tracking card title.")) {
             HStack(alignment: .center, spacing: 12) {
                 SettingsDot(lit: state.handsRunning && state.handsSeen > 0)
                 SettingsRowText(title: statusTitle, note: statusNote)
                 Spacer(minLength: 12)
                 SettingsButton(
-                    state.handsRunning ? "Stop hands" : "Start hands",
+                    state.handsRunning
+                        ? String(localized: "Stop hands", comment: "Settings > Hands: stops hand tracking.")
+                        : String(localized: "Start hands", comment: "Settings > Hands: starts hand tracking."),
                     kind: state.handsRunning ? .glass : .primary
                 ) {
                     actions.target?.setHands(!state.handsRunning)
@@ -77,22 +97,26 @@ struct HandsSettingsSection: View {
             .accessibilityElement(children: .contain)
             SettingsDivider()
             SettingsToggleRow(
-                "Start with the glasses",
-                note: "Hand tracking starts when your glasses are plugged in.",
+                String(localized: "Start with the glasses", comment: "Settings > Hands: starts hand tracking with the glasses."),
+                note: String(localized: "Hand tracking starts when your glasses are plugged in.", comment: "Settings > Hands: what Start with the glasses means."),
                 isOn: $store.s.handsOn
             )
             SettingsDivider()
             HandsChoiceRow(
-                title: prefs.facing ? "Air trackpad" : "Hand ray",
-                note: prefs.facing ? "Your hand moves the pointer, a pinch clicks." : "The hand aims, a pinch clicks.",
+                title: prefs.facing
+                    ? String(localized: "Air trackpad", comment: "Settings > Hands: aims with the hand using the Mac's camera.")
+                    : String(localized: "Hand ray", comment: "Settings > Hands: aims with the hand using the glasses' camera."),
+                note: prefs.facing
+                    ? String(localized: "Your hand moves the pointer, a pinch clicks.", comment: "Settings > Hands: what the air trackpad does.")
+                    : String(localized: "The hand aims, a pinch clicks.", comment: "Settings > Hands: what the hand ray does."),
                 selected: store.s.handAim == .handRay
             ) {
                 store.s.handAim = .handRay
             }
             SettingsDivider()
             HandsChoiceRow(
-                title: "Look and pinch",
-                note: "Where you look aims, a pinch anywhere clicks.",
+                title: String(localized: "Look and pinch", comment: "Settings > Hands: aims with the head."),
+                note: String(localized: "Where you look aims, a pinch anywhere clicks.", comment: "Settings > Hands: what Look and pinch does."),
                 selected: store.s.handAim == .lookAndPinch
             ) {
                 store.s.handAim = .lookAndPinch
@@ -103,23 +127,29 @@ struct HandsSettingsSection: View {
     // MARK: camera
 
     private var glassesNote: String {
-        if prefs.glassesFound { return "Looks where you look, so your hand aims like a ray." }
+        if prefs.glassesFound { return String(localized: "Looks where you look, so your hand aims like a ray.", comment: "Settings > Hands: the glasses' camera is available.") }
         if prefs.camera == .glasses && prefs.fellBack {
-            return "These glasses have no camera macOS can open, so your Mac's camera is used: turn it to face you."
+            return String(localized: "These glasses have no camera macOS can open, so your Mac's camera is used: turn it to face you.", comment: "Settings > Hands: fell back to the Mac's camera.")
         }
-        return "These glasses have no camera macOS can open."
+        return String(localized: "These glasses have no camera macOS can open.", comment: "Settings > Hands: the glasses have no usable camera.")
     }
 
     private var cameraCard: some View {
-        SettingsCard("Camera") {
-            HandsChoiceRow(title: "Glasses' camera", note: glassesNote, selected: prefs.camera == .glasses) {
+        SettingsCard(String(localized: "Camera", comment: "Settings > Hands: camera card title.")) {
+            HandsChoiceRow(
+                title: String(localized: "Glasses' camera", comment: "Settings > Hands: uses the glasses' camera."),
+                note: glassesNote,
+                selected: prefs.camera == .glasses
+            ) {
                 prefs.camera = .glasses
             }
             ForEach(prefs.cameras) { item in
                 SettingsDivider()
                 HandsChoiceRow(
                     title: item.name,
-                    note: item.choice == .mac ? "This Mac's own camera. Turn it to face you." : "Point it at you, with your hand in view.",
+                    note: item.choice == .mac
+                        ? String(localized: "This Mac's own camera. Turn it to face you.", comment: "Settings > Hands: use the Mac's camera.")
+                        : String(localized: "Point it at you, with your hand in view.", comment: "Settings > Hands: use an external camera."),
                     selected: prefs.camera == item.choice
                 ) {
                     prefs.camera = item.choice
@@ -136,65 +166,85 @@ struct HandsSettingsSection: View {
 
     private var gesturesCard: some View {
         // The same pose with either camera (HandPalm.towardFace): with a camera that faces you, the back of the hand to it.
-        let palm: String = prefs.facing ? "Palm to your face (back of the hand to the camera)" : "Palm to your face"
-        let pointTitle: String = look ? "Look" : (air ? "Move your hand" : "Point")
-        let pointNote: String = look
-            ? "The pointer goes where you look while a hand is in view."
+        let palm = prefs.facing
+            ? String(localized: "Palm to your face (back of the hand to the camera)", comment: "Settings > Hands: palm pose with a camera that faces you.")
+            : String(localized: "Palm to your face", comment: "Settings > Hands: palm pose with the glasses' camera.")
+        let pointTitle: String = look
+            ? String(localized: "Look", comment: "Settings > Hands: look and pinch pointing.")
             : (air
-                ? "The pointer moves over the screen you are looking at, as on a trackpad in the air."
-                : "The pointer goes where your hand is, as you see it through the glasses.")
-        return SettingsCard("What your hands do") {
+                ? String(localized: "Move your hand", comment: "Settings > Hands: air trackpad pointing.")
+                : String(localized: "Point", comment: "Settings > Hands: hand ray pointing."))
+        let pointNote: String = look
+            ? String(localized: "The pointer goes where you look while a hand is in view.", comment: "Settings > Hands: how look and pinch points.")
+            : (air
+                ? String(localized: "The pointer moves over the screen you are looking at, as on a trackpad in the air.", comment: "Settings > Hands: how the air trackpad points.")
+                : String(localized: "The pointer goes where your hand is, as you see it through the glasses.", comment: "Settings > Hands: how the hand ray points."))
+        return SettingsCard(String(localized: "What your hands do", comment: "Settings > Hands: gestures card title.")) {
             HandsGestureRow(glyph: .point, title: pointTitle, note: pointNote)
             SettingsDivider()
             HandsGestureRow(
                 glyph: .pinch,
-                title: "Pinch",
-                note: "Thumb and first finger together is a press; apart again is a click."
+                title: String(localized: "Pinch", comment: "Settings > Hands: pinch gesture."),
+                note: String(localized: "Thumb and first finger together is a press; apart again is a click.", comment: "Settings > Hands: what a pinch does.")
             )
             SettingsDivider()
             HandsGestureRow(
                 glyph: .drag,
-                title: "Pinch and move",
-                note: look ? "Drags. Keep the pinch and turn your head; let go to drop." : "Drags. Keep the pinch and move your hand; let go to drop."
+                title: String(localized: "Pinch and move", comment: "Settings > Hands: drag gesture."),
+                note: look
+                    ? String(localized: "Drags. Keep the pinch and turn your head; let go to drop.", comment: "Settings > Hands: dragging with look and pinch.")
+                    : String(localized: "Drags. Keep the pinch and move your hand; let go to drop.", comment: "Settings > Hands: dragging with the hand.")
             )
             SettingsDivider()
             HandsGestureRow(
                 glyph: .palmPinch,
-                title: "\(palm), then a short pinch",
-                note: "Opens or closes the launcher."
+                title: String.localizedStringWithFormat(
+                    String(localized: "%@, then a short pinch", comment: "Settings > Hands: palm pose followed by a short pinch."),
+                    palm
+                ),
+                note: String(localized: "Opens or closes the launcher.", comment: "Settings > Hands: what the palm pinch does.")
             )
             SettingsDivider()
             HandsGestureRow(
                 glyph: .palmHold,
-                title: "\(palm), pinch and hold",
-                note: "Recentres the screens in front of you."
+                title: String.localizedStringWithFormat(
+                    String(localized: "%@, pinch and hold", comment: "Settings > Hands: palm pose followed by a held pinch."),
+                    palm
+                ),
+                note: String(localized: "Recentres the screens in front of you.", comment: "Settings > Hands: what the palm hold does.")
             )
             SettingsDivider()
-            SettingsNote("There is no scroll gesture yet. A pinch is a press, moving is a drag, letting go lets go.")
+            SettingsNote(String(localized: "There is no scroll gesture yet. A pinch is a press, moving is a drag, letting go lets go.", comment: "Settings > Hands: gestures not available yet."))
         }
     }
 
     // MARK: permissions
 
     private var permissionsCard: some View {
-        SettingsCard("Permissions") {
-            SettingsRow("Camera", note: "Lets Pocket XR see your hands. The picture is used on this Mac only and is never kept.") {
+        SettingsCard(String(localized: "Permissions", comment: "Settings > Hands: permissions card title.")) {
+            SettingsRow(
+                String(localized: "Camera", comment: "Settings > Hands: camera permission."),
+                note: String(localized: "Lets Pocket XR see your hands. The picture is used on this Mac only and is never kept.", comment: "Settings > Hands: what the camera permission is for.")
+            ) {
                 if state.cameraAllowed {
-                    SettingsChip("Allowed", lit: true)
+                    SettingsChip(String(localized: "Allowed", comment: "Settings > Hands: the camera is allowed."), lit: true)
                 } else {
-                    SettingsButton("Allow camera", kind: .primary) { HandTracking.requestCamera() }
+                    SettingsButton(String(localized: "Allow camera", comment: "Settings > Hands: asks for camera access."), kind: .primary) { HandTracking.requestCamera() }
                 }
             }
             SettingsDivider()
-            SettingsRow("Accessibility", note: "Lets a pinch click for you.") {
+            SettingsRow(
+                String(localized: "Accessibility", comment: "Settings > Hands: Accessibility permission."),
+                note: String(localized: "Lets a pinch click for you.", comment: "Settings > Hands: what Accessibility is for.")
+            ) {
                 if state.accessibilityAllowed {
-                    SettingsChip("Allowed", lit: true)
+                    SettingsChip(String(localized: "Allowed", comment: "Settings > Hands: Accessibility is allowed."), lit: true)
                 } else {
-                    SettingsButton("Allow in System Settings") { actions.target?.requestAccessibility() }
+                    SettingsButton(String(localized: "Allow in System Settings", comment: "Settings > Hands: opens Accessibility settings.")) { actions.target?.requestAccessibility() }
                 }
             }
             if !state.accessibilityAllowed {
-                SettingsNote("Without it the pointer still follows your hand, but a pinch cannot click yet.", warn: state.handsRunning)
+                SettingsNote(String(localized: "Without it the pointer still follows your hand, but a pinch cannot click yet.", comment: "Settings > Hands: Accessibility is still needed."), warn: state.handsRunning)
             }
         }
     }
@@ -203,13 +253,15 @@ struct HandsSettingsSection: View {
 
     private var calibrationCard: some View {
         let blocker: String? = HandTracking.calibrationBlocker(store: store, state: state)
-        return SettingsCard("Calibration") {
+        return SettingsCard(String(localized: "Calibration", comment: "Settings > Hands: calibration card title.")) {
             SettingsRow(
-                "Teach it where you point",
-                note: blocker ?? "Five dots on the floating screen your pointer is on. Hold your hand over each one and pinch."
+                String(localized: "Teach it where you point", comment: "Settings > Hands: starts hand aim calibration."),
+                note: blocker ?? String(localized: "Five dots on the floating screen your pointer is on. Hold your hand over each one and pinch.", comment: "Settings > Hands: how calibration works.")
             ) {
                 SettingsButton(
-                    prefs.calibrating ? "Calibrating" : "Calibrate hand aim",
+                    prefs.calibrating
+                        ? String(localized: "Calibrating", comment: "Settings > Hands: calibration is running.")
+                        : String(localized: "Calibrate hand aim", comment: "Settings > Hands: starts hand aim calibration."),
                     kind: .primary,
                     enabled: blocker == nil && !prefs.calibrating
                 ) {
@@ -217,13 +269,16 @@ struct HandsSettingsSection: View {
                 }
             }
             SettingsDivider()
-            SettingsRow("Start over", note: "Goes back to the estimate of where the camera points.") {
-                SettingsButton("Reset calibration", enabled: prefs.calibration != nil && !prefs.calibrating) {
+            SettingsRow(
+                String(localized: "Start over", comment: "Settings > Hands: resets the calibration or the reach."),
+                note: String(localized: "Goes back to the estimate of where the camera points.", comment: "Settings > Hands: what resetting the calibration does.")
+            ) {
+                SettingsButton(String(localized: "Reset calibration", comment: "Settings > Hands: resets the hand aim calibration."), enabled: prefs.calibration != nil && !prefs.calibrating) {
                     HandTracking.current?.resetCalibration()
                 }
             }
             SettingsDivider()
-            SettingsNote(prefs.lastResult ?? "Not calibrated. The aim uses an estimate of where the camera points.")
+            SettingsNote(prefs.lastResult ?? String(localized: "Not calibrated. The aim uses an estimate of where the camera points.", comment: "Settings > Hands: the hand aim is not calibrated."))
         }
     }
 
@@ -236,15 +291,17 @@ struct HandsSettingsSection: View {
 
     private var reachCard: some View {
         let blocker: String? = reachBlocker
-        return SettingsCard("Your reach") {
+        return SettingsCard(String(localized: "Your reach", comment: "Settings > Hands: air trackpad reach card title.")) {
             SettingsRow(
-                "Set your reach",
+                String(localized: "Set your reach", comment: "Settings > Hands: starts setting the reach."),
                 note: prefs.settingReach
-                    ? "Hold your hand where it is comfortable and pinch."
-                    : (blocker ?? "Hold your hand where it is comfortable and pinch. That spot becomes the middle of the screen.")
+                    ? String(localized: "Hold your hand where it is comfortable and pinch.", comment: "Settings > Hands: waiting for the reach pinch.")
+                    : (blocker ?? String(localized: "Hold your hand where it is comfortable and pinch. That spot becomes the middle of the screen.", comment: "Settings > Hands: how to set the reach."))
             ) {
                 SettingsButton(
-                    prefs.settingReach ? "Pinch now" : "Set your reach",
+                    prefs.settingReach
+                        ? String(localized: "Pinch now", comment: "Settings > Hands: waiting for the reach pinch.")
+                        : String(localized: "Set your reach", comment: "Settings > Hands: starts setting the reach."),
                     kind: .primary,
                     enabled: blocker == nil && !prefs.settingReach
                 ) {
@@ -252,30 +309,33 @@ struct HandsSettingsSection: View {
                 }
             }
             SettingsDivider()
-            SettingsRow("Start over", note: "Puts the box back in the middle of the picture, a little low.") {
-                SettingsButton("Reset reach", enabled: prefs.reachCentre != nil && !prefs.settingReach) {
+            SettingsRow(
+                String(localized: "Start over", comment: "Settings > Hands: resets the reach."),
+                note: String(localized: "Puts the box back in the middle of the picture, a little low.", comment: "Settings > Hands: what resetting the reach does.")
+            ) {
+                SettingsButton(String(localized: "Reset reach", comment: "Settings > Hands: resets the reach."), enabled: prefs.reachCentre != nil && !prefs.settingReach) {
                     HandTracking.current?.resetReach()
                 }
             }
             SettingsDivider()
             SettingsNote(prefs.reachCentre == nil
-                ? "Not set. The box rests in the middle of the picture, a little low."
-                : "Set: the box is centred where you pinched.")
+                ? String(localized: "Not set. The box rests in the middle of the picture, a little low.", comment: "Settings > Hands: the reach is not set.")
+                : String(localized: "Set: the box is centred where you pinched.", comment: "Settings > Hands: the reach is set."))
         }
     }
 
     // MARK: the plain truth
 
     private var honestCard: some View {
-        SettingsCard("Not tried on a Mac yet") {
+        SettingsCard(String(localized: "Not tried on a Mac yet", comment: "Settings > Hands: known limitations card title.")) {
             SettingsNote(
-                "Hand tracking has not been tried on a Mac yet. The hand ray needs glasses with a camera macOS can open: the XREAL Aura on firmware 16.1.03 or older. Newer Aura firmware turns the camera off.",
+                String(localized: "Hand tracking has not been tried on a Mac yet. The hand ray needs glasses with a camera macOS can open: the XREAL Aura on firmware 16.1.03 or older. Newer Aura firmware turns the camera off.", comment: "Settings > Hands: what is untested."),
                 warn: true
             )
             SettingsDivider()
-            SettingsNote("The air trackpad, with a camera that faces you, has not been tried yet either. Lighting and the camera's angle matter: have the light on your hand, not behind it, and turn the camera until your hand sits in the box.")
+            SettingsNote(String(localized: "The air trackpad, with a camera that faces you, has not been tried yet either. Lighting and the camera's angle matter: have the light on your hand, not behind it, and turn the camera until your hand sits in the box.", comment: "Settings > Hands: air trackpad lighting advice."))
             SettingsDivider()
-            SettingsNote("The camera's light is on while hands are running.")
+            SettingsNote(String(localized: "The camera's light is on while hands are running.", comment: "Settings > Hands: the camera light is on."))
         }
     }
 }
@@ -291,14 +351,16 @@ struct HandsPreviewRow: View {
         HStack(alignment: .center, spacing: 16) {
             HandsPreviewView(box: prefs.airBox, running: running)
             VStack(alignment: .leading, spacing: 6) {
-                Text("What the camera sees")
+                Text(String(localized: "What the camera sees", comment: "Settings > Hands: camera preview title."))
                     .font(Font.lookLine)
                     .foregroundColor(Color.lookInk)
-                Text("As in a mirror. The box is the whole screen: keep your hand inside it. The dot is the spot on your hand that moves the pointer.")
+                Text(String(localized: "As in a mirror. The box is the whole screen: keep your hand inside it. The dot is the spot on your hand that moves the pointer.", comment: "Settings > Hands: how to use the camera preview."))
                     .font(Font.lookNote)
                     .foregroundColor(Color.lookInk2)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(running ? "The camera's light is on while hands are running." : "Start hands to see the picture.")
+                Text(running
+                    ? String(localized: "The camera's light is on while hands are running.", comment: "Settings > Hands: the camera light is on.")
+                    : String(localized: "Start hands to see the picture.", comment: "Settings > Hands: start hands to see the camera preview."))
                     .font(Font.lookNote)
                     .foregroundColor(Color.lookInk3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -364,7 +426,7 @@ struct HandsPreviewView: View {
         .frame(width: size.width, height: size.height)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.lookRim, lineWidth: 1))
-        .accessibilityLabel(Text("What the camera sees"))
+        .accessibilityLabel(Text(String(localized: "What the camera sees", comment: "Settings > Hands: camera preview accessibility label.")))
     }
 }
 
@@ -412,7 +474,7 @@ struct HandsChoiceRow: View {
         .onHover { hover = $0 }
         .accessibilityLabel(Text(title))
         .accessibilityHint(Text(note))
-        .accessibilityValue(Text(selected ? "Selected" : ""))
+        .accessibilityValue(Text(selected ? String(localized: "Selected", comment: "Settings > Hands: a camera or gesture is selected.") : ""))
     }
 }
 

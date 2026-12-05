@@ -7,17 +7,17 @@ import SwiftUI
 extension ControllerMode {
     var title: String {
         switch self {
-        case .off: return "Off"
-        case .held: return "While holding the left stick in"
-        case .always: return "Always"
+        case .off: return String(localized: "Off", comment: "Settings > Controls: the controller is off for Pocket XR.")
+        case .held: return String(localized: "While holding the left stick in", comment: "Settings > Controls: the controller is used while the left stick is held in.")
+        case .always: return String(localized: "Always", comment: "Settings > Controls: the controller always changes the screens.")
         }
     }
 
     var detail: String {
         switch self {
-        case .off: return "The controller is left to your games."
-        case .held: return "Press the left stick in and keep it in to use the controls below. Let go, and the controller is your game's again."
-        case .always: return "The controls below work all the time. For when you are not playing a game."
+        case .off: return String(localized: "The controller is left to your games.", comment: "Settings > Controls: what Off means.")
+        case .held: return String(localized: "Press the left stick in and keep it in to use the controls below. Let go, and the controller is your game's again.", comment: "Settings > Controls: what While holding the left stick in means.")
+        case .always: return String(localized: "The controls below work all the time. For when you are not playing a game.", comment: "Settings > Controls: what Always means.")
         }
     }
 }
@@ -39,10 +39,10 @@ struct ControllerSettingsSection: View {
 
     private var controllerCard: some View {
         let mode: ControllerMode = store.s.controllerMode
-        return SettingsCard("Game controller") {
+        return SettingsCard(String(localized: "Game controller", comment: "Settings > Controls: game controller card title.")) {
             connectedRow
             SettingsDivider()
-            ControllerCaption("Use it to move and resize your screens")
+            ControllerCaption(String(localized: "Use it to move and resize your screens", comment: "Settings > Controls: caption above the controller modes."))
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(ControllerMode.allCases, id: \.rawValue) { choice in
                     ControllerChoiceRow(
@@ -55,26 +55,26 @@ struct ControllerSettingsSection: View {
             }
             .padding(.bottom, 6)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(Text("When the controller changes your screens"))
+            .accessibilityLabel(Text(String(localized: "When the controller changes your screens", comment: "Settings > Controls: accessibility label for the controller mode choices.")))
             SettingsDivider()
-            ControllerCaption("What each control does")
+            ControllerCaption(String(localized: "What each control does", comment: "Settings > Controls: caption above the controller diagram."))
             ControllerDiagram(mode: mode)
                 .padding(.horizontal, SettingsMetrics.inset)
                 .padding(.top, 2)
                 .padding(.bottom, 12)
             SettingsDivider()
-            SettingsNote("Not tried with a controller on a Mac yet. It moves, resizes and recentres your screens; it does not click for you.")
+            SettingsNote(String(localized: "Not tried with a controller on a Mac yet. It moves, resizes and recentres your screens; it does not click for you.", comment: "Settings > Controls: what the controller does not do."))
         }
     }
 
     private var connectedNote: String {
         guard state.controllerName != nil else {
-            return "Connect a DualSense, Xbox or Switch Pro controller, or a pair of Joy-Cons, with Bluetooth or a cable."
+            return String(localized: "Connect a DualSense, Xbox or Switch Pro controller, or a pair of Joy-Cons, with Bluetooth or a cable.", comment: "Settings > Controls: no controller connected.")
         }
         switch store.s.controllerMode {
-        case .off: return "Left to your games."
-        case .held: return "Hold the left stick in to use it on your screens."
-        case .always: return "Changes your screens all the time."
+        case .off: return String(localized: "Left to your games.", comment: "Settings > Controls: the controller is left to games.")
+        case .held: return String(localized: "Hold the left stick in to use it on your screens.", comment: "Settings > Controls: how to use the controller on the screens.")
+        case .always: return String(localized: "Changes your screens all the time.", comment: "Settings > Controls: the controller always changes the screens.")
         }
     }
 
@@ -86,12 +86,12 @@ struct ControllerSettingsSection: View {
                 .frame(width: 24, alignment: .center)
                 .accessibilityHidden(true)
             SettingsRowText(
-                title: state.controllerName ?? "No controller connected",
+                title: state.controllerName ?? String(localized: "No controller connected", comment: "Settings > Controls: no controller is connected."),
                 note: connectedNote
             )
             Spacer(minLength: 12)
             if state.controllerName != nil {
-                SettingsChip("Connected", lit: true)
+                SettingsChip(String(localized: "Connected", comment: "Settings > Controls: a controller is connected."), lit: true)
             }
         }
         .padding(.horizontal, SettingsMetrics.inset)
@@ -128,21 +128,21 @@ struct ControllerSettingsSection: View {
 
     private var pocketCard: some View {
         let ready: Bool = state.virtualScreens > 0
-        return SettingsCard("Pocket mode") {
+        return SettingsCard(String(localized: "Pocket mode", comment: "Settings > Controls: Pocket mode card title.")) {
             SettingsToggleRow(
-                "Pocket mode",
-                note: "Your Mac's own screen goes black and the pointer stays on your floating screens. Everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.",
+                String(localized: "Pocket mode", comment: "Settings > Controls: Pocket mode switch."),
+                note: String(localized: "Your Mac's own screen goes black and the pointer stays on your floating screens. Everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.", comment: "Settings > Controls: what Pocket mode does."),
                 isOn: pocketBinding,
                 enabled: ready || state.pocketMode
             )
             if !ready {
-                SettingsNote("Plug in your glasses first", warn: true)
+                SettingsNote(String(localized: "Plug in your glasses first", comment: "Settings > Controls: Pocket mode needs glasses."), warn: true)
             }
             if let shortcut = pocketShortcut {
                 SettingsDivider()
                 SettingsRow(
-                    "Turn it on and off from the keyboard",
-                    note: store.s.shortcuts ? nil : "Keyboard shortcuts are switched off, under Shortcuts."
+                    String(localized: "Turn it on and off from the keyboard", comment: "Settings > Controls: Pocket mode keyboard shortcut."),
+                    note: store.s.shortcuts ? nil : String(localized: "Keyboard shortcuts are switched off, under Shortcuts.", comment: "Settings > Controls: keyboard shortcuts are disabled.")
                 ) {
                     SettingsKeys(keys: shortcut.keys)
                         .opacity(store.s.shortcuts ? 1 : 0.45)
@@ -150,13 +150,13 @@ struct ControllerSettingsSection: View {
             }
             SettingsDivider()
             SettingsRow(
-                "Leave without the keyboard",
-                note: "Hold the trackpad button and move back onto your Mac's screen, then keep holding for a second."
+                String(localized: "Leave without the keyboard", comment: "Settings > Controls: leaving Pocket mode without the keyboard."),
+                note: String(localized: "Hold the trackpad button and move back onto your Mac's screen, then keep holding for a second.", comment: "Settings > Controls: how to leave Pocket mode without the keyboard.")
             ) {
                 PocketHoldGlyph()
             }
             SettingsDivider()
-            SettingsNote("It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet.")
+            SettingsNote(String(localized: "It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet.", comment: "Settings > Controls: how Pocket mode ends."))
         }
     }
 }

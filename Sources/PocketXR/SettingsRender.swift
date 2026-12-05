@@ -23,7 +23,7 @@ enum SettingsRender {
         // In Steady mode some controls change or rest (settings-space-steady.png, ...).
         let steady: AppState = sampleState()
         steady.steady = true
-        steady.statusLine = "XREAL Aura · Steady mode"
+        steady.statusLine = "XREAL Aura · \(String(localized: "Steady mode", comment: "Render sample: Steady mode is on."))"
         for pane in [SettingsPane.space, .picture, .tracking] {
             let url: URL = folder.appendingPathComponent("settings-\(pane.rawValue)-steady.png")
             if render(pane, store: store, state: steady, actions: actions, to: url) {
@@ -89,7 +89,7 @@ enum SettingsRender {
         state.screenRecordingAllowed = true
         state.virtualScreens = 2
         state.capturing = 2
-        state.statusLine = "XREAL Aura · head tracking on · 3D"
+        state.statusLine = "XREAL Aura · \(String(localized: "head tracking on", comment: "Render sample: head tracking is on.")) · 3D"
         return state
     }
 }

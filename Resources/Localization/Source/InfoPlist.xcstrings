@@ -1,0 +1,74 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "The app's name in Finder and the menu bar. Pocket XR is a brand name and is not translated.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket XR"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket XR"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Why Pocket XR needs the camera for hand tracking. Shown by macOS in the camera permission prompt.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket XR watches your hands through your glasses' camera, to move the pointer and click when you pinch. The picture stays on your Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket XR observe vos mains à travers la caméra de vos lunettes, pour déplacer le pointeur et cliquer quand vous pincez. L’image reste sur votre Mac."
+          }
+        }
+      }
+    },
+    "NSHumanReadableCopyright" : {
+      "comment" : "Copyright line shown in the About panel. The licence itself is not translated.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket XR is free software under the GNU GPL 3.0."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket XR est un logiciel libre placé sous licence GNU GPL 3.0."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Why Pocket XR uses the local network. Shown by macOS in the local network permission prompt.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket XR reads your glasses' head tracking over their USB cable, which macOS lists as a local network, and finds your PC for PC screens."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket XR lit le suivi de tête de vos lunettes par leur câble USB, que macOS considère comme un réseau local, et trouve votre PC pour les écrans PC."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -255,10 +255,13 @@ final class HostHelper: @unchecked Sendable {
         DispatchQueue.main.async {
             NSApp.activate(ignoringOtherApps: true)
             let a = NSAlert()
-            a.messageText = "Let \(phone) show this Mac's screens?"
-            a.informativeText = "Pocket XR on the phone wants to show this Mac's screens in the glasses, with its mouse and keyboard. You can take this back with Forget phones in Pocket XR's menu."
-            a.addButton(withTitle: "Allow")
-            a.addButton(withTitle: "Don't Allow")
+            a.messageText = String.localizedStringWithFormat(
+                String(localized: "Let %@ show this Mac's screens?", comment: "Phone hosting: ask whether a phone may show this Mac."),
+                phone
+            )
+            a.informativeText = String(localized: "Pocket XR on the phone wants to show this Mac's screens in the glasses, with its mouse and keyboard. You can take this back with Forget phones in Pocket XR's menu.", comment: "Phone hosting: what allowing a phone means.")
+            a.addButton(withTitle: String(localized: "Allow", comment: "Phone hosting: allow the phone."))
+            a.addButton(withTitle: String(localized: "Don't Allow", comment: "Phone hosting: do not allow the phone."))
             yes = a.runModal() == .alertFirstButtonReturn
             done.signal()
         }
@@ -325,18 +328,30 @@ enum HostPermissions {
                 if !force && screen && input { return }
                 NSApp.activate(ignoringOtherApps: true)
                 let a = NSAlert()
-                a.messageText = "Allow Pocket XR to show this Mac on your phone"
+                a.messageText = String(localized: "Allow Pocket XR to show this Mac on your phone", comment: "Phone hosting: permissions alert title.")
+                let allowed = String(localized: "allowed", comment: "Phone hosting: a permission is allowed.")
+                let notAllowed = String(localized: "not allowed yet", comment: "Phone hosting: a permission is not allowed yet.")
                 var lines: [String] = []
                 if let reason { lines.append(reason) }
-                lines.append("Pocket XR needs two permissions, in System Settings, Privacy & Security:")
-                lines.append("• Screen & System Audio Recording, for the picture and sound: \(screen ? "allowed" : "not allowed yet")")
-                lines.append("• Accessibility, for your phone's mouse and keys: \(input ? "allowed" : "not allowed yet")")
-                lines.append("Turn Pocket XR on in each list. If macOS asks as well, choose Open System Settings. macOS lets Pocket XR record the screen only after it is reopened: once Screen Recording is on, choose Reopen Pocket XR.")
+                lines.append(String(localized: "Pocket XR needs two permissions, in System Settings, Privacy & Security:", comment: "Phone hosting: permissions introduction."))
+                lines.append(String.localizedStringWithFormat(
+                    String(localized: "• Screen & System Audio Recording, for the picture and sound: %@", comment: "Phone hosting: Screen Recording permission."),
+                    screen ? allowed : notAllowed
+                ))
+                lines.append(String.localizedStringWithFormat(
+                    String(localized: "• Accessibility, for your phone's mouse and keys: %@", comment: "Phone hosting: Accessibility permission."),
+                    input ? allowed : notAllowed
+                ))
+                lines.append(String(localized: "Turn Pocket XR on in each list. If macOS asks as well, choose Open System Settings. macOS lets Pocket XR record the screen only after it is reopened: once Screen Recording is on, choose Reopen Pocket XR.", comment: "Phone hosting: how to allow the permissions."))
                 a.informativeText = lines.joined(separator: "\n\n")
-                a.addButton(withTitle: screen ? "Screen Recording: allowed" : "Open Screen Recording")
-                a.addButton(withTitle: input ? "Accessibility: allowed" : "Open Accessibility")
-                a.addButton(withTitle: "Done")
-                if !screen { a.addButton(withTitle: "Reopen Pocket XR") }
+                a.addButton(withTitle: screen
+                    ? String(localized: "Screen Recording: allowed", comment: "Phone hosting: Screen Recording is allowed.")
+                    : String(localized: "Open Screen Recording", comment: "Phone hosting: opens Screen Recording settings."))
+                a.addButton(withTitle: input
+                    ? String(localized: "Accessibility: allowed", comment: "Phone hosting: Accessibility is allowed.")
+                    : String(localized: "Open Accessibility", comment: "Phone hosting: opens Accessibility settings."))
+                a.addButton(withTitle: String(localized: "Done", comment: "Phone hosting: close the permissions alert."))
+                if !screen { a.addButton(withTitle: String(localized: "Reopen Pocket XR", comment: "Phone hosting: reopens Pocket XR.")) }
                 switch a.runModal() {
                 case .alertFirstButtonReturn:
                     // Puts Pocket XR in the list (macOS asks once, the first time ever), then opens that pane.
@@ -486,10 +501,10 @@ final class HostService: @unchecked Sendable {
     static func offerMoveOver() {
         NSApp.activate(ignoringOtherApps: true)
         let a = NSAlert()
-        a.messageText = "Pocket XR now does the PC helper's job"
-        a.informativeText = "Your phone shows this Mac through Pocket XR itself now, with no Sunshine. Quit the old Pocket XR PC helper and the Sunshines it runs? Phones it allowed stay allowed. Afterwards you can move Pocket XR PC helper and Sunshine from Applications to the Bin."
-        a.addButton(withTitle: "Quit them")
-        a.addButton(withTitle: "Not now")
+        a.messageText = String(localized: "Pocket XR now does the PC helper's job", comment: "Old PC helper: Pocket XR replaces it.")
+        a.informativeText = String(localized: "Your phone shows this Mac through Pocket XR itself now, with no Sunshine. Quit the old Pocket XR PC helper and the Sunshines it runs? Phones it allowed stay allowed. Afterwards you can move Pocket XR PC helper and Sunshine from Applications to the Bin.", comment: "Old PC helper: what quitting it means.")
+        a.addButton(withTitle: String(localized: "Quit them", comment: "Old PC helper: quit the old helper."))
+        a.addButton(withTitle: String(localized: "Not now", comment: "Old PC helper: do not quit now."))
         guard a.runModal() == .alertFirstButtonReturn else { return }
         for app in NSRunningApplication.runningApplications(withBundleIdentifier: oldHelperId) { app.terminate() }
         let uid = getuid()
@@ -521,13 +536,17 @@ final class HostService: @unchecked Sendable {
         DispatchQueue.main.async {
             NSApp.activate(ignoringOtherApps: true)
             let a = NSAlert()
-            a.messageText = "Type the PIN your phone shows"
-            a.informativeText = "A phone is pairing with this Mac's PC screen \(HostServer.basePorts.firstIndex(of: port).map { "\($0 + 1)" } ?? "")."
+            a.messageText = String(localized: "Type the PIN your phone shows", comment: "Pairing: asks for the phone's PIN.")
+            let screenNumber = HostServer.basePorts.firstIndex(of: port).map { "\($0 + 1)" } ?? ""
+            a.informativeText = String.localizedStringWithFormat(
+                String(localized: "A phone is pairing with this Mac's PC screen %@.", comment: "Pairing: which PC screen is pairing."),
+                screenNumber
+            )
             let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 120, height: 24))
             field.placeholderString = "0000"
             a.accessoryView = field
-            a.addButton(withTitle: "Pair")
-            a.addButton(withTitle: "Cancel")
+            a.addButton(withTitle: String(localized: "Pair", comment: "Pairing: pair with the phone."))
+            a.addButton(withTitle: String(localized: "Cancel", comment: "Pairing: cancel."))
             a.window.initialFirstResponder = field
             pinBox = a.window
             if a.runModal() == .alertFirstButtonReturn { pin = field.stringValue.trimmingCharacters(in: .whitespaces) }

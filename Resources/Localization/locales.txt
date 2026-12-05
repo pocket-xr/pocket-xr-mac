@@ -1,0 +1,4 @@
+# Apple locale identifiers included in Pocket XR for Mac. Keep this list in sync with the .xcstrings catalogs and
+# docs/LOCALIZATION.md. English is the source language.
+en
+fr

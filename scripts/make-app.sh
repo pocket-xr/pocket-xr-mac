@@ -33,6 +33,21 @@ cp "$BIN" "$APP/Contents/MacOS/PocketXR"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 
+# Localizations are generated from Resources/Localization/Source by scripts/localize.sh and kept in the repository
+# so that the direct (Command Line Tools only) build stays possible without Xcode.
+L10N="Resources/Localization/Generated"
+while IFS= read -r locale; do
+  case "$locale" in ""|\#*) continue ;; esac
+  if [ ! -d "$L10N/$locale.lproj" ]; then
+    echo "Missing $L10N/$locale.lproj: run scripts/localize.sh on a Mac with Xcode." >&2
+    exit 1
+  fi
+done < Resources/Localization/locales.txt
+for lproj in "$L10N"/*.lproj; do
+  [ -d "$lproj" ] || continue
+  cp -R "$lproj" "$APP/Contents/Resources/"
+done
+
 IDS="$(security find-identity -v -p codesigning)"
 DEVID="$(printf '%s\n' "$IDS" | sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -1)"
 if [ -n "$DEVID" ]; then
