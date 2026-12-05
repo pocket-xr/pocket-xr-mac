@@ -31,7 +31,8 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/PocketXR"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-[ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/"
+# Pocket XR's logo on Apple's 824 px macOS icon grid (source: pocket-xr/pocket-xr, docs/brand).
+cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 
 IDS="$(security find-identity -v -p codesigning)"
 DEVID="$(printf '%s\n' "$IDS" | sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -1)"
