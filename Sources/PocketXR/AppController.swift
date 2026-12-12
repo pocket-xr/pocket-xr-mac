@@ -107,10 +107,11 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private var trackingOptions = TrackingOptions(SpaceSettings())
     private var renderOptions = RenderOptions()
     private var framePeriod = 1.0 / 60
-    /// The screen count and text sharpness the virtual displays were made with.
+    /// The screen count, shape and text sharpness the virtual displays were made with.
     private var madeScreens = 0
     private var madeSharper = false
     private var madeWidth = 0
+    private var madeHeight = 0
     /// The screen the pointer is on (an index into the virtual displays), nil while it is on the Mac's own screen.
     private var pointerScreen: Int?
     /// Where the head has been pointing, for "Pointer follows head": the screen and since when.
@@ -492,9 +493,11 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     /// The virtual displays and their captures, made once a session (see VirtualDisplays).
     private func ensureDisplays(glassesID: CGDirectDisplayID?) {
         if displays == nil {
+            let size = store.s.screenSize
             madeScreens = store.s.screens
             madeSharper = store.s.hiDPI
-            madeWidth = store.s.screenSize.width
+            madeWidth = size.width
+            madeHeight = size.height
             // As fast as the glasses can show (their fastest mode at any size), so apps and the pointer are not held to 60.
             var offered = [Double]()
             if let g = glassesID {
@@ -502,7 +505,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
                 offered = ((CGDisplayCopyAllDisplayModes(g, options) as? [CGDisplayMode]) ?? []).map(\.refreshRate)
             }
             let hz = StereoMode.screensHz(offered: offered)
-            let d = VirtualDisplays(count: madeScreens, width: store.s.screenSize.width, height: store.s.screenSize.height, hiDPI: madeSharper, hz: hz)
+            let d = VirtualDisplays(count: madeScreens, width: size.width, height: size.height, hiDPI: madeSharper, hz: hz)
             displays = d
             updateOwnCapture()
             recompute()
@@ -606,11 +609,18 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             settings?.apply()
         }
         if displays != nil {
-            state.needsRestart = new.screens != madeScreens || new.hiDPI != madeSharper || new.screenSize.width != madeWidth
+            let size = new.screenSize
+            state.needsRestart = new.screens != madeScreens || new.hiDPI != madeSharper
+                || size.width != madeWidth || size.height != madeHeight
         }
         if old.readability != new.readability { plog(SpaceSettings.readabilityLine(from: old, to: new)) }
+        if old.screenRatio != new.screenRatio {
+            let size = new.screenSize, pixels = new.screenPixels
+            plog("screen ratio: \(old.screenRatio.rawValue) -> \(new.screenRatio.rawValue), asking \(size.width)x\(size.height) points, \(pixels.width)x\(pixels.height) pixels\(new.hiDPI ? " HiDPI" : "") from the next start")
+        }
         if old.textScale != new.textScale {
-            plog("text size: \(old.textScale)% -> \(new.textScale)%, display \(new.screenSize.width)x\(new.screenSize.height)\(new.hiDPI ? " HiDPI" : "") from the next start")
+            let pixels = new.screenPixels
+            plog("text size: \(old.textScale)% -> \(new.textScale)%, asking \(new.screenSize.width)x\(new.screenSize.height) points, \(pixels.width)x\(pixels.height) pixels\(new.hiDPI ? " HiDPI" : "") from the next start")
         }
         if old.quickPointer != new.quickPointer {
             plog("quick pointer: \(new.quickPointer ? "on, drawn by Pocket XR" : "off, the one in the captured picture")")
@@ -666,8 +676,13 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private func recompute() {
         let s = store.s
         trackingOptions = TrackingOptions(s)
-        let floating: [Double] = displays?.screens.map { Double($0.width) / Double($0.height) }
-            ?? Array(repeating: 16.0 / 9, count: s.screens)
+        // The shape macOS really gave each display (0.5.24), else the settings' while there are none.
+        let floating: [Double] = displays.map { d in
+            d.screens.map { screen in
+                let size = d.size(of: screen)
+                return Double(size.width) / Double(size.height)
+            }
+        } ?? Array(repeating: s.screenAspect, count: s.screens)
         // This Mac's screen in the glasses: laid out first (on the left, where macOS has it), kept last.
         let own = ownAspect
         let aspects = OwnScreenPanel.aspects(floating: floating, own: own)

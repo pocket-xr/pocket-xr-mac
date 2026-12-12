@@ -3448,19 +3448,19 @@
         }
       }
     },
-    "Larger text on every screen, the screens as wide as before, so the side screens do not move further out. Each screen gets fewer points (125%: 1536 x 864, 150%: 1280 x 720) and is drawn HiDPI, so it stays sharp. Takes effect when Pocket XR opens again. Readability uses its own size.": {
+    "Larger text on every screen, the screens as wide as before, so the side screens do not move further out. Each screen gets fewer points (at 16:9, 125%: 1536 x 864, 150%: 1280 x 720) and is drawn HiDPI, so it stays sharp. Takes effect when Pocket XR opens again. Readability uses its own size.": {
       "comment": "Settings > Space: what Text size does.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Larger text on every screen, the screens as wide as before, so the side screens do not move further out. Each screen gets fewer points (125%: 1536 x 864, 150%: 1280 x 720) and is drawn HiDPI, so it stays sharp. Takes effect when Pocket XR opens again. Readability uses its own size."
+            "value": "Larger text on every screen, the screens as wide as before, so the side screens do not move further out. Each screen gets fewer points (at 16:9, 125%: 1536 x 864, 150%: 1280 x 720) and is drawn HiDPI, so it stays sharp. Takes effect when Pocket XR opens again. Readability uses its own size."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Texte plus grand sur chaque écran, sans élargir les écrans, pour que les écrans latéraux ne s'éloignent pas. Chaque écran obtient moins de points (125 % : 1536 x 864, 150 % : 1280 x 720) et est dessiné en HiDPI, pour rester net. Prend effet à la réouverture de Pocket XR. La lisibilité utilise sa propre taille."
+            "value": "Texte plus grand sur chaque écran, sans élargir les écrans, pour que les écrans latéraux ne s'éloignent pas. Chaque écran obtient moins de points (en 16:9, 125 % : 1536 x 864, 150 % : 1280 x 720) et est dessiné en HiDPI, pour rester net. Prend effet à la réouverture de Pocket XR. La lisibilité utilise sa propre taille."
           }
         }
       }
@@ -7069,6 +7069,23 @@
         }
       }
     },
+    "Screen ratio": {
+      "comment": "Settings > Space: the shape of each floating screen, and its accessibility label.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen ratio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ratio d'écran"
+          }
+        }
+      }
+    },
     "Screens": {
       "comment": "Settings > Space: number of floating screens, also the card title.",
       "localizations": {
@@ -8731,6 +8748,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les écrans restent en place quand vous tournez la tête."
+          }
+        }
+      }
+    },
+    "The shape of each floating screen: 16:9 (1920 x 1080), 16:10 (1920 x 1200), 24:9 (2880 x 1080) or 32:9 (3840 x 1080). A wider ratio shows more desktop at the same Size, with smaller text; raise Text size or Size to read it. Sharper text doubles the pixels. Takes effect when Pocket XR opens again. Readability keeps its own 16:9 shape.": {
+      "comment": "Settings > Space: what Screen ratio does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shape of each floating screen: 16:9 (1920 x 1080), 16:10 (1920 x 1200), 24:9 (2880 x 1080) or 32:9 (3840 x 1080). A wider ratio shows more desktop at the same Size, with smaller text; raise Text size or Size to read it. Sharper text doubles the pixels. Takes effect when Pocket XR opens again. Readability keeps its own 16:9 shape."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La forme de chaque écran flottant : 16:9 (1920 x 1080), 16:10 (1920 x 1200), 24:9 (2880 x 1080) ou 32:9 (3840 x 1080). Un ratio plus large offre plus de bureau à Taille égale, avec un texte plus petit ; augmentez Taille du texte ou Taille pour lire. Texte plus net double les pixels. Prend effet à la réouverture de Pocket XR. Lisibilité garde sa propre forme 16:9."
           }
         }
       }

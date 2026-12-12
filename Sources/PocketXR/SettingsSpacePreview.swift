@@ -416,6 +416,7 @@ struct SettingsSpaceCanvas: View, Animatable {
     var curve: Double
     var layout: ArrangeLayout
     var screens: Int
+    var aspect: Double
     var headYawDeg: Double
     var tracking: Bool
     var glow: Color
@@ -432,7 +433,7 @@ struct SettingsSpaceCanvas: View, Animatable {
 
     private var drawing: SettingsSpaceDrawing {
         let count: Int = min(max(screens, 1), ScreenLimit.most)
-        let aspects: [Double] = Array(repeating: 16.0 / 9.0, count: count)
+        let aspects: [Double] = Array(repeating: max(aspect, 0.1), count: count)
         let placements: [PanelPlacement] = SpaceLayout.arrange(
             layout: layout,
             aspects: aspects,
@@ -480,6 +481,7 @@ struct SettingsSpacePreview: View {
             curve: s.curve,
             layout: s.layout,
             screens: s.screens,
+            aspect: s.screenAspect,
             headYawDeg: state.yawDeg,
             tracking: state.trackingOn && s.headTracking,
             glow: s.glowColor.color.color,
@@ -488,6 +490,7 @@ struct SettingsSpacePreview: View {
         .animation(motion, value: s.widthDeg)
         .animation(motion, value: s.distance)
         .animation(motion, value: s.curve)
+        .animation(motion, value: s.screenAspect)
     }
 
     private var caption: some View {

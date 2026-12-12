@@ -116,6 +116,9 @@ Pocket XR lives in the menu bar, under the glasses icon. A two minute tour opens
 - **Text too small?** **Text size** (Settings, Space, Screens: 125% or 150%) draws everything larger on every screen,
   sharp, without making the screens wider. **Nearer** and **Further** only change how far away the screens look: each
   keeps its width as seen, so they do not make text larger.
+- **Screen ratio** (Settings, Space, Screens): 16:9 (1920 x 1080), 16:10 (1920 x 1200), 24:9 (2880 x 1080) or
+  32:9 (3840 x 1080). A wider ratio gives more desktop at the same Size, with smaller text; **Sharper text** doubles
+  the pixels. Takes effect when Pocket XR opens again.
 - **Readability** (Settings, Space, Screens): one screen at 1440 x 810, as wide as 1440 of your glasses' pixels, so
   each screen pixel is one glasses pixel and text is larger (0.5.18 fits the width to the glasses).
 - **Lost the pointer?** A ring in the glasses shows where it lands each time it moves onto a floating screen (0.5.17).

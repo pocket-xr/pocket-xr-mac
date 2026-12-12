@@ -87,7 +87,7 @@ enum ControlPanelRender {
         state.virtualScreens = s.screens
         state.capturing = s.screens
         state.statusLine = "XREAL Aura · \(String(localized: "head tracking on", comment: "Render sample: head tracking is on.")) · 3D · 60 fps"
-        let aspects: [Double] = Array(repeating: 16.0 / 9.0, count: s.screens)
+        let aspects: [Double] = Array(repeating: s.screenAspect, count: s.screens)
         state.panels = SpaceLayout.arrange(
             layout: s.layout,
             aspects: aspects,
@@ -95,11 +95,12 @@ enum ControlPanelRender {
             distance: s.distance,
             curve: s.curve
         )
+        let size = s.screenSize
         var tiles = [DisplayTile(id: -1, title: String(localized: "This Mac", comment: "Render sample: the Mac's own screen."), frame: CGRect(x: 0, y: 0, width: 1440, height: 900))]
         var x: CGFloat = 1440
         for i in 0..<s.screens {
-            tiles.append(DisplayTile(id: i, title: String.localizedStringWithFormat(String(localized: "Screen %lld", comment: "Render sample: a floating screen by number."), i + 1), frame: CGRect(x: x, y: 0, width: 1920, height: 1080)))
-            x += 1920
+            tiles.append(DisplayTile(id: i, title: String.localizedStringWithFormat(String(localized: "Screen %lld", comment: "Render sample: a floating screen by number."), i + 1), frame: CGRect(x: x, y: 0, width: CGFloat(size.width), height: CGFloat(size.height))))
+            x += CGFloat(size.width)
         }
         state.displayTiles = tiles
         state.pointerScreen = pointerOn

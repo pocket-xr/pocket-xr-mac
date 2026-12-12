@@ -38,6 +38,17 @@ enum SettingsRender {
         if render(.glasses, store: store, state: noLink, actions: actions, to: url) {
             written.append(url)
         }
+        // Two 32:9 screens: the wide shape's picture (settings-space-wide.png).
+        let wideStore = SettingsStore(defaults: nil)
+        var wide: SpaceSettings = wideStore.s
+        wide.screenRatio = .ratio32x9
+        wide.widthDeg = 60
+        wide.curve = 1.0
+        wideStore.s = wide
+        let wideURL: URL = folder.appendingPathComponent("settings-space-wide.png")
+        if render(.space, store: wideStore, state: sampleState(), actions: actions, to: wideURL) {
+            written.append(wideURL)
+        }
         return written
     }
 

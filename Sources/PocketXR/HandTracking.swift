@@ -708,7 +708,7 @@ enum HandsRender {
         state.cameraAllowed = true
         state.accessibilityAllowed = false
         state.pointerScreen = 0
-        state.panels = SpaceLayout.arrange(layout: s.layout, aspects: [16.0 / 9, 16.0 / 9], widthDeg: s.widthDeg, distance: s.distance, curve: s.curve)
+        state.panels = SpaceLayout.arrange(layout: s.layout, aspects: [s.screenAspect, s.screenAspect], widthDeg: s.widthDeg, distance: s.distance, curve: s.curve)
         let mac = HandsCameraItem(choice: .mac, name: "FaceTime HD Camera")
 
         let withGlasses = HandsPrefs(defaults: nil)

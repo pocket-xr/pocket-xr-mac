@@ -1,6 +1,7 @@
 import Foundation
 
 func settingsChecks() {
+    screenRatioChecks()
     readabilityChecks()
     stayAwakeChecks()
     textSizeChecks()
@@ -71,6 +72,61 @@ func settingsChecks() {
     let file = Data(#"{"steadyGapDeg": 7.5, "steadyOn": true}"#.utf8)
     let fromFile = (try? JSONDecoder().decode(SpaceSettings.self, from: file))?.clamped
     check(fromFile?.steadyGapDeg == 3 && fromFile?.steadyOn == true, "a settings file's screen gap is read and clamped")
+}
+
+private func screenRatioChecks() {
+    check(SpaceSettings().screenRatio == .ratio16x9, "the screen ratio is 16:9 by default")
+    let older = try? JSONDecoder().decode(SpaceSettings.self, from: Data(#"{"screens": 3}"#.utf8))
+    check(older?.screenRatio == .ratio16x9, "an older file has the usual 16:9 screens")
+    check(ScreenRatio.allCases == [.ratio16x9, .ratio16x10, .ratio24x9, .ratio32x9],
+          "the screen ratios are offered in order: 16:9, 16:10, 24:9, 32:9")
+
+    // The usual monitor resolutions, at 100% text size.
+    check(ScreenRatio.ratio16x9.baseSize == (1920, 1080), "16:9 is 1920 x 1080")
+    check(ScreenRatio.ratio16x10.baseSize == (1920, 1200), "16:10 is 1920 x 1200")
+    check(ScreenRatio.ratio24x9.baseSize == (2880, 1080), "24:9 is 2880 x 1080")
+    check(ScreenRatio.ratio32x9.baseSize == (3840, 1080), "32:9 is 3840 x 1080")
+    check(near(ScreenRatio.ratio16x9.aspect, 16.0 / 9) && near(ScreenRatio.ratio16x10.aspect, 1.6)
+          && near(ScreenRatio.ratio24x9.aspect, 24.0 / 9) && near(ScreenRatio.ratio32x9.aspect, 32.0 / 9),
+          "each ratio's aspect is its width over its height")
+
+    // Text size keeps the chosen shape, at the same widths as usual.
+    check(SpaceSettings.screenSize(textScale: 100, ratio: .ratio16x9) == (1920, 1080), "16:9 at 100% is 1920 x 1080")
+    check(SpaceSettings.screenSize(textScale: 100, ratio: .ratio16x10) == (1920, 1200), "16:10 at 100% is 1920 x 1200")
+    check(SpaceSettings.screenSize(textScale: 100, ratio: .ratio24x9) == (2880, 1080), "24:9 at 100% is 2880 x 1080")
+    check(SpaceSettings.screenSize(textScale: 100, ratio: .ratio32x9) == (3840, 1080), "32:9 at 100% is 3840 x 1080")
+    check(SpaceSettings.screenSize(textScale: 125, ratio: .ratio16x10) == (1536, 960), "16:10 at 125% is 1536 x 960")
+    check(SpaceSettings.screenSize(textScale: 150, ratio: .ratio16x10) == (1280, 800), "16:10 at 150% is 1280 x 800")
+    check(SpaceSettings.screenSize(textScale: 125, ratio: .ratio24x9) == (2304, 864), "24:9 at 125% is 2304 x 864")
+    check(SpaceSettings.screenSize(textScale: 150, ratio: .ratio24x9) == (1920, 720), "24:9 at 150% is 1920 x 720")
+    check(SpaceSettings.screenSize(textScale: 125, ratio: .ratio32x9) == (3072, 864), "32:9 at 125% is 3072 x 864")
+    check(SpaceSettings.screenSize(textScale: 150, ratio: .ratio32x9) == (2560, 720), "32:9 at 150% is 2560 x 720")
+
+    // Sharper text (or a text size above 100) doubles the pixels drawn and captured.
+    var s = SpaceSettings()
+    s.screenRatio = .ratio32x9
+    check(!s.hiDPI && s.screenPixels == (3840, 1080), "32:9 without Sharper text: 3840 x 1080 pixels")
+    s.sharperText = true
+    check(s.hiDPI && s.screenPixels == (7680, 2160), "Sharper text doubles a 32:9 screen to 7680 x 2160 pixels")
+    var big = SpaceSettings()
+    big.screenRatio = .ratio16x10
+    big.textScale = 125
+    check(big.hiDPI && big.screenPixels == (3072, 1920), "16:10 at 125% is 1536 x 960 points, 3072 x 1920 pixels")
+
+    // The shape: a 32:9 screen 40 degrees wide is a shallow strip, about 11.7 degrees tall.
+    check(near(SpaceLayout.heightDeg(widthDeg: 40, aspect: ScreenRatio.ratio32x9.aspect), 11.72, 0.05),
+          "a 32:9 screen 40 degrees wide is about 11.7 degrees tall")
+    var read = SpaceSettings()
+    read.screenRatio = .ratio32x9
+    read.setReadability(true)
+    check(read.screenSize == SpaceSettings.readabilityScreenSize && near(read.screenAspect, 16.0 / 9),
+          "Readability keeps its own 1440 x 810 16:9 screen whatever the ratio")
+
+    // Kept between runs, and read back.
+    var round = SpaceSettings()
+    round.screenRatio = .ratio24x9
+    let back = try? JSONDecoder().decode(SpaceSettings.self, from: (try? JSONEncoder().encode(round)) ?? Data())
+    check(back?.screenRatio == .ratio24x9, "the screen ratio is saved and read back")
 }
 
 private func readabilityChecks() {

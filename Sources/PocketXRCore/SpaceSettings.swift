@@ -185,9 +185,13 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     /// HiDPI virtual displays (twice the pixels). Takes effect when Pocket XR starts.
     public var sharperText = false
     /// Text size, percent: 100, 125 or 150 ([textScales]). Above 100 each virtual display is made smaller in points
-    /// (1536x864, 1280x720), so text and everything else is drawn larger, at the same width as seen, and HiDPI, so
-    /// it keeps at least as many pixels as the glasses can show. Takes effect when Pocket XR starts.
+    /// (at 16:9, 1536x864 and 1280x720), so text and everything else is drawn larger, at the same width as seen, and
+    /// HiDPI, so it keeps at least as many pixels as the glasses can show. Takes effect when Pocket XR starts.
     public var textScale = 100
+    /// The shape of each floating screen: 16:9 (1920x1080), 16:10 (1920x1200), 24:9 (2880x1080) or 32:9
+    /// (3840x1080), in points, twice the pixels with Sharper text ([hiDPI]). Readability keeps its own 1440x810
+    /// 16:9 screen while it is on. Takes effect when Pocket XR starts.
+    public var screenRatio = ScreenRatio.ratio16x9
     public var presets = [SpacePreset]()
     /// Where the whole Space has been moved to by hand, degrees from where Recentre put it (left and up positive).
     /// Recentre brings it back to 0.
@@ -312,8 +316,7 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     public static let offsetPitchRange = -40.0...40.0
     public static let followSpeedRange = 1.0...100.0
 
-    /// The virtual displays' size: 1920x1080, or 1440x810 (the same 16:9 shape) with Readability on.
-    public static let normalScreenSize = (width: 1920, height: 1080)
+    /// Readability's screen: 1440x810, the 16:9 shape whatever Screen ratio says.
     public static let readabilityScreenSize = (width: 1440, height: 810)
     /// The width every Readability before 0.5.18 set, whatever the glasses. It came from taking the XREAL Air's 46
     /// degrees as its width across, but 46 is the Air's diagonal (about 41 across), so on the Air the 1440 pixels were
@@ -327,8 +330,8 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     public static func readabilityWidthDeg(fovYDeg: Double) -> Double {
         let fov = fovYDeg.isFinite && fovYDeg > 0 && fovYDeg < 170 ? fovYDeg : GlassesOptics.auraFovYDeg
         let half = fov * .pi / 360
-        // Half of 1440 over half of 1080: 4/3.
-        let share = Double(readabilityScreenSize.width) / Double(normalScreenSize.height)
+        // Half of 1440 over half of the glasses' 1080-high picture: 4/3. The screens' own ratio is not involved.
+        let share = Double(readabilityScreenSize.width) / 1080.0
         let w = 2 * atan(share * tan(half)) * 180 / .pi
         return min(max(w, widthRange.lowerBound), widthRange.upperBound)
     }
@@ -336,16 +339,30 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     /// The text sizes offered, percent.
     public static let textScales = [100, 125, 150]
 
-    /// A display's size in points for [scale] percent: 1920x1080 divided by it, kept 16:9 and even.
-    public static func screenSize(textScale scale: Int) -> (width: Int, height: Int) {
-        let s = Double(min(max(scale, 100), 400)) / 100
-        let w = Int((Double(normalScreenSize.width) / s / 16).rounded()) * 16
-        return (w, w * 9 / 16)
+    /// A display's size in points for [scale] percent and [ratio]: the ratio's base size divided by the text size,
+    /// kept to its shape and even.
+    public static func screenSize(textScale scale: Int, ratio: ScreenRatio = .ratio16x9) -> (width: Int, height: Int) {
+        ratio.size(textScale: scale)
     }
 
-    /// The size each virtual display is made at: Readability's, else the text size's.
+    /// The size each virtual display is made at: Readability's, else the ratio and text size's.
     public var screenSize: (width: Int, height: Int) {
-        readability ? Self.readabilityScreenSize : Self.screenSize(textScale: textScale)
+        readability ? Self.readabilityScreenSize : Self.screenSize(textScale: textScale, ratio: screenRatio)
+    }
+
+    /// The shape of the virtual displays now, width over height (Readability's 16:9 while it is on).
+    public var screenAspect: Double {
+        let s = screenSize
+        return Double(s.width) / Double(s.height)
+    }
+
+    /// The pixels asked for: its points, twice with HiDPI (Sharper text, or a text size above 100). A 32:9 screen is
+    /// 3840x1080 pixels, or 7680x2160 with Sharper text. The pixels macOS really gives are read from its mode
+    /// (VirtualDisplays.pixels(of:)); it can refuse HiDPI or another size.
+    public var screenPixels: (width: Int, height: Int) {
+        let s = screenSize
+        let k = hiDPI ? 2 : 1
+        return (s.width * k, s.height * k)
     }
 
     /// Whether the virtual displays are made HiDPI: with Sharper text, or with a text size above 100 (outside
@@ -467,6 +484,7 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         curve = try c.decodeIfPresent(Double.self, forKey: .curve) ?? d.curve
         sharperText = try c.decodeIfPresent(Bool.self, forKey: .sharperText) ?? d.sharperText
         textScale = try c.decodeIfPresent(Int.self, forKey: .textScale) ?? d.textScale
+        screenRatio = try c.decodeIfPresent(ScreenRatio.self, forKey: .screenRatio) ?? d.screenRatio
         presets = try c.decodeIfPresent([SpacePreset].self, forKey: .presets) ?? d.presets
         want3D = try c.decodeIfPresent(Bool.self, forKey: .want3D) ?? d.want3D
         ipdMm = try c.decodeIfPresent(Double.self, forKey: .ipdMm) ?? d.ipdMm

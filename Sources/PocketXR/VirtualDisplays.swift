@@ -3,8 +3,9 @@ import CoreGraphics
 import CVirtualDisplay
 import PocketXRCore
 
-/// The screens the Mac's apps live on while Pocket XR runs: 1 to 6 virtual displays (ScreenLimit.most), each 1920x1080 at the
-/// glasses' fastest rate up to 120 Hz (1440x810 with Readability on).
+/// The screens the Mac's apps live on while Pocket XR runs: 1 to 6 virtual displays (ScreenLimit.most), each at the
+/// size Screen ratio gives it (1920x1080 for 16:9, 3840x1080 for 32:9, and so on; 1440x810 with Readability on), at
+/// the glasses' fastest rate up to 120 Hz.
 ///
 /// Every use of CoreGraphics' private virtual display classes is here. They are made once per session and never
 /// added or removed while capture runs: Apple bug FB17797423 makes a new capture stream pick the wrong display after a
@@ -41,8 +42,9 @@ final class VirtualDisplays {
             // HiDPI needs a backing twice the size.
             d.maxPixelsWide = UInt32(width * (hiDPI ? 2 : 1))
             d.maxPixelsHigh = UInt32(height * (hiDPI ? 2 : 1))
-            // About a 27 inch screen at this size, so macOS picks sensible text sizes.
-            d.sizeInMillimeters = CGSize(width: 600, height: 340)
+            // About a 27 inch screen wide at 1920 points, so macOS picks sensible text sizes. The height follows the
+            // shape, so the pixels stay square: a 32:9 screen is 600 x 168.75 mm.
+            d.sizeInMillimeters = CGSize(width: 600, height: 600 * CGFloat(height) / CGFloat(width))
             d.vendorID = Self.vendor // "PX"
             d.productID = 0x0100 + UInt32(i)
             d.serialNum = 0x0001 + UInt32(i)

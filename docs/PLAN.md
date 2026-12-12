@@ -78,8 +78,10 @@ CGVirtualDisplay is private CoreGraphics API, used by DeskPad (MIT), BetterDispl
 Pocket XR declares the four classes it needs in its own header (`Sources/CVirtualDisplay`) and keeps every use in
 one file (`VirtualDisplays.swift`), so a macOS change breaks one place.
 
-- 1 to 6 displays (3 up to 0.5.10), each 1920x1080 at 60 Hz, HiDPI off by default (the glasses' pixels are about 1920x1080 per eye,
-  so HiDPI would only cost speed). A "Sharper text" option can turn HiDPI on later.
+- 1 to 6 displays (3 up to 0.5.10), each at the size Screen ratio gives it (16:9 1920x1080 by default, 16:10
+  1920x1200, 24:9 2880x1080, 32:9 3840x1080), at 60 Hz. HiDPI is off by default (the glasses' pixels are about
+  1920x1080 per eye, so HiDPI would only cost speed); "Sharper text" doubles the pixels. Readability keeps its own
+  1440x810 16:9 screen.
 - Created once per session, never added or removed while running: Apple bug FB17797423 makes a new capture stream
   pick the wrong display after a virtual display is reconnected, and careless create/destroy can corrupt the display
   id pool.
@@ -111,7 +113,7 @@ ScreenCaptureKit (macOS 14+), one SCStream per virtual display:
 - Paced by the glasses' own display link (`NSScreen.displayLink`, macOS 14), so it runs at whatever the glasses run
   (60, 90 or 120 Hz).
 - The head pose is read just before each frame. Panels are textured quads on an arc at 1.4 m, each facing the head,
-  1920x1080 panels 40 degrees wide by default (Pocket XR's default window), 2 degrees apart.
+  screens of the chosen ratio 40 degrees wide by default (Pocket XR's default window), 2 degrees apart.
 - 3D side by side when the screen is at least three times as wide as tall (3840x1080): each half gets its own eye,
   6.4 cm apart. Otherwise one picture.
 - The view's vertical field is 38 degrees per eye, the Deck's number for the Aura. A size setting scales it.

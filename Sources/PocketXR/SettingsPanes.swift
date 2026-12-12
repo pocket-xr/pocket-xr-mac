@@ -72,7 +72,7 @@ struct SettingsSpacePane: View {
             SettingsDivider()
             SettingsRow(
                 String(localized: "Text size", comment: "Settings > Space: text size control."),
-                note: String(localized: "Larger text on every screen, the screens as wide as before, so the side screens do not move further out. Each screen gets fewer points (125%: 1536 x 864, 150%: 1280 x 720) and is drawn HiDPI, so it stays sharp. Takes effect when Pocket XR opens again. Readability uses its own size.", comment: "Settings > Space: what Text size does.")
+                note: String(localized: "Larger text on every screen, the screens as wide as before, so the side screens do not move further out. Each screen gets fewer points (at 16:9, 125%: 1536 x 864, 150%: 1280 x 720) and is drawn HiDPI, so it stays sharp. Takes effect when Pocket XR opens again. Readability uses its own size.", comment: "Settings > Space: what Text size does.")
             ) {
                 SettingsSegmented(
                     selection: $store.s.textScale,
@@ -80,6 +80,19 @@ struct SettingsSpacePane: View {
                     label: String(localized: "Text size", comment: "Settings > Space: accessibility label for the text size picker.")
                 ) { scale in
                     scale == 100 ? String(localized: "Standard", comment: "Settings > Space: standard text size.") : "\(scale)%"
+                }
+            }
+            SettingsDivider()
+            SettingsRow(
+                String(localized: "Screen ratio", comment: "Settings > Space: the shape of each floating screen, and its accessibility label."),
+                note: screenRatioNote
+            ) {
+                SettingsSegmented(
+                    selection: $store.s.screenRatio,
+                    values: ScreenRatio.allCases,
+                    label: String(localized: "Screen ratio", comment: "Settings > Space: the shape of each floating screen, and its accessibility label.")
+                ) { ratio in
+                    ratio.rawValue
                 }
             }
             SettingsDivider()
@@ -104,6 +117,13 @@ struct SettingsSpacePane: View {
             comment: "Settings > Space: what Readability does; %@ is the angular width."
         )
         return String.localizedStringWithFormat(format, width)
+    }
+
+    private var screenRatioNote: String {
+        String(
+            localized: "The shape of each floating screen: 16:9 (1920 x 1080), 16:10 (1920 x 1200), 24:9 (2880 x 1080) or 32:9 (3840 x 1080). A wider ratio shows more desktop at the same Size, with smaller text; raise Text size or Size to read it. Sharper text doubles the pixels. Takes effect when Pocket XR opens again. Readability keeps its own 16:9 shape.",
+            comment: "Settings > Space: what Screen ratio does."
+        )
     }
 
     private var shapeCard: some View {

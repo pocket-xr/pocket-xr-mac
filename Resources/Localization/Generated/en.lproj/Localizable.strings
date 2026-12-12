@@ -402,8 +402,8 @@
 	<string>Keyboard shortcuts</string>
 	<key>Keyboard shortcuts are switched off, under Shortcuts.</key>
 	<string>Keyboard shortcuts are switched off, under Shortcuts.</string>
-	<key>Larger text on every screen, the screens as wide as before, so the side screens do not move further out. Each screen gets fewer points (125%: 1536 x 864, 150%: 1280 x 720) and is drawn HiDPI, so it stays sharp. Takes effect when Pocket XR opens again. Readability uses its own size.</key>
-	<string>Larger text on every screen, the screens as wide as before, so the side screens do not move further out. Each screen gets fewer points (125%: 1536 x 864, 150%: 1280 x 720) and is drawn HiDPI, so it stays sharp. Takes effect when Pocket XR opens again. Readability uses its own size.</string>
+	<key>Larger text on every screen, the screens as wide as before, so the side screens do not move further out. Each screen gets fewer points (at 16:9, 125%: 1536 x 864, 150%: 1280 x 720) and is drawn HiDPI, so it stays sharp. Takes effect when Pocket XR opens again. Readability uses its own size.</key>
+	<string>Larger text on every screen, the screens as wide as before, so the side screens do not move further out. Each screen gets fewer points (at 16:9, 125%: 1536 x 864, 150%: 1280 x 720) and is drawn HiDPI, so it stays sharp. Takes effect when Pocket XR opens again. Readability uses its own size.</string>
 	<key>Larger, clearer text: one screen at 1440 x 810, %@ wide, one pixel for each of your glasses' pixels. Turning it off puts your screens and size back as they were. Takes effect when Pocket XR opens again. Not yet tried with glasses.</key>
 	<string>Larger, clearer text: one screen at 1440 x 810, %@ wide, one pixel for each of your glasses' pixels. Turning it off puts your screens and size back as they were. Takes effect when Pocket XR opens again. Not yet tried with glasses.</string>
 	<key>Launcher</key>
@@ -828,6 +828,8 @@
 	<string>Screen Recording: allowed</string>
 	<key>Screen gap</key>
 	<string>Screen gap</string>
+	<key>Screen ratio</key>
+	<string>Screen ratio</string>
 	<key>Screens</key>
 	<string>Screens</string>
 	<key>Screens drift after your head, so they are always nearly in front of you.</key>
@@ -1024,6 +1026,8 @@
 	<string>The same head tracking as the Aura. The 1S reported working on an M4 Pro Mac; the others not tried on a Mac yet.</string>
 	<key>The screens hold their place as you turn your head.</key>
 	<string>The screens hold their place as you turn your head.</string>
+	<key>The shape of each floating screen: 16:9 (1920 x 1080), 16:10 (1920 x 1200), 24:9 (2880 x 1080) or 32:9 (3840 x 1080). A wider ratio shows more desktop at the same Size, with smaller text; raise Text size or Size to read it. Sharper text doubles the pixels. Takes effect when Pocket XR opens again. Readability keeps its own 16:9 shape.</key>
+	<string>The shape of each floating screen: 16:9 (1920 x 1080), 16:10 (1920 x 1200), 24:9 (2880 x 1080) or 32:9 (3840 x 1080). A wider ratio shows more desktop at the same Size, with smaller text; raise Text size or Size to read it. Sharper text doubles the pixels. Takes effect when Pocket XR opens again. Readability keeps its own 16:9 shape.</string>
 	<key>The space between screens in Steady mode.</key>
 	<string>The space between screens in Steady mode.</string>
 	<key>The tour, logs, your settings as a file, and the app itself.</key>
