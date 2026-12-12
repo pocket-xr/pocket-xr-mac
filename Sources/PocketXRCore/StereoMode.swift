@@ -50,18 +50,31 @@ public enum StereoMode {
     /// How a refresh rate ranks: the highest up to [mostHz] first (0.5.12: it was 60 Hz first, and a developer's XREAL
     /// 1S on a Mac saw "60fps only"; Pocket XR on Android also takes the highest), anything above it after, an unknown
     /// rate last.
-    static func hzRank(_ hz: Double) -> Double {
+    static func hzRank(_ hz: Double, capHz: Double = mostHz) -> Double {
         if hz <= 0 { return -1000 }
-        return hz <= mostHz + 1 ? hz : -hz
+        return hz <= min(capHz, mostHz) + 1 ? hz : -hz
+    }
+
+    /// How long after a switch to a faster mode a loss of the glasses' display is taken as caused by it, seconds.
+    /// XBX A01+ on a MacBook Air (7 Dec 2026): switched from 90 to 120 Hz, the display went 0.3 to 2 s after Pocket
+    /// XR's own screens were arranged, Pocket XR started again when it came back, switched again, and so on forever.
+    public static let fasterDropWindowS = 15.0
+
+    /// The refresh rate to keep these glasses at from now on, when their display went [goneAt] seconds (any clock)
+    /// after a switch at [switchedAt] from [fromHz] to a faster mode: [fromHz], which worked. Nil when there was no
+    /// such switch or the display went later than [fasterDropWindowS] after it (an unplug, not the switch).
+    public static func capAfterDrop(switchedAt: Double?, fromHz: Double, goneAt: Double) -> Double? {
+        guard let at = switchedAt, fromHz > 0, goneAt >= at, goneAt - at <= fasterDropWindowS else { return nil }
+        return fromHz
     }
 
     /// The best side by side mode among [modes]: 1:1 pixels first (not a scaled mode), then the highest refresh rate
     /// up to [mostHz], then the most pixels. Nil when none is side by side.
-    public static func pick(_ modes: [DisplayModeInfo]) -> Int? {
+    public static func pick(_ modes: [DisplayModeInfo], capHz: Double = mostHz) -> Int? {
         let sbs = modes.indices.filter { modes[$0].sideBySide }
         func score(_ m: DisplayModeInfo) -> (Int, Double, Int) {
             let oneToOne = (m.pixelWidth == m.width || m.pixelWidth == 2 * m.width) && m.pixelWidth <= 3840 ? 1 : 0
-            return (oneToOne, hzRank(m.hz), m.pixelWidth * m.pixelHeight)
+            return (oneToOne, hzRank(m.hz, capHz: capHz), m.pixelWidth * m.pixelHeight)
         }
         return sbs.max { a, b in
             let x = score(modes[a]), y = score(modes[b])
@@ -72,14 +85,17 @@ public enum StereoMode {
     }
 
     /// A mode the same size as [current] (points and pixels) with a higher refresh rate, up to [mostHz]: the fastest
-    /// such one. Nil when [current] is already the fastest of its size, or not known. macOS often keeps glasses at
-    /// 60 Hz when they offer 90 or 120.
-    public static func faster(current: DisplayModeInfo?, modes: [DisplayModeInfo]) -> Int? {
+    /// such one, and never above [capHz] (a rate these glasses lost their display at). Nil when [current] is already the
+    /// fastest of its size, or not known. macOS often keeps glasses at 60 Hz when they offer 90 or 120.
+    public static func faster(current: DisplayModeInfo?, modes: [DisplayModeInfo], capHz: Double = mostHz) -> Int? {
         guard let c = current, c.hz > 0 else { return nil }
+        let top = min(capHz, mostHz)
+        // Above the cap already (the glasses came up at a rate they lose their display at): the fastest below it.
+        let tooFast = capHz < mostHz && c.hz > top + 1
         let same = modes.indices.filter {
             let m = modes[$0]
             return m.width == c.width && m.height == c.height && m.pixelWidth == c.pixelWidth && m.pixelHeight == c.pixelHeight
-                && m.hz > c.hz + 1 && m.hz <= mostHz + 1
+                && m.hz > 0 && (tooFast || m.hz > c.hz + 1) && m.hz <= top + 1
         }
         return same.max { modes[$0].hz < modes[$1].hz }
     }
@@ -87,10 +103,11 @@ public enum StereoMode {
     /// The refresh rate for Pocket XR's own screens (the virtual displays the Mac's apps and pointer live on) and their
     /// capture: the fastest rate the glasses' display offers, from 60 up to [mostHz]. 0.5.11 and before made them 60 Hz
     /// whatever the glasses could show, so apps and the pointer moved at 60 frames a second on 90 and 120 Hz glasses.
-    public static func screensHz(offered: [Double]) -> Int {
-        let usable = offered.filter { $0 > 0 && $0 <= mostHz + 1 }
+    public static func screensHz(offered: [Double], capHz: Double = mostHz) -> Int {
+        let top = min(capHz, mostHz)
+        let usable = offered.filter { $0 > 0 && $0 <= top + 1 }
         guard let most = usable.max() else { return 60 }
-        return max(60, min(Int(mostHz), Int(most.rounded())))
+        return max(60, min(Int(top.rounded()), Int(most.rounded())))
     }
 
     /// [glassesStereo]: the glasses' own 2D / 3D state from their control link (1 3D, 0 2D, nil not known: no link
@@ -100,15 +117,17 @@ public enum StereoMode {
     /// - Not known, 3D wanted, and a side by side mode offered: glasses offer it only once they are in 3D, so switch.
     /// - Anything else: leave the mode alone.
     /// - Whatever the mode, when the same size is offered at a higher refresh rate, switch to it ([faster]).
-    public static func need(glassesStereo: Int?, want3D: Bool, current: DisplayModeInfo?, modes: [DisplayModeInfo]) -> Need {
-        let quicker: Need = faster(current: current, modes: modes).map { .switchTo($0) } ?? .fine
+    /// No mode above [capHz] is chosen when another will do.
+    public static func need(glassesStereo: Int?, want3D: Bool, current: DisplayModeInfo?, modes: [DisplayModeInfo],
+                            capHz: Double = mostHz) -> Need {
+        let quicker: Need = faster(current: current, modes: modes, capHz: capHz).map { .switchTo($0) } ?? .fine
         if current?.sideBySide == true { return quicker }
         switch glassesStereo {
         case .some(1):
-            if let i = pick(modes) { return .switchTo(i) }
+            if let i = pick(modes, capHz: capHz) { return .switchTo(i) }
             return .cannot
         case .none where want3D:
-            if let i = pick(modes) { return .switchTo(i) }
+            if let i = pick(modes, capHz: capHz) { return .switchTo(i) }
             return quicker
         default:
             return quicker

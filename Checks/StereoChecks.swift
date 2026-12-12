@@ -69,6 +69,21 @@ func stereoChecks() {
     check(StereoMode.screensHz(offered: [0, 50]) == 60, "never under 60 Hz")
     check(StereoMode.screensHz(offered: [59.94, 119.88]) == 120, "119.88 rounds to 120")
 
+    // Glasses that lose their display at a faster rate (XBX A01+ on a MacBook Air, 7 Dec 2026: 90 Hz worked, 120 Hz
+    // took the display away and Pocket XR started itself again and again) are kept at the rate that worked.
+    let xbx = [mode(1920, 1080, hz: 60), mode(1920, 1080, hz: 90), mode(1920, 1080, hz: 120)]
+    check(StereoMode.capAfterDrop(switchedAt: 100, fromHz: 90, goneAt: 101.6) == 90, "gone 1.6 s after 90 -> 120: kept at 90")
+    check(StereoMode.capAfterDrop(switchedAt: 100, fromHz: 90, goneAt: 200) == nil, "gone long after the switch: an unplug, no cap")
+    check(StereoMode.capAfterDrop(switchedAt: nil, fromHz: 90, goneAt: 101) == nil, "no switch: no cap")
+    check(StereoMode.capAfterDrop(switchedAt: 100, fromHz: 90, goneAt: 99) == nil, "gone before the switch: no cap")
+    check(StereoMode.faster(current: xbx[1], modes: xbx, capHz: 90) == nil, "kept at 90: no switch to 120")
+    check(StereoMode.faster(current: xbx[0], modes: xbx, capHz: 90) == 1, "at 60 with a 90 cap: up to 90")
+    check(StereoMode.faster(current: xbx[2], modes: xbx, capHz: 90) == 1, "already at 120 with a 90 cap: back down to 90")
+    check(StereoMode.faster(current: xbx[2], modes: xbx) == nil, "with no cap 120 stays")
+    check(StereoMode.need(glassesStereo: nil, want3D: false, current: xbx[1], modes: xbx, capHz: 90) == .fine, "kept at 90: fine")
+    check(StereoMode.pick([mode(3840, 1080, hz: 120), mode(3840, 1080, hz: 90)], capHz: 90) == 1, "3D picks 90 under a 90 cap")
+    check(StereoMode.screensHz(offered: [60, 90, 120], capHz: 90) == 90, "Pocket XR's screens at 90 under a 90 cap")
+
     // The log.
     let line = StereoMode.modesLine([flat, flat, wide], current: flat)
     check(line == "glasses display modes: 1920x1080@60 (current), 3840x1080@60", "the modes line, each once: \(line)")

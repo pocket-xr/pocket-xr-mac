@@ -59,6 +59,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private var loggedModes = ""
     /// The side by side mode last asked for, and when, so a refusal is not asked again and again.
     private var stereoModeAsked: (mode: String, at: Double)?
+    /// The last switch to a faster refresh rate of the same size: the rate it left, and when. A loss of the glasses'
+    /// display soon after it is blamed on it (StereoMode.capAfterDrop).
+    private var fasterSwitch: (fromHz: Double, at: Double)?
     /// A check that the glasses' 3D picture can be shown, a few seconds after they said 3D (their display re-plugs).
     private var stereoCannotCheck: DispatchWorkItem?
     private var fusedRate = RateMeter()
@@ -101,6 +104,15 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         headPose?.recentre(yawDeg: 0)
     }
     private static let displayGoneGraceS = 8.0
+
+    /// The highest refresh rate these glasses kept their display at, once a faster one lost it (saved per glasses, by
+    /// their USB name, so it holds across Pocket XR starting itself again). StereoMode.mostHz when none was lost.
+    private var glassesHzCap: Double {
+        let v = UserDefaults.standard.double(forKey: Self.hzCapKey(NSScreen.glassesUsbName))
+        return v > 0 ? v : StereoMode.mostHz
+    }
+
+    private static func hzCapKey(_ usbName: String) -> String { "glasses.hzCap." + (usbName.isEmpty ? "unknown" : usbName) }
 
     // What a frame needs, worked out when the settings change and not on every frame.
     private var placements = [PanelPlacement]()
@@ -236,6 +248,13 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         }
         guard let screen = NSScreen.glasses else {
             if window != nil { plog("glasses display: gone") }
+            if let f = fasterSwitch,
+               let cap = StereoMode.capAfterDrop(switchedAt: f.at, fromHz: f.fromHz, goneAt: ProcessInfo.processInfo.systemUptime) {
+                UserDefaults.standard.set(cap, forKey: Self.hzCapKey(NSScreen.glassesUsbName))
+                plog("glasses display: gone \(Int(ProcessInfo.processInfo.systemUptime - f.at)) s after the switch to a faster rate; "
+                    + "these glasses are kept at \(Int(cap.rounded())) Hz from now on")
+            }
+            fasterSwitch = nil
             window?.shut()
             window = nil
             windowDepth.stop()
@@ -501,7 +520,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
                 let options = [kCGDisplayShowDuplicateLowResolutionModes: kCFBooleanTrue] as CFDictionary
                 offered = ((CGDisplayCopyAllDisplayModes(g, options) as? [CGDisplayMode]) ?? []).map(\.refreshRate)
             }
-            let hz = StereoMode.screensHz(offered: offered)
+            let hz = StereoMode.screensHz(offered: offered, capHz: glassesHzCap)
             let d = VirtualDisplays(count: madeScreens, width: store.s.screenSize.width, height: store.s.screenSize.height, hiDPI: madeSharper, hz: hz)
             displays = d
             updateOwnCapture()
@@ -812,7 +831,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             loggedModes = line
             plog(line)
         }
-        let need = StereoMode.need(glassesStereo: settingsState.stereo, want3D: store.s.want3D, current: current, modes: modes)
+        let need = StereoMode.need(glassesStereo: settingsState.stereo, want3D: store.s.want3D, current: current, modes: modes,
+                                   capHz: glassesHzCap)
         switch need {
         case .fine:
             stereoCannotCheck?.cancel()
@@ -844,6 +864,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             }
             let result = r == .success ? "done" : "refused (\(r.rawValue))"
             if let c = current, c.sideBySide == modes[i].sideBySide, c.pixelWidth == modes[i].pixelWidth, c.pixelHeight == modes[i].pixelHeight {
+                if r == .success { fasterSwitch = (fromHz: c.hz, at: now) }
                 plog("glasses display: \(c.text) is offered faster (\(why)): switching it to \(target): \(result)")
             } else {
                 plog("3D: the glasses are side by side (\(why), glasses report \(settingsState.stereo.map { "\($0)" } ?? "nothing")) "
@@ -860,7 +881,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
                     let modes = ((CGDisplayCopyAllDisplayModes(id, options) as? [CGDisplayMode]) ?? []).map(info)
                     let current = CGDisplayCopyDisplayMode(id).map(info)
                     guard StereoMode.need(glassesStereo: self.settingsState.stereo, want3D: self.store.s.want3D,
-                                          current: current, modes: modes) == .cannot else {
+                                          current: current, modes: modes, capHz: self.glassesHzCap) == .cannot else {
                         self.matchStereoMode(screen, why: "looked again")
                         return
                     }
