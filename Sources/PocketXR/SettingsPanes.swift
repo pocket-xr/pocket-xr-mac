@@ -519,6 +519,7 @@ struct SettingsGlowSwatches: View {
 struct SettingsTrackingPane: View {
     @ObservedObject var store: SettingsStore
     @ObservedObject var state: AppState
+    let actions: SettingsActionsRef
 
     var body: some View {
         SettingsPaneScaffold(.tracking) {
@@ -528,6 +529,13 @@ struct SettingsTrackingPane: View {
             SettingsMotionSensorCard(store: store, state: state).fixedSize(horizontal: false, vertical: true).settingsArrive(3)
             advancedCard.settingsArrive(4)
         }
+    }
+
+    private var levelNote: String {
+        guard let text = state.levelText else {
+            return String(localized: "Not levelled yet. Look straight ahead with your head level, then click. For glasses whose motion sensor sits tilted in the frame, such as the XBX A01+.", comment: "Settings > Head tracking > Level: before any level.")
+        }
+        return String(format: String(localized: "Levelled: the motion sensor sits at %@ in the frame. Look straight ahead with your head level and click to measure again.", comment: "Settings > Head tracking > Level: after a level; %@ is the sensor's pitch and roll."), text)
     }
 
     private var mainCard: some View {
@@ -549,6 +557,10 @@ struct SettingsTrackingPane: View {
                 ) { mode in
                     mode.localizedTitle
                 }
+            }
+            SettingsDivider()
+            SettingsRow(String(localized: "Level", comment: "Settings > Head tracking: level row, for glasses whose motion sensor sits tilted."), note: levelNote) {
+                SettingsButton(String(localized: "Set level", comment: "Settings > Head tracking: level button.")) { actions.target?.levelHeadTracking() }
             }
             if store.s.trackingMode == .smoothFollow {
                 SettingsDivider()
@@ -686,6 +698,9 @@ struct SettingsGlassesPane: View {
     var body: some View {
         SettingsPaneScaffold(.glasses) {
             connectedCard.settingsArrive(1)
+            if let buttons = state.glassesButtons {
+                GlassesButtonsCard(shown: buttons, hidTracking: store.s.hidTracking).settingsArrive(1)
+            }
             steadyCard.settingsArrive(2)
             recordingCard.settingsArrive(3)
             experimentalCard.settingsArrive(4)

@@ -130,6 +130,10 @@ final class AppState: ObservableObject {
     @Published var pocketMode = false
     /// A game controller is connected: its name, else nil.
     @Published var controllerName: String?
+    /// How the glasses' motion sensor sits on the head once levelled ("pitch -45.2°, roll 3.1°"), nil if never.
+    @Published var levelText: String?
+    /// The XBX's own buttons (GlassesButtons): nil with other glasses, or none.
+    @Published var glassesButtons: GlassesButtonsShown?
     /// Hand tracking: running, how many hands are seen now, and one line on where it stands for the windows to show
     /// ("Looking for the glasses' camera", "2 hands", "The camera is not allowed yet").
     @Published var handsRunning = false
@@ -149,6 +153,16 @@ final class AppState: ObservableObject {
 
 /// One display on the map of displays: the Mac's own screen or a floating screen. The glasses' own display is
 /// left out, as nothing is to be done on it.
+/// What Settings shows of the glasses' buttons: whether Pocket XR has them, which are held now, the last press.
+struct GlassesButtonsShown: Equatable {
+    /// The MCU took the buttons (its handshake was answered): the glasses' own menu is off until they are unplugged.
+    var taken = false
+    var held = Set<GlassesButton>()
+    var last: GlassesPress?
+    /// Presses so far, so the picture can light up again for the same press twice.
+    var presses = 0
+}
+
 struct DisplayTile: Identifiable, Equatable {
     /// -1 the Mac's own screen, else the floating screen's index (0 is "Screen 1").
     let id: Int
@@ -167,6 +181,8 @@ enum SpaceAdjust: CaseIterable {
 @MainActor
 protocol AppActions: AnyObject {
     func recentre()
+    /// Takes the head as level now (looking straight ahead): the motion sensor's tilt in the frame is kept and taken off.
+    func levelHeadTracking()
     func adjust(_ a: SpaceAdjust)
     func setSteady(_ on: Bool)
     /// Moves the whole Space by hand, degrees (left and up positive). Added to what is already there.

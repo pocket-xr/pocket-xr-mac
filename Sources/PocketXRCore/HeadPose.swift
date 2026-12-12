@@ -331,9 +331,20 @@ public final class HeadPose: @unchecked Sendable {
     /// Recentres: the heading, and when `pitchDeg` is given the whole target screen (roll zero). Without `pitchDeg`
     /// the room stays level with gravity. Takes effect with the glasses' next sample; Smooth Follow and Head scroll
     /// start again from there.
-    public func recentre(yawDeg: Double, pitchDeg: Double? = nil) {
-        fusion.recentre(yawDeg: yawDeg, pitchDeg: pitchDeg)
+    /// With [from], the head's world orientation is taken from that moment (HeadFusion.worldOrientation) instead of
+    /// the newest sample's.
+    public func recentre(yawDeg: Double, pitchDeg: Double? = nil, from head: Quat? = nil) {
+        fusion.recentre(yawDeg: yawDeg, pitchDeg: pitchDeg, from: head)
     }
+
+    /// The head's world orientation now (HeadFusion.worldOrientation), to recentre from later.
+    public func worldOrientation() -> Quat { fusion.worldOrientation() }
+
+    /// How the head sits on the glasses' motion sensor (HeadFusion.setMount).
+    public func setMount(_ m: Quat) { fusion.setMount(m) }
+
+    /// Takes the head as level now (HeadFusion.levelMount): the new mount, nil before the first sample.
+    public func levelMount() -> Quat? { fusion.levelMount() }
 
     /// The Still lock is holding the picture now (for the diagnostics pane).
     public var held: Bool {

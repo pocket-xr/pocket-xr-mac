@@ -86,17 +86,22 @@ public enum AirImuProtocol {
         case wakeMcu
     }
 
-    /// The steps, in order, for [product] with HID [interfaces] listed. Every model: its IMU interface. The XBX also:
-    /// if that stays silent, the MCU woken and the IMU interface asked again, then each other interface (not the
-    /// MCU's), lowest first, as Pocket XR for Steam Deck 0.6.1 does.
+    /// The steps, in order, for [product] with HID [interfaces] listed. Every model: its IMU interface. The XBX: its MCU
+    /// woken first and the IMU interface asked with it, then the IMU interface alone should the MCU not answer, then
+    /// each other interface (not the MCU's), lowest first, as Pocket XR for Steam Deck 0.6.1 does.
+    ///
+    /// The MCU first (7 Dec 2026): waking it hands the glasses' buttons to Pocket XR until they are unplugged
+    /// (GlassesButtons). Asked only when the IMU stayed silent, as before, some starts woke it and some did not, so the
+    /// glasses' own menu worked one time and not the next; now Pocket XR always has the buttons and gives them jobs.
     public static func tryOrder(product: Int, interfaces: Set<Int>) -> [Try] {
         let wanted = imuInterface(product)
-        var steps: [Try] = interfaces.contains(wanted) ? [.imu(wanted)] : []
-        guard isXbx(product) else { return steps }
+        guard isXbx(product) else { return interfaces.contains(wanted) ? [.imu(wanted)] : [] }
+        var steps: [Try] = []
         if interfaces.contains(xbxMcuInterface) {
             steps.append(.wakeMcu)
             if interfaces.contains(wanted) { steps.append(.imuWithMcu(wanted)) }
         }
+        if interfaces.contains(wanted) { steps.append(.imu(wanted)) }
         for n in interfaces.sorted() where n != wanted && n != xbxMcuInterface { steps.append(.imu(n)) }
         return steps
     }

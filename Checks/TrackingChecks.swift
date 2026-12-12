@@ -463,6 +463,43 @@ private func trackingChainRecentreChecks() {
     check(near(rig.pose.yawPitchDeg.pitch, 15, 0.5), "recentre with the screens' middle 15 deg up puts it in the centre (\(rig.pose.yawPitchDeg.pitch))")
     check(near(rig.pose.yawPitchDeg.yaw, 0, 0.5), "and the heading is forward")
 
+    // A sensor mounted 30 degrees nose down on a level head (the XBX A01+ read 40 to 50, 11 Dec 2026): before
+    // levelling the head reads 30 down; levelled, it reads level, and a turn of the head about the world's up is a
+    // plain turn of the view, with no pitch or roll.
+    let tilted = TrackingRig(pitchDeg: -30)
+    tilted.run(2.5)
+    check(near(tilted.pose.yawPitchDeg.pitch, -30, 1), "the tilted sensor reads 30 deg down before levelling (\(tilted.pose.yawPitchDeg.pitch))")
+    check(tilted.pose.levelMount() != nil, "levelling takes")
+    tilted.pose.recentre(yawDeg: 0)
+    tilted.run(0.5)
+    check(near(tilted.pose.yawPitchDeg.pitch, 0, 0.5) && near(tilted.pose.yawPitchDeg.yaw, 0, 0.5),
+          "levelled: straight ahead (\(tilted.pose.yawPitchDeg))")
+    // The head turns 40 degrees left about the world's up: in the tilted sensor that is (0, cos 30, sin 30).
+    let c30 = cos(30 * trackingRad), s30 = sin(30 * trackingRad)
+    tilted.run(0.698, gyro: SIMD3<Double>(0, c30, s30))
+    tilted.run(1.0)
+    let turned = tilted.pose.yawPitchDeg
+    let rightSide: SIMD3<Double> = tilted.last.rotate(SIMD3<Double>(1, 0, 0))
+    check(near(turned.yaw, 40, 1) && near(turned.pitch, 0, 1), "a level turn of 40 deg reads as one (\(turned))")
+    check(abs(rightSide.y) < 0.02, "with no roll (\(rightSide.y))")
+    let unlevelled = TrackingRig(pitchDeg: -30)
+    unlevelled.run(2.5)
+    unlevelled.pose.setMount(.identity)
+    check(near(unlevelled.pose.yawPitchDeg.pitch, -30, 1), "an identity mount reads the sensor as it is (\(unlevelled.pose.yawPitchDeg.pitch))")
+
+    // A recentre taken from an earlier moment (the glasses' X going down): a press that turned the glasses 5 degrees
+    // before the recentre is made does not count, so the head's pose at the press is what becomes straight ahead.
+    let press = TrackingRig()
+    press.run(2.5)
+    let atPress: Quat = press.pose.worldOrientation()
+    press.run(0.0873, gyro: SIMD3<Double>(0, 1, 0)) // the press turns the glasses 5 degrees to the left
+    press.pose.recentre(yawDeg: 0, from: atPress)
+    press.run(0.5)
+    check(near(press.pose.yawPitchDeg.yaw, 5, 0.5), "recentred from the press: the 5 deg the press turned stay (\(press.pose.yawPitchDeg.yaw))")
+    press.run(0.0873, gyro: SIMD3<Double>(0, -1, 0)) // and back as the button is let go
+    press.run(0.5)
+    check(near(press.pose.yawPitchDeg.yaw, 0, 0.5), "so once the glasses settle back, straight ahead (\(press.pose.yawPitchDeg.yaw))")
+
     // A head 25 degrees up: a plain recentre keeps its pitch, so the room stays level with gravity.
     let up = TrackingRig()
     up.run(2.5)

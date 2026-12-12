@@ -8,8 +8,12 @@
 	<string>    No glasses are plugged into this Mac. Glasses on a phone open PC screens from the phone.</string>
 	<key>"Quit and put the glasses back" returns your glasses to normal.</key>
 	<string>"Quit and put the glasses back" returns your glasses to normal.</string>
+	<key>%1$@ held: %2$@</key>
+	<string>%1$@ held: %2$@</string>
 	<key>%1$@ is already %2$@.</key>
 	<string>%1$@ is already %2$@.</string>
+	<key>%1$@ tapped: %2$@</key>
+	<string>%1$@ tapped: %2$@</string>
 	<key>%1$@ · %2$@ wide · %3$@ away</key>
 	<string>%1$@ · %2$@ wide · %3$@ away</string>
 	<key>%1$@, each %2$@ wide</key>
@@ -128,12 +132,16 @@
 	<string>Body Anchor</string>
 	<key>Bottom button: Recentre. Right button: next layout. Left button: Steady mode. Top button: launcher.</key>
 	<string>Bottom button: Recentre. Right button: next layout. Left button: Steady mode. Top button: launcher.</string>
+	<key>Brighter: Pocket XR's picture, a step at a time.</key>
+	<string>Brighter: Pocket XR's picture, a step at a time.</string>
 	<key>Brightness</key>
 	<string>Brightness</string>
 	<key>Bring the screens back in front of you</key>
 	<string>Bring the screens back in front of you</string>
 	<key>Brings the screens in front of where you are looking now.</key>
 	<string>Brings the screens in front of where you are looking now.</string>
+	<key>Buttons on the glasses</key>
+	<string>Buttons on the glasses</string>
 	<key>Calibrate hand aim</key>
 	<string>Calibrate hand aim</string>
 	<key>Calibrated on %1$@: the five dots land within %2$@ degrees.</key>
@@ -210,6 +218,8 @@
 	<string>Delete %@</string>
 	<key>Depth between windows</key>
 	<string>Depth between windows</string>
+	<key>Dimmer: Pocket XR's picture, a step at a time.</key>
+	<string>Dimmer: Pocket XR's picture, a step at a time.</string>
 	<key>Displays</key>
 	<string>Displays</string>
 	<key>Distance</key>
@@ -238,6 +248,8 @@
 	<string>Draw smoothing</string>
 	<key>Drift</key>
 	<string>Drift</string>
+	<key>EAR</key>
+	<string>EAR</string>
 	<key>Each eye gets its own picture, so screens sit at real depth.</key>
 	<string>Each eye gets its own picture, so screens sit at real depth.</string>
 	<key>Each eye gets its own picture, so the screens sit at a depth.</key>
@@ -252,6 +264,8 @@
 	<string>Every floating screen shows a PC screen.</string>
 	<key>Every floating screen shows a PC screen. Add a floating screen in Settings for another.</key>
 	<string>Every floating screen shows a PC screen. Add a floating screen in Settings for another.</string>
+	<key>Every press comes here until the glasses are unplugged.</key>
+	<string>Every press comes here until the glasses are unplugged.</string>
 	<key>Every screen %@ gives is open.</key>
 	<string>Every screen %@ gives is open.</string>
 	<key>Every setting goes back to how it came, saved arrangements included. This cannot be undone.</key>
@@ -260,6 +274,8 @@
 	<string>Experimental</string>
 	<key>Eye distance</key>
 	<string>Eye distance</string>
+	<key>FRONT</key>
+	<string>FRONT</string>
 	<key>Five across</key>
 	<string>Five across</string>
 	<key>Five dots on the floating screen your pointer is on. Hold your hand over each one and pinch.</key>
@@ -340,6 +356,10 @@
 	<string>Head tracking on</string>
 	<key>Head tracking with the experimental switch above. Untested on a Mac.</key>
 	<string>Head tracking with the experimental switch above. Untested on a Mac.</string>
+	<key>Held</key>
+	<string>Held</string>
+	<key>Held now: %@.</key>
+	<string>Held now: %@.</string>
 	<key>Help</key>
 	<string>Help</string>
 	<key>Hold Control and Option: moving the pointer carries the screens with it, scrolling makes them larger or smaller.</key>
@@ -406,6 +426,8 @@
 	<string>Larger text on every screen, the screens as wide as before, so the side screens do not move further out. Each screen gets fewer points (125%: 1536 x 864, 150%: 1280 x 720) and is drawn HiDPI, so it stays sharp. Takes effect when Pocket XR opens again. Readability uses its own size.</string>
 	<key>Larger, clearer text: one screen at 1440 x 810, %@ wide, one pixel for each of your glasses' pixels. Turning it off puts your screens and size back as they were. Takes effect when Pocket XR opens again. Not yet tried with glasses.</key>
 	<string>Larger, clearer text: one screen at 1440 x 810, %@ wide, one pixel for each of your glasses' pixels. Turning it off puts your screens and size back as they were. Takes effect when Pocket XR opens again. Not yet tried with glasses.</string>
+	<key>Last press</key>
+	<string>Last press</string>
 	<key>Launcher</key>
 	<string>Launcher</string>
 	<key>Layout</key>
@@ -434,6 +456,10 @@
 	<string>Lets Pocket XR see your hands. The picture is used on this Mac only and is never kept.</string>
 	<key>Lets a pinch click for you.</key>
 	<string>Lets a pinch click for you.</string>
+	<key>Level</key>
+	<string>Level</string>
+	<key>Levelled: the motion sensor sits at %@ in the frame. Look straight ahead with your head level and click to measure again.</key>
+	<string>Levelled: the motion sensor sits at %@ in the frame. Look straight ahead with your head level and click to measure again.</string>
 	<key>Light</key>
 	<string>Light</string>
 	<key>Line up</key>
@@ -550,6 +576,8 @@
 	<string>Not in Steady mode: the glasses hold one flat picture there, so 3D comes back when Steady mode is off.</string>
 	<key>Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.</key>
 	<string>Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.</string>
+	<key>Not levelled yet. Look straight ahead with your head level, then click. For glasses whose motion sensor sits tilted in the frame, such as the XBX A01+.</key>
+	<string>Not levelled yet. Look straight ahead with your head level, then click. For glasses whose motion sensor sits tilted in the frame, such as the XBX A01+.</string>
 	<key>Not now</key>
 	<string>Not now</string>
 	<key>Not plugged in yet. Plug them into a USB-C port that carries video. The tour works without them.</key>
@@ -558,6 +586,8 @@
 	<string>Not saved</string>
 	<key>Not set. The box rests in the middle of the picture, a little low.</key>
 	<string>Not set. The box rests in the middle of the picture, a little low.</string>
+	<key>Not taken yet</key>
+	<string>Not taken yet</string>
 	<key>Not tried on a Mac yet</key>
 	<string>Not tried on a Mac yet</string>
 	<key>Not tried with a controller on a Mac yet. It moves, resizes and recentres your screens; it does not click for you.</key>
@@ -680,6 +710,8 @@
 	<string>Pocket XR captures its own virtual screens to draw them in your glasses. Nothing leaves your Mac.</string>
 	<key>Pocket XR draws the pointer itself, so it moves as soon as your mouse does instead of a frame or more late. Not yet tried with glasses.</key>
 	<string>Pocket XR draws the pointer itself, so it moves as soon as your mouse does instead of a frame or more late. Not yet tried with glasses.</string>
+	<key>Pocket XR has them</key>
+	<string>Pocket XR has them</string>
 	<key>Pocket XR needs two permissions, in System Settings, Privacy &amp; Security:</key>
 	<string>Pocket XR needs two permissions, in System Settings, Privacy &amp; Security:</string>
 	<key>Pocket XR now does the PC helper's job</key>
@@ -738,6 +770,8 @@
 	<string>Quit the old Pocket XR PC helper (Pocket XR does its job now)…</string>
 	<key>Quit them</key>
 	<string>Quit them</string>
+	<key>Read with Head tracking (USB HID), under Experimental.</key>
+	<string>Read with Head tracking (USB HID), under Experimental.</string>
 	<key>Readability</key>
 	<string>Readability</string>
 	<key>Recentre</key>
@@ -852,6 +886,8 @@
 	<string>Selected</string>
 	<key>Send logs to Mike</key>
 	<string>Send logs to Mike</string>
+	<key>Set level</key>
+	<string>Set level</string>
 	<key>Set your reach</key>
 	<string>Set your reach</string>
 	<key>Set: the box is centred where you pinched.</key>
@@ -948,6 +984,8 @@
 	<string>Still lock</string>
 	<key>Stop hands</key>
 	<string>Stop hands</string>
+	<key>Taken as head tracking starts, until the glasses are unplugged.</key>
+	<string>Taken as head tracking starts, until the glasses are unplugged.</string>
 	<key>Takes effect when Pocket XR opens again.</key>
 	<string>Takes effect when Pocket XR opens again.</string>
 	<key>Tap sensitivity</key>
@@ -956,6 +994,8 @@
 	<string>Tap the glasses' frame twice to recentre, three times to switch the view: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.</string>
 	<key>Tap the glasses' frame twice to recentre. Three taps switch the view only when the switch below is on: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.</key>
 	<string>Tap the glasses' frame twice to recentre. Three taps switch the view only when the switch below is on: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.</string>
+	<key>Tap: recentre. Hold about a second with your head level: set level.</key>
+	<string>Tap: recentre. Hold about a second with your head level: set level.</string>
 	<key>Taps on the glasses</key>
 	<string>Taps on the glasses</string>
 	<key>Teach it where you point</key>
@@ -998,6 +1038,10 @@
 	<string>The glasses are in 2D now.</string>
 	<key>The glasses are in 3D now.</key>
 	<string>The glasses are in 3D now.</string>
+	<key>The glasses' buttons</key>
+	<string>The glasses' buttons</string>
+	<key>The glasses' right arm: the X button near the hinge, + and − behind it on the lower edge.</key>
+	<string>The glasses' right arm: the X button near the hinge, + and − behind it on the lower edge.</string>
 	<key>The glasses' settings link is not open yet, so Steady mode cannot be turned on or off. It opens a few seconds after the glasses are plugged in.</key>
 	<string>The glasses' settings link is not open yet, so Steady mode cannot be turned on or off. It opens a few seconds after the glasses are plugged in.</string>
 	<key>The hand aims, a pinch clicks.</key>
@@ -1242,12 +1286,16 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>allow Screen Recording to see your screens</string>
 	<key>allowed</key>
 	<string>allowed</string>
+	<key>brighter</key>
+	<string>brighter</string>
 	<key>changing settings…</key>
 	<string>changing settings…</string>
 	<key>comma</key>
 	<string>comma</string>
 	<key>curve %@</key>
 	<string>curve %@</string>
+	<key>dimmer</key>
+	<string>dimmer</string>
 	<key>equals</key>
 	<string>equals</string>
 	<key>flat</key>
@@ -1300,10 +1348,16 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>minus</string>
 	<key>not allowed yet</key>
 	<string>not allowed yet</string>
+	<key>pitch %1$.1f°, roll %2$.1f°</key>
+	<string>pitch %1$.1f°, roll %2$.1f°</string>
+	<key>recentre</key>
+	<string>recentre</string>
 	<key>right</key>
 	<string>right</string>
 	<key>right bracket</key>
 	<string>right bracket</string>
+	<key>set level</key>
+	<string>set level</string>
 	<key>status.plugInGlasses</key>
 	<string>Plug in your glasses.</string>
 	<key>waiting for its display</key>

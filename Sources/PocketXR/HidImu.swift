@@ -126,6 +126,33 @@ final class HidImuReader: @unchecked Sendable {
         self.onSample = onSample
     }
 
+    /// The XBX's buttons (GlassesButtons), on the reader's thread: each button message once the MCU is awake. Set
+    /// before start().
+    var onButton: ((GlassesButtonEvent) -> Void)?
+    /// Called on the reader's thread when the MCU has taken the glasses' buttons (its handshake answered): from then on
+    /// the glasses act on no button of their own until they are unplugged. Set before start().
+    var onButtonsTaken: (() -> Void)?
+    /// When the MCU's handshake was answered. Button messages before it, and for a moment after, are dropped: the
+    /// glasses keep a press made while nothing read them and send it at the next start (ermay12/xrdesk saw a stale menu
+    /// click switch the glasses to 3D).
+    private var mcuReadyAt: Date?
+    private static let staleButtonS = 0.8
+    private var loggedButtons = 0
+
+    /// One report from the MCU's interface (the reader's thread).
+    private func mcuReport(_ bytes: [UInt8]) {
+        guard let frame = McuFrame.parse(bytes) else { return }
+        mcu?.answered = true
+        guard frame.id == McuFrame.buttonId else { return }
+        let fresh = mcuReadyAt.map { Date().timeIntervalSince($0) >= Self.staleButtonS } ?? false
+        if loggedButtons < 200 {
+            loggedButtons += 1
+            plog("hid imu: button message \(fresh ? "" : "(stale, dropped) ")\(AirImuProtocol.hexStart(Array(bytes.dropFirst(McuFrame.dataOffset)), 12))")
+        }
+        guard fresh, let e = frame.buttonEvent else { return }
+        onButton?(e)
+    }
+
     /// Opens the device's IMU interface, sends the start command and reads, on its own thread. Does nothing for
     /// glasses without a HID stream ([Glasses.hidImu]).
     func start() {
@@ -377,6 +404,8 @@ final class HidImuReader: @unchecked Sendable {
                 if session(c) { return true }
             case .imu(let n):
                 guard let c = byNum[n] else { continue }
+                // The XBX's IMU interface was just asked with the MCU awake: asking it again alone would only wait.
+                if mcu != nil && n == AirImuProtocol.imuInterface(glasses.product) { continue }
                 if session(c) { return true }
             }
         }
@@ -422,7 +451,7 @@ final class HidImuReader: @unchecked Sendable {
             let reader = Unmanaged<HidImuReader>.fromOpaque(context).takeUnretainedValue()
             let bytes = Array(UnsafeBufferPointer<UInt8>(start: UnsafePointer<UInt8>(report), count: Int(length)))
             reader.noteBytes(AirImuProtocol.xbxMcuInterface, bytes, "read")
-            if bytes.first == AirImuProtocol.mcuHead { reader.mcu?.answered = true }
+            reader.mcuReport(bytes)
         }, context)
         IOHIDDeviceScheduleWithRunLoop(device, CFRunLoopGetCurrent(), CFRunLoopMode.defaultMode.rawValue)
         spin(0.2)
@@ -442,7 +471,9 @@ final class HidImuReader: @unchecked Sendable {
         }
         CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)
         m.timer = timer
-        plog("hid imu: MCU heartbeat running on interface \(AirImuProtocol.xbxMcuInterface)")
+        mcuReadyAt = Date()
+        onButtonsTaken?()
+        plog("hid imu: MCU heartbeat running on interface \(AirImuProtocol.xbxMcuInterface); the glasses' buttons are Pocket XR's until they are unplugged")
         return true
     }
 
@@ -457,6 +488,7 @@ final class HidImuReader: @unchecked Sendable {
     private func stopMcu() {
         guard let m = mcu else { return }
         mcu = nil
+        mcuReadyAt = nil
         if let t = m.timer { CFRunLoopTimerInvalidate(t) }
         IOHIDDeviceRegisterInputReportCallback(m.device, m.buffer, CFIndex(m.size), nil, nil)
         IOHIDDeviceUnscheduleFromRunLoop(m.device, CFRunLoopGetCurrent(), CFRunLoopMode.defaultMode.rawValue)

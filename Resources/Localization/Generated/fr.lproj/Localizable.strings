@@ -8,8 +8,12 @@
 	<string>    Aucunes lunettes ne sont branchées sur ce Mac. Des lunettes sur un téléphone ouvrent les écrans PC depuis le téléphone.</string>
 	<key>"Quit and put the glasses back" returns your glasses to normal.</key>
 	<string>« Quitter et restaurer les réglages des lunettes » rend vos lunettes à la normale.</string>
+	<key>%1$@ held: %2$@</key>
+	<string>%1$@ maintenu : %2$@</string>
 	<key>%1$@ is already %2$@.</key>
 	<string>Les touches %1$@ servent déjà à %2$@.</string>
+	<key>%1$@ tapped: %2$@</key>
+	<string>%1$@ appuyé : %2$@</string>
 	<key>%1$@ · %2$@ wide · %3$@ away</key>
 	<string>%1$@ · large de %2$@ · à %3$@</string>
 	<key>%1$@, each %2$@ wide</key>
@@ -128,12 +132,16 @@
 	<string>Ancrage au corps</string>
 	<key>Bottom button: Recentre. Right button: next layout. Left button: Steady mode. Top button: launcher.</key>
 	<string>Bouton du bas : Recentrer. Bouton de droite : disposition suivante. Bouton de gauche : mode Steady. Bouton du haut : lanceur.</string>
+	<key>Brighter: Pocket XR's picture, a step at a time.</key>
+	<string>Plus lumineux : l'image de Pocket XR, un cran à la fois.</string>
 	<key>Brightness</key>
 	<string>Luminosité</string>
 	<key>Bring the screens back in front of you</key>
 	<string>Ramène les écrans devant vous</string>
 	<key>Brings the screens in front of where you are looking now.</key>
 	<string>Ramène les écrans devant vous, là où vous regardez.</string>
+	<key>Buttons on the glasses</key>
+	<string>Boutons sur les lunettes</string>
 	<key>Calibrate hand aim</key>
 	<string>Calibrer la visée de la main</string>
 	<key>Calibrated on %1$@: the five dots land within %2$@ degrees.</key>
@@ -210,6 +218,8 @@
 	<string>Supprimer %@</string>
 	<key>Depth between windows</key>
 	<string>Profondeur entre les fenêtres</string>
+	<key>Dimmer: Pocket XR's picture, a step at a time.</key>
+	<string>Plus sombre : l'image de Pocket XR, un cran à la fois.</string>
 	<key>Displays</key>
 	<string>Écrans</string>
 	<key>Distance</key>
@@ -238,6 +248,8 @@
 	<string>Lissage de l'affichage</string>
 	<key>Drift</key>
 	<string>Dérive</string>
+	<key>EAR</key>
+	<string>OREILLE</string>
 	<key>Each eye gets its own picture, so screens sit at real depth.</key>
 	<string>Chaque œil reçoit sa propre image, pour que les écrans soient à une vraie profondeur.</string>
 	<key>Each eye gets its own picture, so the screens sit at a depth.</key>
@@ -252,6 +264,8 @@
 	<string>Chaque écran flottant affiche un écran PC.</string>
 	<key>Every floating screen shows a PC screen. Add a floating screen in Settings for another.</key>
 	<string>Chaque écran flottant affiche un écran PC. Ajoutez un écran flottant dans Réglages pour en avoir un autre.</string>
+	<key>Every press comes here until the glasses are unplugged.</key>
+	<string>Chaque appui arrive ici jusqu'à ce que les lunettes soient débranchées.</string>
 	<key>Every screen %@ gives is open.</key>
 	<string>Tous les écrans que %@ propose sont ouverts.</string>
 	<key>Every setting goes back to how it came, saved arrangements included. This cannot be undone.</key>
@@ -260,6 +274,8 @@
 	<string>Expérimental</string>
 	<key>Eye distance</key>
 	<string>Écart des yeux</string>
+	<key>FRONT</key>
+	<string>AVANT</string>
 	<key>Five across</key>
 	<string>Cinq côte à côte</string>
 	<key>Five dots on the floating screen your pointer is on. Hold your hand over each one and pinch.</key>
@@ -340,6 +356,10 @@
 	<string>Suivi de la tête activé</string>
 	<key>Head tracking with the experimental switch above. Untested on a Mac.</key>
 	<string>Suivi de la tête avec l'interrupteur expérimental ci-dessus. Non testé sur un Mac.</string>
+	<key>Held</key>
+	<string>Maintenu</string>
+	<key>Held now: %@.</key>
+	<string>Maintenus : %@.</string>
 	<key>Help</key>
 	<string>Aide</string>
 	<key>Hold Control and Option: moving the pointer carries the screens with it, scrolling makes them larger or smaller.</key>
@@ -406,6 +426,8 @@
 	<string>Texte plus grand sur chaque écran, sans élargir les écrans, pour que les écrans latéraux ne s'éloignent pas. Chaque écran obtient moins de points (125 % : 1536 x 864, 150 % : 1280 x 720) et est dessiné en HiDPI, pour rester net. Prend effet à la réouverture de Pocket XR. La lisibilité utilise sa propre taille.</string>
 	<key>Larger, clearer text: one screen at 1440 x 810, %@ wide, one pixel for each of your glasses' pixels. Turning it off puts your screens and size back as they were. Takes effect when Pocket XR opens again. Not yet tried with glasses.</key>
 	<string>Texte plus grand et plus net : un écran de 1440 x 810, large de %@, un pixel pour chaque pixel de vos lunettes. Le désactiver remet vos écrans et leur taille comme avant. Prend effet à la réouverture de Pocket XR. Pas encore essayé avec des lunettes.</string>
+	<key>Last press</key>
+	<string>Dernier appui</string>
 	<key>Launcher</key>
 	<string>Lanceur</string>
 	<key>Layout</key>
@@ -434,6 +456,10 @@
 	<string>Permet à Pocket XR de voir vos mains. L'image est utilisée uniquement sur ce Mac et n'est jamais conservée.</string>
 	<key>Lets a pinch click for you.</key>
 	<string>Permet à un pincement de cliquer pour vous.</string>
+	<key>Level</key>
+	<string>Mise à niveau</string>
+	<key>Levelled: the motion sensor sits at %@ in the frame. Look straight ahead with your head level and click to measure again.</key>
+	<string>Mis à niveau : le capteur de mouvement est à %@ dans la monture. Regardez droit devant, la tête droite, et cliquez pour mesurer à nouveau.</string>
 	<key>Light</key>
 	<string>Lumière</string>
 	<key>Line up</key>
@@ -550,6 +576,8 @@
 	<string>Pas en mode Steady : les lunettes y maintiennent une image plate, donc la 3D revient quand le mode Steady est désactivé.</string>
 	<key>Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.</key>
 	<string>Non conservé : les cinq pincements étaient à %@ degrés des points. Réessayez, la main sur chaque point au moment de pincer.</string>
+	<key>Not levelled yet. Look straight ahead with your head level, then click. For glasses whose motion sensor sits tilted in the frame, such as the XBX A01+.</key>
+	<string>Pas encore mis à niveau. Regardez droit devant, la tête droite, puis cliquez. Pour les lunettes dont le capteur de mouvement est incliné dans la monture, comme les XBX A01+.</string>
 	<key>Not now</key>
 	<string>Plus tard</string>
 	<key>Not plugged in yet. Plug them into a USB-C port that carries video. The tour works without them.</key>
@@ -558,6 +586,8 @@
 	<string>Non enregistré</string>
 	<key>Not set. The box rests in the middle of the picture, a little low.</key>
 	<string>Non définie. Le cadre repose au milieu de l'image, un peu bas.</string>
+	<key>Not taken yet</key>
+	<string>Pas encore pris</string>
 	<key>Not tried on a Mac yet</key>
 	<string>Pas encore essayé sur un Mac</string>
 	<key>Not tried with a controller on a Mac yet. It moves, resizes and recentres your screens; it does not click for you.</key>
@@ -680,6 +710,8 @@
 	<string>Pocket XR capture ses propres écrans virtuels pour les dessiner dans vos lunettes. Rien ne quitte votre Mac.</string>
 	<key>Pocket XR draws the pointer itself, so it moves as soon as your mouse does instead of a frame or more late. Not yet tried with glasses.</key>
 	<string>Pocket XR dessine lui-même le pointeur, pour qu'il bouge dès votre souris au lieu d'avoir une image ou plus de retard. Pas encore essayé avec des lunettes.</string>
+	<key>Pocket XR has them</key>
+	<string>Pris par Pocket XR</string>
 	<key>Pocket XR needs two permissions, in System Settings, Privacy &amp; Security:</key>
 	<string>Pocket XR a besoin de deux autorisations, dans Réglages Système, Confidentialité et sécurité :</string>
 	<key>Pocket XR now does the PC helper's job</key>
@@ -738,6 +770,8 @@
 	<string>Quitter l'ancien assistant PC Pocket XR (Pocket XR fait le travail maintenant)…</string>
 	<key>Quit them</key>
 	<string>Les quitter</string>
+	<key>Read with Head tracking (USB HID), under Experimental.</key>
+	<string>Lus avec le suivi de la tête (USB HID), sous Expérimental.</string>
 	<key>Readability</key>
 	<string>Lisibilité</string>
 	<key>Recentre</key>
@@ -852,6 +886,8 @@
 	<string>Sélectionné</string>
 	<key>Send logs to Mike</key>
 	<string>Envoyer les journaux à Mike</string>
+	<key>Set level</key>
+	<string>Mettre à niveau</string>
 	<key>Set your reach</key>
 	<string>Définir votre portée</string>
 	<key>Set: the box is centred where you pinched.</key>
@@ -948,6 +984,8 @@
 	<string>Verrouillage à l'arrêt</string>
 	<key>Stop hands</key>
 	<string>Arrêter les mains</string>
+	<key>Taken as head tracking starts, until the glasses are unplugged.</key>
+	<string>Pris au démarrage du suivi de la tête, jusqu'à ce que les lunettes soient débranchées.</string>
 	<key>Takes effect when Pocket XR opens again.</key>
 	<string>Prend effet à la réouverture de Pocket XR.</string>
 	<key>Tap sensitivity</key>
@@ -956,6 +994,8 @@
 	<string>Tapez deux fois sur la monture des lunettes pour recentrer, trois fois pour changer de vue : mode Steady activé ou désactivé si vos lunettes le proposent, sinon Ancrage au corps et Suivi fluide à tour de rôle. Environ 2 taps par seconde au maximum. Nécessite le suivi de la tête. Sensibilité aux taps : plus haute pour des taps légers, plus basse si elle se déclenche sans tap. Pas encore essayé sur un Mac avec des lunettes : le journal indique chaque secousse, envoyez les journaux si elle rate.</string>
 	<key>Tap the glasses' frame twice to recentre. Three taps switch the view only when the switch below is on: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.</key>
 	<string>Tapez deux fois sur la monture des lunettes pour recentrer. Trois taps changent de vue uniquement lorsque l'interrupteur ci-dessous est activé : mode Steady activé ou désactivé si vos lunettes le proposent, sinon Ancrage au corps et Suivi fluide à tour de rôle. Environ 2 taps par seconde au maximum. Nécessite le suivi de la tête. Sensibilité aux taps : plus haute pour des taps légers, plus basse si elle se déclenche sans tap. Pas encore essayé sur un Mac avec des lunettes : le journal indique chaque secousse, envoyez les journaux si elle rate.</string>
+	<key>Tap: recentre. Hold about a second with your head level: set level.</key>
+	<string>Appui : recentrer. Maintenir environ une seconde, la tête droite : mettre à niveau.</string>
 	<key>Taps on the glasses</key>
 	<string>Taps sur les lunettes</string>
 	<key>Teach it where you point</key>
@@ -998,6 +1038,10 @@
 	<string>Les lunettes sont en 2D.</string>
 	<key>The glasses are in 3D now.</key>
 	<string>Les lunettes sont en 3D.</string>
+	<key>The glasses' buttons</key>
+	<string>Les boutons des lunettes</string>
+	<key>The glasses' right arm: the X button near the hinge, + and − behind it on the lower edge.</key>
+	<string>La branche droite des lunettes : le bouton X près de la charnière, + et − derrière lui sur le bord inférieur.</string>
 	<key>The glasses' settings link is not open yet, so Steady mode cannot be turned on or off. It opens a few seconds after the glasses are plugged in.</key>
 	<string>La liaison des réglages des lunettes n'est pas encore ouverte : le mode Steady ne peut pas être activé ou désactivé. Elle s'ouvre quelques secondes après le branchement des lunettes.</string>
 	<key>The hand aims, a pinch clicks.</key>
@@ -1242,12 +1286,16 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>autorisez l'Enregistrement de l'écran pour voir vos écrans</string>
 	<key>allowed</key>
 	<string>autorisé</string>
+	<key>brighter</key>
+	<string>plus lumineux</string>
 	<key>changing settings…</key>
 	<string>modification des réglages…</string>
 	<key>comma</key>
 	<string>virgule</string>
 	<key>curve %@</key>
 	<string>courbure %@</string>
+	<key>dimmer</key>
+	<string>plus sombre</string>
 	<key>equals</key>
 	<string>égal</string>
 	<key>flat</key>
@@ -1300,10 +1348,16 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>moins</string>
 	<key>not allowed yet</key>
 	<string>pas encore autorisé</string>
+	<key>pitch %1$.1f°, roll %2$.1f°</key>
+	<string>tangage %1$.1f°, roulis %2$.1f°</string>
+	<key>recentre</key>
+	<string>recentrer</string>
 	<key>right</key>
 	<string>droit</string>
 	<key>right bracket</key>
 	<string>crochet droit</string>
+	<key>set level</key>
+	<string>mettre à niveau</string>
 	<key>status.plugInGlasses</key>
 	<string>Branchez vos lunettes.</string>
 	<key>waiting for its display</key>

@@ -38,6 +38,24 @@ enum SettingsRender {
         if render(.glasses, store: store, state: noLink, actions: actions, to: url) {
             written.append(url)
         }
+        // An XBX A01+ whose buttons Pocket XR has, X held, the last press a tap of + (settings-glasses-buttons.png).
+        let xbx: AppState = sampleState()
+        xbx.glassesName = "XBX A01+"
+        xbx.steadyAvailable = false
+        xbx.linkOpen = false
+        xbx.displayText = "1920 x 1080, 90 Hz"
+        var shown = GlassesButtonsShown()
+        shown.taken = true
+        shown.held = [.x]
+        shown.last = GlassesPress(.up, long: false)
+        shown.presses = 3
+        xbx.glassesButtons = shown
+        let xbxStore: SettingsStore = sampleStore()
+        xbxStore.s.hidTracking = true
+        let buttonsUrl: URL = folder.appendingPathComponent("settings-glasses-buttons.png")
+        if render(.glasses, store: xbxStore, state: xbx, actions: actions, to: buttonsUrl) {
+            written.append(buttonsUrl)
+        }
         return written
     }
 

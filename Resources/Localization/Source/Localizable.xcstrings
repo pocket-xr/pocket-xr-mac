@@ -52,6 +52,23 @@
         }
       }
     },
+    "%1$@ held: %2$@": {
+      "comment": "Settings > Glasses > The glasses' buttons: last press, a hold; %1$@ the button, %2$@ what it did.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ held: %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ maintenu : %2$@"
+          }
+        }
+      }
+    },
     "%1$@ is already %2$@.": {
       "comment": "Settings > Shortcuts: the keys are already used.",
       "localizations": {
@@ -65,6 +82,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les touches %1$@ servent déjà à %2$@."
+          }
+        }
+      }
+    },
+    "%1$@ tapped: %2$@": {
+      "comment": "Settings > Glasses > The glasses' buttons: last press, a tap; %1$@ the button, %2$@ what it did.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tapped: %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ appuyé : %2$@"
           }
         }
       }
@@ -1119,6 +1153,23 @@
         }
       }
     },
+    "Brighter: Pocket XR's picture, a step at a time.": {
+      "comment": "Settings > Glasses > The glasses' buttons: what the + button does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brighter: Pocket XR's picture, a step at a time."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus lumineux : l'image de Pocket XR, un cran à la fois."
+          }
+        }
+      }
+    },
     "Brightness": {
       "comment": "Settings > Picture: brightness slider.",
       "localizations": {
@@ -1166,6 +1217,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ramène les écrans devant vous, là où vous regardez."
+          }
+        }
+      }
+    },
+    "Buttons on the glasses": {
+      "comment": "Settings > Glasses > The glasses' buttons: status row.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buttons on the glasses"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boutons sur les lunettes"
           }
         }
       }
@@ -1816,6 +1884,23 @@
         }
       }
     },
+    "Dimmer: Pocket XR's picture, a step at a time.": {
+      "comment": "Settings > Glasses > The glasses' buttons: what the − button does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimmer: Pocket XR's picture, a step at a time."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus sombre : l'image de Pocket XR, un cran à la fois."
+          }
+        }
+      }
+    },
     "Displays": {
       "comment": "Settings > Glasses: macOS Displays settings.",
       "localizations": {
@@ -2054,6 +2139,23 @@
         }
       }
     },
+    "EAR": {
+      "comment": "Settings > Glasses > The glasses' buttons: drawing label, the end of the arm behind the ear.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EAR"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OREILLE"
+          }
+        }
+      }
+    },
     "Each eye gets its own picture, so screens sit at real depth.": {
       "comment": "Tour: 3D explanation.",
       "localizations": {
@@ -2173,6 +2275,23 @@
         }
       }
     },
+    "Every press comes here until the glasses are unplugged.": {
+      "comment": "Settings > Glasses > The glasses' buttons: the buttons are taken.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every press comes here until the glasses are unplugged."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque appui arrive ici jusqu'à ce que les lunettes soient débranchées."
+          }
+        }
+      }
+    },
     "Every screen %@ gives is open.": {
       "comment": "PC screens: every screen the PC offers is open.",
       "localizations": {
@@ -2237,6 +2356,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Écart des yeux"
+          }
+        }
+      }
+    },
+    "FRONT": {
+      "comment": "Settings > Glasses > The glasses' buttons: drawing label, the front of the glasses.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FRONT"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AVANT"
           }
         }
       }
@@ -2921,6 +3057,40 @@
         }
       }
     },
+    "Held": {
+      "comment": "Settings > Glasses > The glasses' buttons: chip on a button held now.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Held"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenu"
+          }
+        }
+      }
+    },
+    "Held now: %@.": {
+      "comment": "Settings > Glasses > The glasses' buttons: accessibility, the buttons held now; %@ is their names.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Held now: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenus : %@."
+          }
+        }
+      }
+    },
     "Help": {
       "comment": "Settings sidebar: tour, logs and app settings.",
       "localizations": {
@@ -3482,6 +3652,23 @@
         }
       }
     },
+    "Last press": {
+      "comment": "Settings > Glasses > The glasses' buttons: the last button press row.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last press"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernier appui"
+          }
+        }
+      }
+    },
     "Launcher": {
       "comment": "Keyboard shortcut title.",
       "localizations": {
@@ -3716,6 +3903,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Permet à un pincement de cliquer pour vous."
+          }
+        }
+      }
+    },
+    "Level": {
+      "comment": "Settings > Head tracking: level row, for glasses whose motion sensor sits tilted.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à niveau"
+          }
+        }
+      }
+    },
+    "Levelled: the motion sensor sits at %@ in the frame. Look straight ahead with your head level and click to measure again.": {
+      "comment": "Settings > Head tracking > Level: after a level; %@ is the sensor's pitch and roll.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levelled: the motion sensor sits at %@ in the frame. Look straight ahead with your head level and click to measure again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis à niveau : le capteur de mouvement est à %@ dans la monture. Regardez droit devant, la tête droite, et cliquez pour mesurer à nouveau."
           }
         }
       }
@@ -4706,6 +4927,23 @@
         }
       }
     },
+    "Not levelled yet. Look straight ahead with your head level, then click. For glasses whose motion sensor sits tilted in the frame, such as the XBX A01+.": {
+      "comment": "Settings > Head tracking > Level: before any level.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not levelled yet. Look straight ahead with your head level, then click. For glasses whose motion sensor sits tilted in the frame, such as the XBX A01+."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore mis à niveau. Regardez droit devant, la tête droite, puis cliquez. Pour les lunettes dont le capteur de mouvement est incliné dans la monture, comme les XBX A01+."
+          }
+        }
+      }
+    },
     "Not now": {
       "comment": "PC screens: do not install Moonlight now.",
       "localizations": {
@@ -4770,6 +5008,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non définie. Le cadre repose au milieu de l'image, un peu bas."
+          }
+        }
+      }
+    },
+    "Not taken yet": {
+      "comment": "Settings > Glasses > The glasses' buttons: status chip, the buttons are not taken yet.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not taken yet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore pris"
           }
         }
       }
@@ -5811,6 +6066,23 @@
         }
       }
     },
+    "Pocket XR has them": {
+      "comment": "Settings > Glasses > The glasses' buttons: status chip, the buttons are taken.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pocket XR has them"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pris par Pocket XR"
+          }
+        }
+      }
+    },
     "Pocket XR needs two permissions, in System Settings, Privacy & Security:": {
       "comment": "Phone hosting: permissions introduction.",
       "localizations": {
@@ -6300,6 +6572,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les quitter"
+          }
+        }
+      }
+    },
+    "Read with Head tracking (USB HID), under Experimental.": {
+      "comment": "Settings > Glasses > The glasses' buttons: the buttons need the USB HID switch.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read with Head tracking (USB HID), under Experimental."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lus avec le suivi de la tête (USB HID), sous Expérimental."
           }
         }
       }
@@ -7273,6 +7562,23 @@
         }
       }
     },
+    "Set level": {
+      "comment": "Settings > Head tracking: level button.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set level"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à niveau"
+          }
+        }
+      }
+    },
     "Set your reach": {
       "comment": "Settings > Hands: starts setting the reach.",
       "localizations": {
@@ -8089,6 +8395,23 @@
         }
       }
     },
+    "Taken as head tracking starts, until the glasses are unplugged.": {
+      "comment": "Settings > Glasses > The glasses' buttons: the buttons are not taken yet.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taken as head tracking starts, until the glasses are unplugged."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pris au démarrage du suivi de la tête, jusqu'à ce que les lunettes soient débranchées."
+          }
+        }
+      }
+    },
     "Takes effect when Pocket XR opens again.": {
       "comment": "Settings > Space: a change needs a restart.",
       "localizations": {
@@ -8153,6 +8476,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tapez deux fois sur la monture des lunettes pour recentrer. Trois taps changent de vue uniquement lorsque l'interrupteur ci-dessous est activé : mode Steady activé ou désactivé si vos lunettes le proposent, sinon Ancrage au corps et Suivi fluide à tour de rôle. Environ 2 taps par seconde au maximum. Nécessite le suivi de la tête. Sensibilité aux taps : plus haute pour des taps légers, plus basse si elle se déclenche sans tap. Pas encore essayé sur un Mac avec des lunettes : le journal indique chaque secousse, envoyez les journaux si elle rate."
+          }
+        }
+      }
+    },
+    "Tap: recentre. Hold about a second with your head level: set level.": {
+      "comment": "Settings > Glasses > The glasses' buttons: what the X button does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap: recentre. Hold about a second with your head level: set level."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appui : recentrer. Maintenir environ une seconde, la tête droite : mettre à niveau."
           }
         }
       }
@@ -8510,6 +8850,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les lunettes sont en 3D."
+          }
+        }
+      }
+    },
+    "The glasses' buttons": {
+      "comment": "Settings > Glasses: card about the XBX's own buttons, taken by Pocket XR.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The glasses' buttons"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les boutons des lunettes"
+          }
+        }
+      }
+    },
+    "The glasses' right arm: the X button near the hinge, + and − behind it on the lower edge.": {
+      "comment": "Settings > Glasses > The glasses' buttons: accessibility description of the drawing.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The glasses' right arm: the X button near the hinge, + and − behind it on the lower edge."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La branche droite des lunettes : le bouton X près de la charnière, + et − derrière lui sur le bord inférieur."
           }
         }
       }
@@ -10554,6 +10928,23 @@
         }
       }
     },
+    "brighter": {
+      "comment": "Settings > Glasses > The glasses' buttons: job of a press.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brighter"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plus lumineux"
+          }
+        }
+      }
+    },
     "changing settings…": {
       "comment": "Menu status: the glasses' settings are changing.",
       "localizations": {
@@ -10648,6 +11039,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "courbure %@"
+          }
+        }
+      }
+    },
+    "dimmer": {
+      "comment": "Settings > Glasses > The glasses' buttons: job of a press.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dimmer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plus sombre"
           }
         }
       }
@@ -11094,6 +11502,40 @@
         }
       }
     },
+    "pitch %1$.1f°, roll %2$.1f°": {
+      "comment": "Settings > Head tracking > Level: how the glasses' motion sensor sits in the frame, in degrees.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pitch %1$.1f°, roll %2$.1f°"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tangage %1$.1f°, roulis %2$.1f°"
+          }
+        }
+      }
+    },
+    "recentre": {
+      "comment": "Settings > Glasses > The glasses' buttons: job of a press.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "recentre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "recentrer"
+          }
+        }
+      }
+    },
     "right": {
       "comment": "Control panel: the right side of the screen.",
       "localizations": {
@@ -11124,6 +11566,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "crochet droit"
+          }
+        }
+      }
+    },
+    "set level": {
+      "comment": "Settings > Glasses > The glasses' buttons: job of a press.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "set level"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mettre à niveau"
           }
         }
       }
