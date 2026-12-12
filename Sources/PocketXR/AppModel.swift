@@ -104,6 +104,13 @@ final class AppState: ObservableObject {
     /// These glasses can do Steady mode.
     @Published var steadyAvailable = false
     @Published var screenRecordingAllowed = false
+    /// Night Shift in the glasses: whether macOS's Night Shift can be read, whether it is on now, and the colour
+    /// temperature it asks for (Kelvin; 0 when off or unreadable).
+    @Published var nightShiftAvailable = false
+    @Published var nightShiftActive = false
+    @Published var nightShiftCCT = 0.0
+    /// Why Night Shift cannot be followed, for the Settings card; nil when it can.
+    @Published var nightShiftNote: String?
     /// Virtual displays that exist now.
     @Published var virtualScreens = 0
     /// Screens captured and showing a picture.
@@ -208,6 +215,8 @@ protocol AppActions: AnyObject {
     func requestScreenRecording()
     func openScreenRecordingSettings()
     func openDisplaySettings()
+    /// Opens System Settings, Displays, Night Shift, where the schedule and warmth Pocket XR follows are set.
+    func openNightShiftSettings()
     func restartApp()
     func quit()
     /// Gives a shortcut new keys (Carbon modifier mask, [label] as shown, such as "⌃⌥R"). Nil when it was done,

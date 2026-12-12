@@ -395,11 +395,13 @@ struct SettingsPresetRow: View {
 struct SettingsPicturePane: View {
     @ObservedObject var store: SettingsStore
     @ObservedObject var state: AppState
+    let actions: SettingsActionsRef
 
     var body: some View {
         SettingsPaneScaffold(.picture) {
             depthCard.settingsArrive(1)
             lightCard.settingsArrive(2)
+            nightShiftCard.settingsArrive(3)
         }
     }
 
@@ -512,6 +514,53 @@ struct SettingsPicturePane: View {
                 .opacity(state.steady ? 0.4 : 1)
             }
         }
+    }
+
+    private var nightShiftCard: some View {
+        SettingsCard(String(localized: "Night Shift", comment: "Settings > Picture: Night Shift card title.")) {
+            SettingsRow(
+                String(localized: "Night Shift in the glasses", comment: "Settings > Picture: follow the Mac's Night Shift."),
+                note: String(localized: "Warms the picture in the glasses when Night Shift is on for this Mac. Set the schedule and warmth in System Settings, Displays, Night Shift.", comment: "Settings > Picture: what Night Shift in the glasses does.")
+            ) {
+                SettingsToggle(
+                    isOn: $store.s.followNightShift,
+                    label: String(localized: "Night Shift in the glasses", comment: "Settings > Picture: Night Shift switch accessibility label.")
+                )
+            }
+            if store.s.followNightShift {
+                SettingsDivider()
+                SettingsRow(
+                    String(localized: "On this Mac", comment: "Settings > Picture: the Mac's Night Shift state."),
+                    note: nightShiftStatus
+                )
+                SettingsDivider()
+                SettingsRow(
+                    String(localized: "Night Shift settings", comment: "Settings > Picture: where to change the Mac's Night Shift."),
+                    note: String(localized: "The schedule and warmth are set there.", comment: "Settings > Picture: Night Shift settings are in System Settings.")
+                ) {
+                    SettingsButton(String(localized: "Night Shift settings…", comment: "Settings > Picture: opens System Settings, Displays, Night Shift."),
+                                   symbol: "arrow.up.forward.app") {
+                        actions.target?.openNightShiftSettings()
+                    }
+                }
+                if let note = state.nightShiftNote {
+                    SettingsNote(note, warn: true)
+                }
+            }
+        }
+    }
+
+    private var nightShiftStatus: String {
+        guard state.nightShiftAvailable else {
+            return String(localized: "Not available on this Mac", comment: "Settings > Picture: Night Shift cannot be read on this Mac.")
+        }
+        guard state.nightShiftActive else {
+            return String(localized: "Off for now", comment: "Settings > Picture: Night Shift is not on at this moment.")
+        }
+        guard state.nightShiftCCT > 0 else {
+            return String(localized: "On, warmth not known", comment: "Settings > Picture: Night Shift is on but its warmth could not be read.")
+        }
+        return String(localized: "On, \(Int(state.nightShiftCCT.rounded())) K", comment: "Settings > Picture: Night Shift is on at a colour temperature, in kelvin.")
     }
 }
 

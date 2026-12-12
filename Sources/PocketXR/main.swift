@@ -21,6 +21,14 @@ if args.contains("--usb") {
     exit(0)
 }
 
+// PocketXR --night-shift-test   the Mac's Night Shift as CoreBrightness reports it, and the gains the glasses would draw
+if args.contains("--night-shift-test") {
+    MainActor.assumeIsolated {
+        print(NightShiftReader().report())
+    }
+    exit(0)
+}
+
 // PocketXR --hid-list [all]   the glasses' HID devices (XREAL and VITURE; "all": every one) with their USB interface
 //                             numbers, and Input Monitoring; nothing is written to any device
 if args.contains("--hid-list") {

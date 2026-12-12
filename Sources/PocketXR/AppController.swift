@@ -46,6 +46,12 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private var locatorScreen: Int?
     /// Quick pointer: the pointer drawn here at each frame, made on first use.
     private lazy var quickPointer = QuickPointer(device: device)
+    /// Night Shift in the glasses: the Mac's Night Shift read through CoreBrightness, and the gains the last read
+    /// asked for. Made on first use, so an app that does not follow Night Shift never loads CoreBrightness.
+    private lazy var nightShift = NightShiftReader()
+    private var nightShiftTint = NightShiftTint.neutral
+    private var nightShiftTicks = 0
+    private var nightShiftLogged = ""
     private var glasses: Glasses?
     private var fusion: HeadFusion?
     private var headPose: HeadPose?
@@ -151,6 +157,14 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             guard let self else { return }
             Task { @MainActor in self.screensChanged() }
         }
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) {
+            [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                guard self.store.s.followNightShift else { return }
+                self.refreshNightShift(forceLog: true)
+            }
+        }
         store.$s
             .removeDuplicates()
             .scan((SpaceSettings(), store.s)) { ($0.1, $1) }
@@ -166,6 +180,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             if store.s.tourSeen { CGRequestScreenCaptureAccess() }
         }
         recompute()
+        if store.s.followNightShift { refreshNightShift(forceLog: true) }
         screensChanged()
         let t = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
             guard let self else { return }
@@ -635,6 +650,18 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             updateOwnCapture()
             recompute()
         }
+        if old.followNightShift != new.followNightShift {
+            if new.followNightShift {
+                plog("night shift in the glasses: on")
+                refreshNightShift(forceLog: true)
+            } else {
+                nightShiftTint = NightShiftTint.neutral
+                state.nightShiftActive = false
+                state.nightShiftCCT = 0
+                state.nightShiftNote = nil
+                plog("night shift in the glasses: off")
+            }
+        }
         if old.tapSensitivity != new.tapSensitivity {
             taps.setSensitivity(new.tapSensitivity)
             plog("tap sensitivity: \(Int(new.tapSensitivity.rounded()))%")
@@ -742,6 +769,35 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         renderOptions = o
     }
 
+    /// Reads the Mac's Night Shift state and works out the gains the glasses draw. Read-only; see NightShiftReader.
+    private func refreshNightShift(forceLog: Bool = false) {
+        let reading = nightShift.read()
+        state.nightShiftAvailable = reading.available
+        state.nightShiftActive = reading.available && reading.active
+        state.nightShiftCCT = state.nightShiftActive ? reading.cctKelvin : 0
+        if state.nightShiftActive, reading.cctKelvin > 0 {
+            nightShiftTint = NightShiftTint.gains(cctKelvin: reading.cctKelvin)
+        } else {
+            nightShiftTint = NightShiftTint.neutral
+        }
+        let note: String?
+        if !reading.available {
+            note = String(localized: "Pocket XR cannot read Night Shift on this Mac; the glasses stay as they are.",
+                          comment: "Settings > Picture: Night Shift cannot be read, so the glasses stay neutral.")
+        } else if reading.active, reading.cctKelvin <= 0 {
+            note = String(localized: "Night Shift is on, but its warmth could not be read; the glasses stay as they are.",
+                          comment: "Settings > Picture: Night Shift is on but its colour temperature could not be read.")
+        } else {
+            note = nil
+        }
+        if state.nightShiftNote != note { state.nightShiftNote = note }
+        let line = nightShift.logLine(for: reading)
+        if forceLog || line != nightShiftLogged {
+            nightShiftLogged = line
+            plog("night shift: \(line)")
+        }
+    }
+
     // MARK: drawing
 
     private func frame(_ drawable: CAMetalDrawable) {
@@ -791,6 +847,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             plog("drawing: \(shape) (glasses report \(settingsState.stereo.map { "\($0)" } ?? "nothing") for 3D)")
         }
         var options = renderOptions
+        options.nightShift = store.s.followNightShift ? nightShiftTint : NightShiftTint.neutral
         if store.s.quickPointer, let d = displays {
             options.pointer = quickPointer.spot(screens: d.screens.map(\.id))
             options.pointerTexture = quickPointer.texture
@@ -926,6 +983,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         watchHidTracking(now)
         let allowed = CGPreflightScreenCaptureAccess()
         if allowed != state.screenRecordingAllowed { state.screenRecordingAllowed = allowed }
+        nightShiftTicks += 1
+        if store.s.followNightShift, nightShiftTicks % 8 == 0 { refreshNightShift() }
         updateStatus()
     }
 
@@ -1378,6 +1437,14 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         }
     }
 
+    func openNightShiftSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Displays-Settings.extension?nightShiftSection"),
+           NSWorkspace.shared.open(url) {
+            return
+        }
+        openDisplaySettings()
+    }
+
     func restartApp() {
         plog("restart asked")
         guard Bundle.main.bundleURL.pathExtension == "app" else { return }
@@ -1625,6 +1692,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         menu.addItem(item(String(localized: "Recentre", comment: "Menu: recentre the screens.") + shortcutHint("recentre"), #selector(menuRecentre)))
         menu.addItem(item(String(localized: "Steady mode", comment: "Menu: Steady mode.") + shortcutHint("steady"), #selector(menuSteady), on: state.steady, enabled: state.steadyAvailable && state.linkOpen))
         menu.addItem(item(String(localized: "3D side by side", comment: "Menu: 3D side by side.") + shortcutHint("depth"), #selector(menu3D), on: s.want3D))
+        menu.addItem(item(String(localized: "Night Shift in the glasses", comment: "Menu: Night Shift follows the Mac."), #selector(menuNightShift), on: s.followNightShift))
         menu.addItem(.separator())
 
         let layout = NSMenuItem(title: String(localized: "Layout", comment: "Menu: layout submenu."), action: nil, keyEquivalent: "")
@@ -1697,6 +1765,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     }
     @objc private func menuSteady() { setSteady(!state.steady) }
     @objc private func menu3D() { store.s.want3D.toggle() }
+    @objc private func menuNightShift() { store.s.followNightShift.toggle() }
     @objc private func menuBigger() { adjust(.bigger) }
     @objc private func menuSmaller() { adjust(.smaller) }
     @objc private func menuNearer() { adjust(.nearer) }

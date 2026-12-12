@@ -29,6 +29,8 @@ struct RenderOptions {
     /// Depth between windows (WindowDepth): 0 for off, else how much, 0.1 to 1. Drawn only with two eyes' pictures,
     /// and only for the screens the renderer has been given the windows of (Renderer.layers).
     var windowDepth = 0.0
+    /// Night Shift in the glasses: per-channel gains for everything drawn, (1, 1, 1) neutral.
+    var nightShift = NightShiftTint.neutral
 }
 
 /// One screen's windows for Depth between windows: [windows] front first, as WindowDepth.layers gives them; the level
@@ -86,6 +88,8 @@ final class Renderer {
         /// the first and the last of the windows it draws (both WindowDepth.maxLayers for the desktop behind them
         /// all); and how far under a window in front this level can show, as a part of the screen's width.
         var layer: SIMD4<Float> = .zero
+        /// Night Shift in the glasses: per-channel gains, (1, 1, 1) neutral.
+        var nightShift: SIMD4<Float> = SIMD4(1, 1, 1, 1)
     }
 
     /// Each panel's windows, by panel, for Depth between windows: drawn only in 3D and with RenderOptions.windowDepth
@@ -218,7 +222,8 @@ final class Renderer {
                     glow: SIMD4(Float(g.r), Float(g.g), Float(g.b), lit ? Float(options.glow) : 0),
                     size: size,
                     hasTexture: texture == nil ? 0 : 1,
-                    brightness: Float(options.brightness)
+                    brightness: Float(options.brightness),
+                    nightShift: SIMD4(options.nightShift, 1)
                 )
                 let pointerHere = options.pointer?.panel == index && options.pointerTexture != nil
                 if pointerHere, let spot = options.pointer {
@@ -337,7 +342,8 @@ final class Renderer {
 
     struct PanelVertexIn { packed_float3 position; packed_float2 uv; };
     struct PanelUniforms { float4x4 mvp; float4 tint; float4 glow; float2 size; float hasTexture; float brightness;
-                           float4 pointer; float hasPointer; float4 locator; float4 locatorColor; float4 layer; };
+                           float4 pointer; float hasPointer; float4 locator; float4 locatorColor; float4 layer;
+                           float4 nightShift; };
     struct PanelOut { float4 position [[position]]; float2 uv; };
 
     // The mesh is already in head-centred space; the picture's top left is uv (0, 0).
@@ -408,6 +414,8 @@ final class Renderer {
         float inside = max(-d, 0.0);
         float rim = (1.0 - smoothstep(2.0, 5.0, inside)) * 0.9 + exp(-inside / 26.0) * 0.28;
         colour = mix(colour, u.glow.rgb, saturate(rim * u.glow.a));
+        // Night Shift in the glasses: the same warm white point macOS gives the Mac's screen, on everything here.
+        colour *= u.nightShift.rgb;
         return float4(colour, alpha);
     }
 

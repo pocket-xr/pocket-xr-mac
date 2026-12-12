@@ -375,7 +375,7 @@ struct SettingsPaneHost: View {
     private var pane: some View {
         switch navigation.pane {
         case .space: SettingsSpacePane(store: store, state: state, actions: actions)
-        case .picture: SettingsPicturePane(store: store, state: state)
+        case .picture: SettingsPicturePane(store: store, state: state, actions: actions)
         case .tracking: SettingsTrackingPane(store: store, state: state)
         case .glasses: SettingsGlassesPane(store: store, state: state, actions: actions)
         case .hands: SettingsPaneScaffold(.hands) { HandsSettingsSection(store: store, state: state, actions: actions) }
