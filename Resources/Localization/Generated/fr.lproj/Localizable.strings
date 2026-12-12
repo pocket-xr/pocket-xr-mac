@@ -434,6 +434,10 @@
 	<string>Permet à Pocket XR de voir vos mains. L'image est utilisée uniquement sur ce Mac et n'est jamais conservée.</string>
 	<key>Lets a pinch click for you.</key>
 	<string>Permet à un pincement de cliquer pour vous.</string>
+	<key>Level</key>
+	<string>Mise à niveau</string>
+	<key>Levelled: the motion sensor sits at %@ in the frame. Look straight ahead with your head level and click to measure again.</key>
+	<string>Mis à niveau : le capteur de mouvement est à %@ dans la monture. Regardez droit devant, la tête droite, et cliquez pour mesurer à nouveau.</string>
 	<key>Light</key>
 	<string>Lumière</string>
 	<key>Line up</key>
@@ -550,6 +554,8 @@
 	<string>Pas en mode Steady : les lunettes y maintiennent une image plate, donc la 3D revient quand le mode Steady est désactivé.</string>
 	<key>Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.</key>
 	<string>Non conservé : les cinq pincements étaient à %@ degrés des points. Réessayez, la main sur chaque point au moment de pincer.</string>
+	<key>Not levelled yet. Look straight ahead with your head level, then click. For glasses whose motion sensor sits tilted in the frame, such as the XBX A01+.</key>
+	<string>Pas encore mis à niveau. Regardez droit devant, la tête droite, puis cliquez. Pour les lunettes dont le capteur de mouvement est incliné dans la monture, comme les XBX A01+.</string>
 	<key>Not now</key>
 	<string>Plus tard</string>
 	<key>Not plugged in yet. Plug them into a USB-C port that carries video. The tour works without them.</key>
@@ -854,6 +860,8 @@
 	<string>Sélectionné</string>
 	<key>Send logs to Mike</key>
 	<string>Envoyer les journaux à Mike</string>
+	<key>Set level</key>
+	<string>Mettre à niveau</string>
 	<key>Set your reach</key>
 	<string>Définir votre portée</string>
 	<key>Set: the box is centred where you pinched.</key>
@@ -1304,6 +1312,8 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>moins</string>
 	<key>not allowed yet</key>
 	<string>pas encore autorisé</string>
+	<key>pitch %1$.1f°, roll %2$.1f°</key>
+	<string>tangage %1$.1f°, roulis %2$.1f°</string>
 	<key>right</key>
 	<string>droit</string>
 	<key>right bracket</key>

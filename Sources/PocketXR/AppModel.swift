@@ -130,6 +130,8 @@ final class AppState: ObservableObject {
     @Published var pocketMode = false
     /// A game controller is connected: its name, else nil.
     @Published var controllerName: String?
+    /// How the glasses' motion sensor sits on the head once levelled ("pitch -45.2°, roll 3.1°"), nil if never.
+    @Published var levelText: String?
     /// Hand tracking: running, how many hands are seen now, and one line on where it stands for the windows to show
     /// ("Looking for the glasses' camera", "2 hands", "The camera is not allowed yet").
     @Published var handsRunning = false
@@ -167,6 +169,8 @@ enum SpaceAdjust: CaseIterable {
 @MainActor
 protocol AppActions: AnyObject {
     func recentre()
+    /// Takes the head as level now (looking straight ahead): the motion sensor's tilt in the frame is kept and taken off.
+    func levelHeadTracking()
     func adjust(_ a: SpaceAdjust)
     func setSteady(_ on: Bool)
     /// Moves the whole Space by hand, degrees (left and up positive). Added to what is already there.
