@@ -2,10 +2,10 @@ import AppKit
 import PocketXRCore
 import SwiftUI
 
-// Pocket XR's control panel: the app's home, a small window on the Mac's own screen. From the top: what is plugged
-// in, a map of the displays (click a screen to put the pointer on it), a pad that moves and resizes the floating
-// screens by hand, the layout, size, distance and curve, 3D and Steady mode. Always dark, in the settings window's
-// look; its parts that are its own are in ControlPanelViews.swift.
+// Pocket XR's control panel: the app's home, a small window on the screen the user is working on. From the top: what
+// is plugged in, a map of the displays (click a screen to put the pointer on it), a pad that moves and resizes the
+// floating screens by hand, the layout, size, distance and curve, 3D and Steady mode. Always dark, in the settings
+// window's look; its parts that are its own are in ControlPanelViews.swift.
 
 enum ControlPanelMetrics {
     static let width: CGFloat = 440
@@ -39,23 +39,27 @@ final class ControlPanelController: NSObject, NSWindowDelegate {
         window?.isVisible ?? false
     }
 
-    /// Makes the window on first use, in the middle of the Mac's own screen, and brings it to the front. Pocket XR is
-    /// a menu bar app, so it has to step forward itself.
-    func show() {
+    /// Makes the window on first use, on the screen the user is working on, and brings it to the front. Pocket XR is
+    /// a menu bar app, so it has to step forward itself. A window already on that screen keeps the place the user gave
+    /// it; one opened from another screen's menu bar moves there.
+    func show(on screen: NSScreen? = nil) {
+        let wanted: NSScreen? = screen.flatMap { $0.canShowWindow ? $0 : nil }
+        let target: NSScreen? = wanted ?? (window == nil ? NSScreen.underPointer : nil)
         let w: NSWindow
         if let existing = window {
             w = existing
+            w.place(on: target)
         } else {
-            w = makeWindow()
+            w = makeWindow(on: target)
             window = w
-            w.centre(on: NSScreen.own)
         }
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
-        w.keepOnOwnScreen("control panel")
+        w.keepOnWindowScreen("control panel")
+        plog("control panel: shown on \(w.screen?.localizedName ?? "no screen")")
     }
 
-    func keepOnOwnScreen() { window?.keepOnOwnScreen("control panel") }
+    func keepOnWindowScreen() { window?.keepOnWindowScreen("control panel") }
 
     /// Closing only hides it; the menu brings it back as it was.
     func windowShouldClose(_ sender: NSWindow) -> Bool {
@@ -63,8 +67,8 @@ final class ControlPanelController: NSObject, NSWindowDelegate {
         return false
     }
 
-    private func makeWindow() -> NSWindow {
-        let height: CGFloat = fittedHeight(measuredHeight())
+    private func makeWindow(on screen: NSScreen?) -> NSWindow {
+        let height: CGFloat = fittedHeight(measuredHeight(), on: screen)
         let rect = NSRect(x: 0, y: 0, width: ControlPanelMetrics.width, height: height)
         let style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
         let w = NSWindow(contentRect: rect, styleMask: style, backing: .buffered, defer: false)
@@ -94,6 +98,7 @@ final class ControlPanelController: NSObject, NSWindowDelegate {
         host.sizingOptions = []
         w.contentView = host
         w.setContentSize(rect.size)
+        w.centre(on: screen ?? NSScreen.own)
         return w
     }
 
@@ -106,9 +111,9 @@ final class ControlPanelController: NSObject, NSWindowDelegate {
         return size.height
     }
 
-    /// As tall as the content, but never taller than the Mac's screen has room for (the content scrolls then).
-    private func fittedHeight(_ wanted: CGFloat) -> CGFloat {
-        let screen: NSScreen? = window?.screen ?? NSScreen.own
+    /// As tall as the content, but never taller than the screen has room for (the content scrolls then).
+    private func fittedHeight(_ wanted: CGFloat, on target: NSScreen? = nil) -> CGFloat {
+        let screen: NSScreen? = target ?? window?.screen ?? NSScreen.own
         let room: CGFloat = (screen?.visibleFrame.height ?? 800) - 12
         return min(max(wanted.rounded(.up), 320), max(room, 320))
     }
@@ -122,7 +127,7 @@ final class ControlPanelController: NSObject, NSWindowDelegate {
         frame.origin.y += frame.height - target
         frame.size.height = target
         w.setFrame(frame, display: true, animate: false)
-        w.keepOnOwnScreen("control panel")
+        w.keepOnWindowScreen("control panel")
     }
 }
 

@@ -103,10 +103,10 @@ final class PocketMode {
 
     /// The Mac's own screens: every screen that is neither the glasses nor one of Pocket XR's floating screens.
     private func ownScreens() -> [NSScreen] {
-        let real: [NSScreen] = NSScreen.screens.filter { !$0.isGlassesScreen && !$0.isPocketXRScreen }
+        let real: [NSScreen] = NSScreen.macScreens
         if !real.isEmpty { return real }
         // Never the glasses: a fallback that covered them would black out the one thing there is to look at.
-        if let own = NSScreen.own, !own.isGlassesScreen, !own.isPocketXRScreen {
+        if let own = NSScreen.own, own.isMacScreen {
             return [own]
         }
         return []

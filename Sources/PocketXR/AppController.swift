@@ -195,9 +195,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private func screensChanged() {
         guard !quitting else { return }
         BuiltInMode.remember()
-        // Pocket XR's own windows stay on the Mac's screen, now and once macOS has finished moving things.
-        keepWindowsOnOwnScreen()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.keepWindowsOnOwnScreen() }
+        // Pocket XR's own windows stay on a screen macOS shows, now and once macOS has finished moving things.
+        keepWindowsOnWindowScreens()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.keepWindowsOnWindowScreens() }
         let usb = UsbDevices.list()
         let found = Glasses.detect(usb)
         if displaysWereRemoved, found != nil, Bundle.main.bundleURL.pathExtension == "app" {
@@ -1151,9 +1151,23 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         settings.setSteady(on)
     }
 
-    func openTour() { tourWindow.show() }
+    /// The screen whose menu bar the status menu is being used from: the status item's own (macOS moves the real item
+    /// to the menu bar that was clicked), else the screen under the pointer, which is over the open menu.
+    private var menuBarScreen: NSScreen? {
+        if let screen = statusItem.button?.window?.screen, screen.canShowWindow { return screen }
+        return NSScreen.underPointer
+    }
 
-    func openControlPanel() { controlPanel.show() }
+    /// The screen the user is working on, for a window the app opens by itself: the key window's, else the one under
+    /// the pointer. A floating screen counts when the user is in the glasses.
+    private var workingScreen: NSScreen? {
+        if let screen = NSApp.keyWindow?.screen, screen.canShowWindow { return screen }
+        return NSScreen.underPointer
+    }
+
+    func openTour() { tourWindow.show(on: workingScreen) }
+
+    func openControlPanel() { controlPanel.show(on: workingScreen) }
 
     // MARK: launcher, Pocket mode, hands
 
@@ -1295,13 +1309,13 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         if state.pointerScreen != pointerScreen { state.pointerScreen = pointerScreen }
     }
 
-    private func keepWindowsOnOwnScreen() {
-        controlPanel.keepOnOwnScreen()
-        tourWindow.keepOnOwnScreen()
-        settingsWindow.keepOnOwnScreen()
+    private func keepWindowsOnWindowScreens() {
+        controlPanel.keepOnWindowScreen()
+        tourWindow.keepOnWindowScreen()
+        settingsWindow.keepOnWindowScreen()
     }
 
-    func openSettings() { settingsWindow.show() }
+    func openSettings() { settingsWindow.show(on: workingScreen) }
 
     func sendLogs() { SendLogs.run() }
 
@@ -1674,7 +1688,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         menu.addItem(item(String(localized: L10n.menuQuit), #selector(menuQuit), key: "q"))
     }
 
-    @objc private func menuPanel() { openControlPanel() }
+    @objc private func menuPanel() { controlPanel.show(on: menuBarScreen) }
     @objc private func menuLauncher() { toggleLauncher() }
     @objc private func menuPocket() { setPocketMode(!state.pocketMode) }
     @objc private func menuHands() { setHands(!state.handsRunning) }
@@ -1704,8 +1718,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     @objc private func menuMoreCurve() { adjust(.moreCurve) }
     @objc private func menuLessCurve() { adjust(.lessCurve) }
     @objc private func menuHeadTracking() { store.s.headTracking.toggle() }
-    @objc private func menuSettings() { openSettings() }
-    @objc private func menuTour() { openTour() }
+    @objc private func menuSettings() { settingsWindow.show(on: menuBarScreen) }
+    @objc private func menuTour() { tourWindow.show(on: menuBarScreen) }
     @objc private func menuSendLogs() { sendLogs() }
     @objc private func menuRestart() { restartApp() }
     @objc private func menuQuit() { quit() }

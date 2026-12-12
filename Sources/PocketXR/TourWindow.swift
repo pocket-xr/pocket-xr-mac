@@ -37,11 +37,11 @@ final class TourWindowController: NSObject, NSWindowDelegate {
 
     var isVisible: Bool { window?.isVisible ?? false }
 
-    func keepOnOwnScreen() { window?.keepOnOwnScreen("tour") }
+    func keepOnWindowScreen() { window?.keepOnWindowScreen("tour") }
 
-    /// Shows the tour at [step]. The window is made on first use. A tour that is already open stays on the step it
-    /// is on, unless a step other than the first is asked for.
-    func show(step: TourStep = .welcome) {
+    /// Shows the tour at [step], on the screen the user is working on. The window is made on first use. A tour that
+    /// is already open stays on the step it is on, unless a step other than the first is asked for.
+    func show(step: TourStep = .welcome, on screen: NSScreen? = nil) {
         if isVisible {
             if step != .welcome { model.open(at: step) }
         } else {
@@ -51,10 +51,15 @@ final class TourWindowController: NSObject, NSWindowDelegate {
         }
         let shown: TourNSWindow = window ?? makeWindow()
         window = shown
-        if !shown.isVisible { shown.centre(on: NSScreen.own) }
+        let wanted: NSScreen? = screen.flatMap { $0.canShowWindow ? $0 : nil }
+        if !shown.isVisible {
+            shown.centre(on: wanted ?? NSScreen.underPointer ?? NSScreen.own)
+        } else {
+            shown.place(on: wanted)
+        }
         NSApp.activate(ignoringOtherApps: true)
         shown.makeKeyAndOrderFront(nil)
-        shown.keepOnOwnScreen("tour")
+        shown.keepOnWindowScreen("tour")
         plog("tour: shown on \(shown.screen?.localizedName ?? "no screen")")
     }
 
@@ -83,7 +88,6 @@ final class TourWindowController: NSObject, NSWindowDelegate {
         made.onKey = { [weak self] code in
             self?.key(code) ?? false
         }
-        made.center()
         return made
     }
 

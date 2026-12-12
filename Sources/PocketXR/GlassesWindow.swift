@@ -120,29 +120,74 @@ extension NSScreen {
     /// Whether this is one of Pocket XR's own floating screens (which can only be seen in the glasses).
     var isPocketXRScreen: Bool { localizedName.hasPrefix("Pocket XR") }
 
+    /// Whether Pocket XR may show a window on this screen: every screen except the glasses' own display, which the app
+    /// covers with its picture. A floating screen is one of them: the user may be working in the glasses.
+    var canShowWindow: Bool { !isGlassesScreen }
+
+    /// Whether this is one of the Mac's own screens: not the glasses' display and not one of Pocket XR's floating
+    /// screens (which can only be seen in the glasses).
+    var isMacScreen: Bool { !isGlassesScreen && !isPocketXRScreen }
+
     /// The glasses' display: a screen whose name says XREAL, VITURE, XBX and the like, or is the glasses' USB product
     /// name, or "Air" while an Air is on USB.
     static var glasses: NSScreen? {
         screens.first { $0.isGlassesScreen }
     }
 
-    /// The Mac's own screen, where Pocket XR's windows belong: the built-in one, else the first that is neither the
-    /// glasses nor one of Pocket XR's floating screens (which can only be seen in the glasses).
+    /// The Mac's own screens, the fallback for Pocket XR's windows: every screen that is neither the glasses' display
+    /// nor one of Pocket XR's floating screens.
+    static var macScreens: [NSScreen] {
+        screens.filter(\.isMacScreen)
+    }
+
+    /// The screens Pocket XR may show a window on.
+    static var windowScreens: [NSScreen] {
+        screens.filter(\.canShowWindow)
+    }
+
+    /// The screen under the pointer, if Pocket XR may show a window on it: the glasses' display is left out.
+    static var underPointer: NSScreen? {
+        let point = NSEvent.mouseLocation
+        return windowScreens.first { $0.frame.contains(point) }
+    }
+
+    /// The Mac's own screen, where Pocket XR's windows fall back to: the built-in one, else the first that is neither
+    /// the glasses nor one of Pocket XR's floating screens (which can only be seen in the glasses).
     static var own: NSScreen? {
-        let real = screens.filter { !$0.isGlassesScreen && !$0.isPocketXRScreen }
+        let real = macScreens
         return real.first { $0.displayID.map { CGDisplayIsBuiltin($0) != 0 } ?? false } ?? real.first ?? main
     }
 }
 
 extension NSWindow {
-    /// Puts the window in the middle of [screen], whichever screen the pointer or the last window was on.
-    /// Brings a shown window back to the Mac's own screen when it is not on it. macOS moves windows about when
-    /// displays come and go, as they do when the glasses are plugged in and switch to 3D, and one left on the glasses
-    /// or on a floating screen cannot be seen (the tour was, 16 Nov 2026).
-    func keepOnOwnScreen(_ what: String) {
-        guard isVisible, let own = NSScreen.own else { return }
+    /// Whether the window's middle is on a screen Pocket XR may show it on. Any of them will do: an external monitor
+    /// and a floating screen in the glasses are as valid as the built-in screen.
+    var isOnWindowScreen: Bool {
         let mid = NSPoint(x: frame.midX, y: frame.midY)
-        if own.frame.contains(mid) { return }
+        return NSScreen.windowScreens.contains { $0.frame.contains(mid) }
+    }
+
+    /// Whether the window is already on [screen], by display rather than by NSScreen object.
+    func isOn(_ screen: NSScreen) -> Bool {
+        guard let current = self.screen else { return false }
+        if let a = current.displayID, let b = screen.displayID { return a == b }
+        return current.frame == screen.frame
+    }
+
+    /// Puts the window in the middle of [screen] when Pocket XR may show a window there and it is not the screen the
+    /// window is already on. A window already there keeps the place the user gave it.
+    func place(on screen: NSScreen?) {
+        guard let screen, screen.canShowWindow, !isOn(screen) else { return }
+        centre(on: screen)
+    }
+
+    /// Keeps a shown window on a screen Pocket XR may show it on. macOS moves windows about when displays come and go,
+    /// as they do when the glasses are plugged in and switch to 3D; one left on the glasses' own display cannot be seen
+    /// (the tour was, 16 Nov 2026). An external monitor or a floating screen the user is working on is fine.
+    func keepOnWindowScreen(_ what: String) {
+        guard isVisible else { return }
+        if isOnWindowScreen { return }
+        guard let own = NSScreen.own else { return }
         plog("\(what): was on \(screen?.localizedName ?? "no screen"), moved to \(own.localizedName)")
         centre(on: own)
         orderFrontRegardless()
