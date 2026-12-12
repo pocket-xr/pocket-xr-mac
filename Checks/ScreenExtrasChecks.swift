@@ -11,6 +11,8 @@ func screenExtrasChecks() {
     check(ScreenSampling.taps(texelsPerPixel: 1920.0 / 1229) == 2, "three screens in Steady mode: two a side")
     check(ScreenSampling.taps(texelsPerPixel: 2.4) == 3, "under half size: three a side")
     check(ScreenSampling.taps(texelsPerPixel: 9) == ScreenSampling.mostTaps, "very small: no more than the most")
+    check(ScreenSampling.taps(texelsPerPixel: 2.4, cap: ScreenSampling.mostTapsLowPerformance) == 1,
+          "low performance: one sample")
     check(ScreenSampling.taps(texelsPerPixel: .nan) == 1, "no size known: one sample")
 
     // The pointer's ring

@@ -230,6 +230,9 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     public var windowDepth = false
     /// How much depth between windows, 0.1 to 1.
     public var windowDepthAmount = WindowDepth.defaultAmount
+    /// Fewer samples of a screen's picture per glasses pixel (1 instead of 9), for a lighter GPU load on modest Macs.
+    /// Takes effect at once; text and small details may look jagged or shimmer on screens drawn smaller than their pixels.
+    public var lowPerformance = false
     /// The focused screen's outline, 0 off to 1.
     public var glow = 1.0
     public var glowColor = GlowColor.blue
@@ -490,6 +493,7 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         ipdMm = try c.decodeIfPresent(Double.self, forKey: .ipdMm) ?? d.ipdMm
         windowDepth = try c.decodeIfPresent(Bool.self, forKey: .windowDepth) ?? d.windowDepth
         windowDepthAmount = try c.decodeIfPresent(Double.self, forKey: .windowDepthAmount) ?? d.windowDepthAmount
+        lowPerformance = try c.decodeIfPresent(Bool.self, forKey: .lowPerformance) ?? d.lowPerformance
         glow = try c.decodeIfPresent(Double.self, forKey: .glow) ?? d.glow
         glowColor = try c.decodeIfPresent(GlowColor.self, forKey: .glowColor) ?? d.glowColor
         edgeFade = try c.decodeIfPresent(EdgeFade.self, forKey: .edgeFade) ?? d.edgeFade

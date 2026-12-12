@@ -276,6 +276,8 @@
 	<string>For reading and working: the glasses hold the picture completely still themselves. %@ turns it on and off.</string>
 	<key>For reading and working: the glasses hold the picture completely still themselves. Works with the Aura; the One series is not tried on a Mac yet.</key>
 	<string>For reading and working: the glasses hold the picture completely still themselves. Works with the Aura; the One series is not tried on a Mac yet.</string>
+	<key>For smaller Macs: less work, but on screens shown small, text and small details can look jagged or shimmer.</key>
+	<string>For smaller Macs: less work, but on screens shown small, text and small details can look jagged or shimmer.</string>
 	<key>Forget phones</key>
 	<string>Forget phones</string>
 	<key>Four across</key>
@@ -462,6 +464,8 @@
 	<string>Looks where you look, so your hand aims like a ray.</string>
 	<key>Lost them, or sitting somewhere new? Recentre brings them back in front of you: press %@, or pick Recentre in the menu.</key>
 	<string>Lost them, or sitting somewhere new? Recentre brings them back in front of you: press %@, or pick Recentre in the menu.</string>
+	<key>Low performance</key>
+	<string>Low performance</string>
 	<key>Main + five stacked</key>
 	<string>Main + five stacked</string>
 	<key>Main + four stacked</key>
@@ -626,6 +630,8 @@
 	<string>Palm to your face</string>
 	<key>Palm to your face (back of the hand to the camera)</key>
 	<string>Palm to your face (back of the hand to the camera)</string>
+	<key>Performance</key>
+	<string>Performance</string>
 	<key>Permission</key>
 	<string>Permission</string>
 	<key>Permissions</key>

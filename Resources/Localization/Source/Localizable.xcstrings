@@ -11280,6 +11280,57 @@
           }
         }
       }
+    },
+    "Performance": {
+      "comment": "Settings > Picture: performance card title.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Performance"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Performance"
+          }
+        }
+      }
+    },
+    "Low performance": {
+      "comment": "Settings > Picture: fewer samples for a lighter GPU load.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low performance"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basse performance"
+          }
+        }
+      }
+    },
+    "For smaller Macs: less work, but on screens shown small, text and small details can look jagged or shimmer.": {
+      "comment": "Settings > Picture: low performance note.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For smaller Macs: less work, but on screens shown small, text and small details can look jagged or shimmer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour les Mac plus modestes : l'image demande moins de travail, mais sur les écrans affichés en petit, le texte et les petits détails peuvent devenir crénelés ou scintiller."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

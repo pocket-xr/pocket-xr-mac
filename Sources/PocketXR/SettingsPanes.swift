@@ -400,6 +400,7 @@ struct SettingsPicturePane: View {
         SettingsPaneScaffold(.picture) {
             depthCard.settingsArrive(1)
             lightCard.settingsArrive(2)
+            performanceCard.settingsArrive(3)
         }
     }
 
@@ -511,6 +512,16 @@ struct SettingsPicturePane: View {
                 .disabled(state.steady)
                 .opacity(state.steady ? 0.4 : 1)
             }
+        }
+    }
+
+    private var performanceCard: some View {
+        SettingsCard(String(localized: "Performance", comment: "Settings > Picture: performance card title.")) {
+            SettingsToggleRow(
+                String(localized: "Low performance", comment: "Settings > Picture: fewer samples for a lighter GPU load."),
+                note: String(localized: "For smaller Macs: less work, but on screens shown small, text and small details can look jagged or shimmer.", comment: "Settings > Picture: low performance note."),
+                isOn: $store.s.lowPerformance
+            )
         }
     }
 }
