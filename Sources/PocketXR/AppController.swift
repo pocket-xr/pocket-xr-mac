@@ -72,6 +72,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private var hotKeys = [HotKey]()
     private var watchers = Set<AnyCancellable>()
     private var statusTimer: Timer?
+    /// When macOS permissions were last asked (TCC checks are not free), and when the menu's status line was last
+    /// worked out. Both are wall clock seconds (systemUptime).
+    private var lastPermissionCheck = 0.0
+    private var lastStatusPublish = 0.0
     private var quitting = false
     private var displaysWereRemoved = false
     /// When the glasses' display was last seen to go, nil while it is there.
@@ -151,6 +155,12 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             guard let self else { return }
             Task { @MainActor in self.screensChanged() }
         }
+        // Coming back to the app is a good moment to ask macOS about permissions again: one may just have been
+        // granted in System Settings.
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in self.checkPermissions(force: true) }
+        }
         store.$s
             .removeDuplicates()
             .scan((SpaceSettings(), store.s)) { ($0.1, $1) }
@@ -160,6 +170,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             }
             .store(in: &watchers)
         state.screenRecordingAllowed = CGPreflightScreenCaptureAccess()
+        checkPermissions(force: true)
         if !state.screenRecordingAllowed {
             plog("screen recording: not allowed yet")
             // A new copy is asked in the tour, where it is explained; one that has seen the tour is asked here.
@@ -167,6 +178,11 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         }
         recompute()
         screensChanged()
+        // A live view that comes back on screen (Settings opened, a covered window brought forward, the panel
+        // reopened) shows the numbers as they are now, not as they were when it went away.
+        state.live.visibility.onBecomeWanted = { [weak self] in
+            DispatchQueue.main.async { self?.refreshLive() }
+        }
         let t = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
             guard let self else { return }
             Task { @MainActor in self.tick() }
@@ -897,36 +913,76 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         guard !quitting else { return }
         trackPointer()
         publishDisplayTiles()
+        checkPermissions(force: false)
+        updateEdgeHint()
+        let now = ProcessInfo.processInfo.systemUptime
+        // A live view gets the numbers four times a second. With none (Settings closed, hidden or another pane
+        // showing), the menu's status still needs them, once a second.
+        let liveWanted = state.live.visibility.wanted
+        let statusDue = now - lastStatusPublish >= 1
+        let publishStatus = liveWanted || statusDue
+        if publishStatus { state.fps = window?.glassesView.fps ?? 0 }
+        state.setCapturing(captures.filter { $0.texture != nil }.count)
+        frameRate.update(count: framesDrawn, now: now)
+        if let pose = headPose, let f = fusion {
+            let hz = fusedRate.update(count: pose.sampleCount, now: now)
+            if publishStatus {
+                state.imuHz = hz
+                state.setTrackingOn(hz > 0)
+                state.setBiasReady(f.biasReady)
+            }
+            let yp = pose.yawPitchDeg
+            state.live.setPose(yawDeg: yp.yaw, pitchDeg: yp.pitch, publish: liveWanted)
+            if liveWanted {
+                let head = pose.headYawPitchRollDeg
+                state.live.setHead(yawDeg: head.yaw, pitchDeg: head.pitch, rollDeg: head.roll)
+            }
+        } else {
+            fusedRate = RateMeter()
+            if publishStatus {
+                state.setTrackingOn(false)
+                state.imuHz = 0
+            }
+            state.live.setPose(yawDeg: 0, pitchDeg: 0, publish: liveWanted)
+        }
+        watchHidTracking(now)
+        if statusDue {
+            lastStatusPublish = now
+            updateStatus()
+        }
+    }
+
+    /// Reads what the menu shows right now, whatever the live views are doing. Used when the menu opens.
+    private func refreshLive() {
+        state.fps = window?.glassesView.fps ?? 0
+        state.setCapturing(captures.filter { $0.texture != nil }.count)
+        guard let pose = headPose, let f = fusion else {
+            state.setTrackingOn(false)
+            state.imuHz = 0
+            return
+        }
+        let now = ProcessInfo.processInfo.systemUptime
+        let hz = fusedRate.update(count: pose.sampleCount, now: now)
+        state.imuHz = hz
+        state.setTrackingOn(hz > 0)
+        state.setBiasReady(f.biasReady)
+        let yp = pose.yawPitchDeg
+        state.live.setPose(yawDeg: yp.yaw, pitchDeg: yp.pitch, publish: true)
+        let head = pose.headYawPitchRollDeg
+        state.live.setHead(yawDeg: head.yaw, pitchDeg: head.pitch, rollDeg: head.roll)
+    }
+
+    /// macOS's permissions, asked no more than every five seconds unless [force] says something just changed.
+    private func checkPermissions(force: Bool) {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard force || now - lastPermissionCheck >= 5 else { return }
+        lastPermissionCheck = now
         let trusted = AXIsProcessTrusted()
         if trusted != state.accessibilityAllowed { state.accessibilityAllowed = trusted }
         let camera = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
         if camera != state.cameraAllowed { state.cameraAllowed = camera }
-        updateEdgeHint()
-        state.fps = window?.glassesView.fps ?? 0
-        state.capturing = captures.filter { $0.texture != nil }.count
-        let now = ProcessInfo.processInfo.systemUptime
-        frameRate.update(count: framesDrawn, now: now)
-        if let pose = headPose, let f = fusion {
-            let hz = fusedRate.update(count: pose.sampleCount, now: now)
-            state.imuHz = hz
-            state.trackingOn = hz > 0
-            state.biasReady = f.biasReady
-            let yp = pose.yawPitchDeg
-            state.yawDeg = yp.yaw
-            state.pitchDeg = yp.pitch
-            let head = pose.headYawPitchRollDeg
-            state.headYawDeg = head.yaw
-            state.headPitchDeg = head.pitch
-            state.headRollDeg = head.roll
-        } else {
-            fusedRate = RateMeter()
-            state.trackingOn = false
-            state.imuHz = 0
-        }
-        watchHidTracking(now)
         let allowed = CGPreflightScreenCaptureAccess()
         if allowed != state.screenRecordingAllowed { state.screenRecordingAllowed = allowed }
-        updateStatus()
     }
 
     /// The USB HID head tracking diagnostic line, or nil when head tracking is not over USB HID.
@@ -1153,7 +1209,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
 
     func openTour() { tourWindow.show() }
 
-    func openControlPanel() { controlPanel.show() }
+    func openControlPanel() {
+        refreshLive()
+        controlPanel.show()
+    }
 
     // MARK: launcher, Pocket mode, hands
 
@@ -1301,7 +1360,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         settingsWindow.keepOnOwnScreen()
     }
 
-    func openSettings() { settingsWindow.show() }
+    func openSettings() {
+        checkPermissions(force: true)
+        settingsWindow.show()
+    }
 
     func sendLogs() { SendLogs.run() }
 
@@ -1566,6 +1628,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     }
 
     func menuWillOpen(_ menu: NSMenu) {
+        checkPermissions(force: true)
+        refreshLive()
         updateStatus()
         updateMenu()
     }

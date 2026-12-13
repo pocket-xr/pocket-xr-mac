@@ -27,6 +27,7 @@ final class ControlPanelController: NSObject, NSWindowDelegate {
     private let state: AppState
     private let actionsRef: SettingsActionsRef
     private var window: NSWindow?
+    private var liveObservers = [NSObjectProtocol]()
 
     init(store: SettingsStore, state: AppState, actions: AppActions) {
         self.store = store
@@ -53,6 +54,8 @@ final class ControlPanelController: NSObject, NSWindowDelegate {
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
         w.keepOnOwnScreen("control panel")
+        state.live.visibility.window("control panel", visible: true)
+        DispatchQueue.main.async { [weak self, weak w] in self?.updateLiveVisibility(w) }
     }
 
     func keepOnOwnScreen() { window?.keepOnOwnScreen("control panel") }
@@ -60,6 +63,7 @@ final class ControlPanelController: NSObject, NSWindowDelegate {
     /// Closing only hides it; the menu brings it back as it was.
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         sender.orderOut(nil)
+        state.live.visibility.window("control panel", visible: false)
         return false
     }
 
@@ -94,7 +98,31 @@ final class ControlPanelController: NSObject, NSWindowDelegate {
         host.sizingOptions = []
         w.contentView = host
         w.setContentSize(rect.size)
+        watchLiveVisibility(w)
         return w
+    }
+
+    /// Tells the live readings whether the panel can be seen. Covered or hidden, it stops redrawing its pad.
+    private func watchLiveVisibility(_ w: NSWindow) {
+        guard liveObservers.isEmpty else { return }
+        let centre = NotificationCenter.default
+        let update: @Sendable (Notification) -> Void = { [weak self, weak w] _ in
+            Task { @MainActor in self?.updateLiveVisibility(w) }
+        }
+        let gone: @Sendable (Notification) -> Void = { [weak self] _ in
+            Task { @MainActor in self?.state.live.visibility.window("control panel", visible: false) }
+        }
+        for name in [NSWindow.didChangeOcclusionStateNotification, NSWindow.didDeminiaturizeNotification] {
+            liveObservers.append(centre.addObserver(forName: name, object: w, queue: .main, using: update))
+        }
+        for name in [NSWindow.didMiniaturizeNotification, NSWindow.willCloseNotification] {
+            liveObservers.append(centre.addObserver(forName: name, object: w, queue: .main, using: gone))
+        }
+    }
+
+    private func updateLiveVisibility(_ w: NSWindow?) {
+        let visible = w?.isVisible == true && (w?.occlusionState.contains(.visible) ?? false)
+        state.live.visibility.window("control panel", visible: visible)
     }
 
     /// The panel's whole height as its content stands now, before the window exists.
@@ -138,7 +166,7 @@ struct ControlPanelRootView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ControlPanelStrip(state: state)
+            ControlPanelStrip(state: state, live: state.live)
             if isStatic {
                 column
             } else {
@@ -149,6 +177,12 @@ struct ControlPanelRootView: View {
         .frame(width: ControlPanelMetrics.width)
         .background(Color.lookPage)
         .environment(\.colorScheme, .dark)
+        .onAppear {
+            if !isStatic { state.live.visibility.show("control panel") }
+        }
+        .onDisappear {
+            if !isStatic { state.live.visibility.hide("control panel") }
+        }
     }
 
     private var measure: some View {
@@ -161,11 +195,11 @@ struct ControlPanelRootView: View {
 
     private var column: some View {
         VStack(alignment: .leading, spacing: ControlPanelMetrics.gap) {
-            ControlPanelStatus(state: state)
+            ControlPanelStatus(state: state, live: state.live)
                 .settingsArrive(0)
             ControlPanelMapCard(store: store, state: state, actions: actions)
                 .settingsArrive(1)
-            ControlPanelPlaceCard(store: store, state: state, actions: actions)
+            ControlPanelPlaceCard(store: store, state: state, live: state.live, actions: actions)
                 .settingsArrive(2)
             ControlPanelSpaceCard(store: store, state: state, actions: actions)
                 .settingsArrive(3)
@@ -182,10 +216,11 @@ struct ControlPanelRootView: View {
 /// The top strip: the app's name beside the window's buttons, and what the picture is doing now on the right.
 struct ControlPanelStrip: View {
     @ObservedObject var state: AppState
+    @ObservedObject var live: LiveReadings
     @Environment(\.settingsStatic) private var isStatic
 
     private var fpsText: String {
-        "\(Int(state.fps.rounded())) fps"
+        "\(Int(live.fps.rounded())) fps"
     }
 
     var body: some View {
@@ -234,6 +269,7 @@ struct ControlPanelStrip: View {
 /// The glasses and one line saying where things stand.
 struct ControlPanelStatus: View {
     @ObservedObject var state: AppState
+    @ObservedObject var live: LiveReadings
 
     private var title: String {
         state.glassesName ?? String(localized: "Plug in your glasses", comment: "Control panel status: no glasses are plugged in.")
@@ -242,7 +278,7 @@ struct ControlPanelStatus: View {
     /// The status line without what the title already says: it starts with the glasses' name, and with no glasses
     /// it is the title's own words.
     private var line: String? {
-        var text: String = state.statusLine
+        var text: String = live.statusLine
         if let name = state.glassesName, text.hasPrefix(name) {
             text = String(text.dropFirst(name.count))
             while let c = text.first, c == " " || c == "·" { text.removeFirst() }

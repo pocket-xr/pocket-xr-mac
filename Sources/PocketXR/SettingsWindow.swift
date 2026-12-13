@@ -75,6 +75,7 @@ final class SettingsWindowController {
     private let actionsRef: SettingsActionsRef
     private let navigation: SettingsNavigation
     private var window: NSWindow?
+    private var liveObservers = [NSObjectProtocol]()
 
     static let defaultSize = NSSize(width: 880, height: 620)
     static let minimumSize = NSSize(width: 760, height: 540)
@@ -104,6 +105,11 @@ final class SettingsWindowController {
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
         w.keepOnOwnScreen("settings")
+        watchLiveVisibility(w)
+        // The window is on screen now; SwiftUI has not mounted its views yet. Read again once it has, and after the
+        // window server has worked out whether another window covers it.
+        state.live.visibility.window("settings", visible: true)
+        DispatchQueue.main.async { [weak self, weak w] in self?.updateLiveVisibility(w) }
     }
 
     func keepOnOwnScreen() { window?.keepOnOwnScreen("settings") }
@@ -136,6 +142,30 @@ final class SettingsWindowController {
         w.setFrameAutosaveName("PocketXRSettingsWindow")
         return w
     }
+
+    /// Tells the live readings whether this window can be seen. A covered, hidden or minimised window must not keep
+    /// redrawing its preview.
+    private func watchLiveVisibility(_ w: NSWindow) {
+        guard liveObservers.isEmpty else { return }
+        let centre = NotificationCenter.default
+        let update: @Sendable (Notification) -> Void = { [weak self, weak w] _ in
+            Task { @MainActor in self?.updateLiveVisibility(w) }
+        }
+        let gone: @Sendable (Notification) -> Void = { [weak self] _ in
+            Task { @MainActor in self?.state.live.visibility.window("settings", visible: false) }
+        }
+        for name in [NSWindow.didChangeOcclusionStateNotification, NSWindow.didDeminiaturizeNotification] {
+            liveObservers.append(centre.addObserver(forName: name, object: w, queue: .main, using: update))
+        }
+        for name in [NSWindow.didMiniaturizeNotification, NSWindow.willCloseNotification] {
+            liveObservers.append(centre.addObserver(forName: name, object: w, queue: .main, using: gone))
+        }
+    }
+
+    private func updateLiveVisibility(_ w: NSWindow?) {
+        let visible = w?.isVisible == true && (w?.occlusionState.contains(.visible) ?? false)
+        state.live.visibility.window("settings", visible: visible)
+    }
 }
 
 // MARK: the shell
@@ -162,7 +192,8 @@ struct SettingsRootView: View {
 
 /// The left side: the app's name, the panes, and what is happening now.
 struct SettingsSidebar: View {
-    @ObservedObject var state: AppState
+    /// What the status block shows comes from its own observations; the sidebar only passes it on.
+    let state: AppState
     @ObservedObject var navigation: SettingsNavigation
     @Namespace private var space
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -177,7 +208,7 @@ struct SettingsSidebar: View {
             name
             list
             Spacer(minLength: 16)
-            SettingsStatusBlock(state: state)
+            SettingsStatusBlock(state: state, live: state.live)
         }
         .padding(.horizontal, 10)
         .padding(.top, 50)
@@ -295,9 +326,10 @@ struct SettingsSidebarRow: View {
 /// frames a second, and whether the picture is 3D or Steady.
 struct SettingsStatusBlock: View {
     @ObservedObject var state: AppState
+    @ObservedObject var live: LiveReadings
 
     private var fpsText: String {
-        "\(Int(state.fps.rounded())) fps"
+        "\(Int(live.fps.rounded())) fps"
     }
 
     private var spoken: String {
