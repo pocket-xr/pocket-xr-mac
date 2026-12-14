@@ -125,8 +125,13 @@ The Deck's HeadFusion, ported as it is (it has been tuned on Mike's Aura):
 
 - Gyro integration, tilt pulled toward gravity (KP 1.0), axes per model (Aura x right, y up, z back; One family y and
   z flipped).
-- Gyro bias learnt only from two seconds of real stillness (four quiet half seconds, mean under 1 deg/s on the Aura,
-  spread under 0.6 deg/s). The first stillness in the first 5 s also recentres.
+- Gyro bias learnt only from two seconds of sample time, whatever the report rate (four quiet half seconds, mean
+  under 1 deg/s on the Aura, 3 on glasses not calibrated on board, spread under 0.6 deg/s, each with the worst tenth
+  of the samples left out). The cap follows the model's own axes, so a custom sensor map does not loosen an Aura's
+  1 deg/s. Each axis is judged on its own: a noisy pitch or roll axis does not hold the calm yaw axis back, and the
+  yaw bias is the median of the last five quiet runs. The first stillness in the first 5 s also recentres. Once
+  known, a quiet block may refine an axis only within 0.75 deg/s of it, so a slow head turn is not taken for drift,
+  and the bias is kept per model and sensor layout between runs.
 - Recentre brings the middle of the panels in front of the head.
 
 ## The glasses' settings (Aura)

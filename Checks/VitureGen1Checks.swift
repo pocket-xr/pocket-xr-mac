@@ -122,12 +122,14 @@ func vitureGen1Checks() {
 
     // Through the fusion: a 30 degree turn to the left in 1 s turns the view left about 30 degrees
     let fusion = HeadFusion(axes: luma.axes)
+    fusion.logs = false
     var feed = VitureGen1Framer(nominalHz: 100)
     var ns: UInt64 = 0
-    for _ in 0..<300 { // 3 s still: the fusion learns its bias
+    for _ in 0..<300 { // 3 s still at 100 reports a second: the fusion learns its bias
         if let s = feed.sample(VitureGen1Protocol.encodeImu(0, 0, 0), hostNs: ns) { fusion.report(s) }
         ns += 10_000_000
     }
+    check(fusion.biasReady, "3 s still at 100 reports a second teach the bias")
     for i in 1...100 {
         if let s = feed.sample(VitureGen1Protocol.encodeImu(0, 0, Float(i) * 0.3), hostNs: ns) { fusion.report(s) }
         ns += 10_000_000

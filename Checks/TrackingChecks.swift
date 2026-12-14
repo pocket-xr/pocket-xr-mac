@@ -37,6 +37,7 @@ private final class TrackingRig {
     /// The head starts [pitchDeg] up.
     init(pitchDeg: Double = 0) {
         fusion = HeadFusion(axes: .aura)
+        fusion.logs = false
         pose = HeadPose(fusion: fusion)
         options = TrackingOptions(SpaceSettings())
         let p: Double = pitchDeg * trackingRad
@@ -78,6 +79,7 @@ func trackingChecks() {
     trackingSettingsChecks()
     trackingClockChecks()
     trackingPredictorChecks()
+    trackingDriftChecks()
     trackingSmoothingChecks()
     trackingRestLockChecks()
     trackingScrollChecks()
@@ -630,6 +632,89 @@ private func trackingChainHoldChecks() {
     check(rig.draw() == Quat.identity, "after 5 s without reports the view is head-locked")
     rig.run(0.2)
     check(near(rig.pose.yawPitchDeg.yaw, 20, 1.0), "the stream back, the pose carries on from where it was (\(rig.pose.yawPitchDeg.yaw))")
+}
+
+/// The drift learning: two seconds at 100 reports a second as well as at 1 000, a slow turn refused once the bias is
+/// known, and the bias kept between runs.
+private func trackingDriftChecks() {
+    let rad = Double.pi / 180
+
+    // A VITURE Pro 2 reports about 100 times a second: half-second blocks must still add up to the advertised 2 s.
+    // Its sensor z is up, so a sensor z rate is the app's yaw.
+    let f = HeadFusion(axes: .viturePro2)
+    f.logs = false
+    var t: UInt64 = 0
+    let bias = SIMD3<Double>(0, 0, 1.5 * rad)
+    let up = SIMD3<Double>(0, 0, 9.81) // the Pro 2's sensor z is up
+    for _ in 0..<250 {
+        t += 10_000_000
+        f.report(ImuSample(timestampNs: t, gyro: bias, accel: up))
+    }
+    check(f.biasReady, "two and a half still seconds at 100 reports a second teach the bias")
+    let before = f.view().yaw
+    for _ in 0..<500 {
+        t += 10_000_000
+        f.report(ImuSample(timestampNs: t, gyro: bias, accel: up))
+    }
+    check(abs(f.view().yaw - before) * 180 / Double.pi < 0.2, "a still head stays still at 100 reports a second")
+
+    // Once known, a slow turn is not a quiet block: the bias stays where it is.
+    guard let learnt = f.learntBias else { return check(false, "the learnt bias is readable") }
+    for _ in 0..<250 {
+        t += 10_000_000
+        f.report(ImuSample(timestampNs: t, gyro: bias + SIMD3(0, 0, 2.0 * rad), accel: up))
+    }
+    guard let after = f.learntBias else { return check(false, "the learnt bias is still known") }
+    check(abs(after.y - learnt.y) * 180 / Double.pi < 0.1, "a slow turn is not taken for drift")
+
+    // The Pro 2's pitch axis is the noisy one on a worn head: the yaw bias must learn without it.
+    let noisy = HeadFusion(axes: .viturePro2)
+    noisy.logs = false
+    var nt: UInt64 = 0
+    var rnd = TrackingRandom(42)
+    for _ in 0..<250 {
+        nt += 10_000_000
+        let g = SIMD3<Double>(1.6 * rnd.next(), 1.0 * rnd.next(), -0.3 * rad + 0.1 * rad * rnd.next())
+        noisy.report(ImuSample(timestampNs: nt, gyro: g, accel: up))
+    }
+    check(noisy.biasReady, "a noisy pitch axis does not stop the yaw bias from learning")
+    check(abs((noisy.learntBias?.y ?? 0) + 0.3 * rad) < 0.1 * rad, "the yaw bias is the calm axis's")
+
+    // The same on the Aura, and the model's cap surviving a custom axes map.
+    let aura = HeadFusion(axes: .aura)
+    aura.logs = false
+    var at: UInt64 = 0
+    var auraNoise = TrackingRandom(99)
+    for _ in 0..<250 {
+        at += 10_000_000
+        let g = SIMD3<Double>(1.6 * auraNoise.next(), -0.3 * rad + 0.1 * rad * auraNoise.next(), 1.0 * auraNoise.next())
+        aura.report(ImuSample(timestampNs: at, gyro: g, accel: SIMD3(0, 9.81, 0)))
+    }
+    check(aura.biasReady, "the Aura's yaw bias learns through a noisy pitch axis")
+    check(abs((aura.learntBias?.y ?? 0) + 0.3 * rad) < 0.1 * rad, "the Aura's yaw bias is the calm axis's")
+
+    let tight = HeadFusion(axes: .one, modelRestMax: HeadFusion.restMax(for: .aura))
+    tight.logs = false
+    var tt: UInt64 = 0
+    for _ in 0..<300 {
+        tt += 10_000_000
+        tight.report(ImuSample(timestampNs: tt, gyro: SIMD3(0, 1.5 * rad, 0), accel: SIMD3(0, -9.81, 0)))
+    }
+    check(!tight.biasReady, "a custom axes map keeps the Aura's tighter 1 deg/s cap")
+
+    // A bias kept for a model starts the next run corrected; another layout or model keeps its own.
+    let suite = "PocketXRChecks.headBias"
+    let defaults = UserDefaults(suiteName: suite)!
+    defaults.removePersistentDomain(forName: suite)
+    let key = HeadBiasStore.key(for: "35CA:1301", axes: .viturePro2)
+    HeadBiasStore.save(SIMD3(0.01, -0.02, 0.03), key: key, defaults: defaults)
+    check(HeadBiasStore.load(key: key, defaults: defaults) != nil, "a learnt bias is kept")
+    let seeded = HeadFusion(axes: .viturePro2, bias: HeadBiasStore.load(key: key, defaults: defaults))
+    seeded.logs = false
+    check(seeded.biasReady, "a kept bias is used at once")
+    HeadBiasStore.clear(key: key, defaults: defaults)
+    check(HeadBiasStore.load(key: key, defaults: defaults) == nil, "a forgotten bias is gone")
+    defaults.removePersistentDomain(forName: suite)
 }
 
 /// The USB HID diagnostic: rates counted on the tick, the fusion's used and dropped steps, and the report's line.

@@ -539,11 +539,12 @@ struct SettingsGlowSwatches: View {
 struct SettingsTrackingPane: View {
     @ObservedObject var store: SettingsStore
     @ObservedObject var state: AppState
+    let actions: SettingsActionsRef
 
     var body: some View {
         SettingsPaneScaffold(.tracking) {
             mainCard.settingsArrive(1)
-            SettingsTrackingLive(state: state).settingsArrive(2)
+            SettingsTrackingLive(state: state, actions: actions).settingsArrive(2)
             // Tall card after the live readings: keep its ideal height so its rows do not compress.
             SettingsMotionSensorCard(store: store, state: state).fixedSize(horizontal: false, vertical: true).settingsArrive(3)
             advancedCard.settingsArrive(4)
@@ -654,12 +655,19 @@ struct SettingsTrackingPane: View {
 /// What the head tracking is doing now.
 struct SettingsTrackingLive: View {
     @ObservedObject var state: AppState
+    let actions: SettingsActionsRef
 
     private var biasText: String {
         if !state.trackingOn { return String(localized: "Waiting", comment: "Settings > Head tracking: waiting for head tracking.") }
-        return state.biasReady
-            ? String(localized: "Learnt", comment: "Settings > Head tracking: the glasses' drift has been learnt.")
-            : String(localized: "Learning", comment: "Settings > Head tracking: learning the glasses' drift.")
+        if state.biasReady {
+            let sign = state.biasRateDegS >= 0 ? "+" : ""
+            let rate = sign + SettingsFormat.decimal(state.biasRateDegS, fractionDigits: 1)
+            return String(localized: "Learnt", comment: "Settings > Head tracking: the glasses' drift has been learnt.")
+                + " · \(rate) °/s"
+        }
+        let done = SettingsFormat.decimal(state.biasProgress * 2, fractionDigits: 1)
+        return String(localized: "Learning", comment: "Settings > Head tracking: learning the glasses' drift.")
+            + " · \(done) / 2 s"
     }
 
     var body: some View {
@@ -676,6 +684,20 @@ struct SettingsTrackingLive: View {
             } else if !state.biasReady {
                 SettingsDivider()
                 SettingsNote(String(localized: "Keep your head still for two seconds so Pocket XR can learn the glasses' drift.", comment: "Settings > Head tracking: asks the user to keep still."))
+            }
+            if state.biasReady {
+                SettingsDivider()
+                SettingsRow(
+                    String(localized: "Drift learning", comment: "Settings > Head tracking: drift learning reset row."),
+                    note: String(localized: "Forget the drift learnt for these glasses and learn it again.", comment: "Settings > Head tracking: what forgetting the learnt drift does.")
+                ) {
+                    SettingsButton(
+                        String(localized: "Forget the learnt drift", comment: "Settings > Head tracking: forgets the learnt drift."),
+                        symbol: "arrow.counterclockwise"
+                    ) {
+                        actions.target?.resetHeadBias()
+                    }
+                }
             }
         }
     }
