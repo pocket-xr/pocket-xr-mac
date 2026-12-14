@@ -335,6 +335,24 @@ struct ControlPanelSpaceCard: View {
                     valueText: String(format: "%.1f°", store.s.steadyGapDeg)
                 )
                 .help(String(localized: "The space between screens in Steady mode.", comment: "Control panel: help for the screen gap slider."))
+            } else if store.s.flatView {
+                // 2D mode: the screen's own resolution times a scale, and none of the 3D layout's size, distance
+                // or curve. The panel stays short enough for a laptop's screen.
+                Text(String(localized: "2D mode draws each screen as a flat picture at its own pixels. Head tracking works as in the Space. Size is the screen's own resolution times this scale.", comment: "Control panel: explanation while 2D mode is on."))
+                    .font(Font.lookNote)
+                    .foregroundColor(Color.lookInk2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 10)
+                    .padding(.bottom, 2)
+                ControlPanelSliderRow(
+                    String(localized: "Scale", comment: "Control panel: 2D mode scale slider."),
+                    value: $store.s.flatScale,
+                    range: SpaceSettings.flatScaleRange,
+                    step: 0.05,
+                    valueText: String(format: "×%.2f", store.s.flatScale)
+                )
             } else {
                 // Arrangement, layout, size, distance and curve do nothing in Steady mode, so they are not shown
                 // there: the panel stays short enough for a laptop's screen.
@@ -410,19 +428,34 @@ struct ControlPanelSpaceCard: View {
     }
 
     private var switches: some View {
-        HStack(alignment: .center, spacing: 0) {
-            // The glasses hold one flat picture in Steady mode (Ultrawide is a 2D mode), so 3D waits until it is off.
-            ControlPanelSwitch(title: "3D", isOn: $store.s.want3D, enabled: !state.steady)
+        VStack(spacing: 0) {
+            HStack(alignment: .center, spacing: 0) {
+                // The glasses hold one flat picture in Steady mode (Ultrawide is a 2D mode), and 2D mode is one
+                // picture too, so 3D waits until both are off.
+                ControlPanelSwitch(title: "3D", isOn: $store.s.want3D, enabled: !state.steady && !store.s.flatView)
+                Rectangle()
+                    .fill(Color.white.opacity(0.08))
+                    .frame(width: 1, height: 24)
+                ControlPanelSwitch(
+                    title: String(localized: "Steady mode", comment: "Control panel: Steady mode switch."),
+                    isOn: steadyBinding,
+                    enabled: state.steadyAvailable && state.linkOpen && !store.s.flatView
+                )
+            }
+            .frame(height: 44)
             Rectangle()
                 .fill(Color.white.opacity(0.08))
-                .frame(width: 1, height: 24)
-            ControlPanelSwitch(
-                title: String(localized: "Steady mode", comment: "Control panel: Steady mode switch."),
-                isOn: steadyBinding,
-                enabled: state.steadyAvailable && state.linkOpen
-            )
+                .frame(height: 1)
+                .padding(.horizontal, 12)
+            HStack(alignment: .center, spacing: 0) {
+                ControlPanelSwitch(
+                    title: String(localized: "2D mode", comment: "Control panel: 2D mode switch."),
+                    isOn: $store.s.flatView,
+                    enabled: !state.steady
+                )
+            }
+            .frame(height: 44)
         }
-        .frame(height: 44)
     }
 }
 

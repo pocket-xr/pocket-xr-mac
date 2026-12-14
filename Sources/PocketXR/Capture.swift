@@ -35,6 +35,10 @@ final class DisplayCapture: NSObject, SCStreamOutput, SCStreamDelegate {
     /// The newest picture, nil until the first frame.
     var texture: MTLTexture? { lock.lock(); defer { lock.unlock() }; return latest }
 
+    /// Complete frames received so far. A new count means a new picture, so 2D mode draws again; an idle stream
+    /// leaves it still and the glasses keep the last picture without a new frame being drawn.
+    var generation: Int { lock.lock(); defer { lock.unlock() }; return frames }
+
     /// Starts capturing. A new virtual display can take a moment to show up in ScreenCaptureKit's list, so it looks
     /// for up to 5 s.
     func start(width: Int, height: Int, hz: Int = 60) async throws {

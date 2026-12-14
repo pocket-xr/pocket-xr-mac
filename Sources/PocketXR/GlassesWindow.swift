@@ -8,6 +8,9 @@ import QuartzCore
 final class GlassesView: NSView {
     let metalLayer = CAMetalLayer()
     var onFrame: (@MainActor (CAMetalDrawable) -> Void)?
+    /// Asked before a drawable is taken: false leaves the last picture up and does no drawing. 2D mode uses it to
+    /// draw only when the head has turned or a screen has a new picture; the display link still runs the head pose.
+    var shouldDraw: (@MainActor () -> Bool)?
     private var link: CADisplayLink?
     private(set) var fps: Double = 0
     private var fpsCount = 0
@@ -54,6 +57,7 @@ final class GlassesView: NSView {
     }
 
     @objc private func tick(_ l: CADisplayLink) {
+        if let shouldDraw, !shouldDraw() { return }
         guard let d = metalLayer.nextDrawable() else { return }
         onFrame?(d)
         fpsCount += 1

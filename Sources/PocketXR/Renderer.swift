@@ -29,6 +29,11 @@ struct RenderOptions {
     /// Depth between windows (WindowDepth): 0 for off, else how much, 0.1 to 1. Drawn only with two eyes' pictures,
     /// and only for the screens the renderer has been given the windows of (Renderer.layers).
     var windowDepth = 0.0
+    /// 2D mode: each screen a 2D rectangle in the glasses' picture, placed by the head, never projected or curved.
+    /// The FlatRenderer draws it; Renderer is not used for it.
+    var flat = false
+    /// 2D mode: a screen's size as a multiple of its logical resolution (FlatLayout).
+    var flatScale = 1.0
 }
 
 /// One screen's windows for Depth between windows: [windows] front first, as WindowDepth.layers gives them; the level

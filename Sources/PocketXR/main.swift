@@ -8,8 +8,13 @@ import PocketXRCore
 //   PocketXR --imu-test      head tracking alone, in Terminal: the glasses found, the link used, yaw and pitch 10 times
 //                            a second (step 3 of docs/PLAN.md's test plan)
 //   PocketXR --usb           the USB devices and the glasses found, then quits
+//   PocketXR --flat-test     the 2D mode renderer off screen: 1:1, clipping, HiDPI averaging and half scale
 
 let args = CommandLine.arguments
+
+if args.contains("--flat-test") {
+    exit(FlatTools.run())
+}
 
 if args.contains("--usb") {
     let list = UsbDevices.list()

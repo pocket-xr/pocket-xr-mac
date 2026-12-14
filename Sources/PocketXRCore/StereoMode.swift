@@ -71,6 +71,26 @@ public enum StereoMode {
         }
     }
 
+    /// A plain 2D mode for 2D mode: one picture for both eyes, 1920 x 1080 pixels first, then 1920 x 1080 points,
+    /// then the highest refresh rate. Nil when none is offered. 2D mode cannot use a side by side mode: the glasses
+    /// would split its one picture between the eyes.
+    public static func pick2D(_ modes: [DisplayModeInfo]) -> Int? {
+        let plain = modes.indices.filter { !modes[$0].sideBySide }
+        func score(_ m: DisplayModeInfo) -> (Int, Int, Int, Double) {
+            let pixels1080 = m.pixelWidth == 1920 && m.pixelHeight == 1080 ? 1 : 0
+            let points1080 = m.width == 1920 && m.height == 1080 ? 1 : 0
+            let oneToOne = (m.pixelWidth == m.width || m.pixelWidth == 2 * m.width) ? 1 : 0
+            return (pixels1080, points1080, oneToOne, hzRank(m.hz))
+        }
+        return plain.max { a, b in
+            let x = score(modes[a]), y = score(modes[b])
+            if x.0 != y.0 { return x.0 < y.0 }
+            if x.1 != y.1 { return x.1 < y.1 }
+            if x.2 != y.2 { return x.2 < y.2 }
+            return x.3 < y.3
+        }
+    }
+
     /// A mode the same size as [current] (points and pixels) with a higher refresh rate, up to [mostHz]: the fastest
     /// such one. Nil when [current] is already the fastest of its size, or not known. macOS often keeps glasses at
     /// 60 Hz when they offer 90 or 120.
