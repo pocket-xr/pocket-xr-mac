@@ -21,6 +21,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     /// This Mac as the PC end of the phone's PC screens (HostServer): on unless turned off in the menu.
     private let host = HostService()
     private let taps = TapReader()
+    private let nods = NodReader()
     private static let hostKey = "host.on"
     private lazy var pocket = PocketMode(state: state, actions: self)
     private lazy var controllerInput = ControllerInput(store: store, state: state, actions: self)
@@ -136,6 +137,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         taps.onTaps = { [weak self] n in self?.glassesTapped(n) }
         taps.setSensitivity(store.s.tapSensitivity)
         taps.enabled = store.s.glassesTaps
+        nods.onNod = { [weak self] in self?.headNodded() }
+        nods.setSpeed(store.s.nodMinSpeedDegS)
+        nods.enabled = store.s.nodRecentre
         host.setScreens(store.s.phoneScreens)
         host.setOwnScreen(store.s.phoneOwnScreen)
         LaunchFollower.shared.start()
@@ -435,6 +439,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         headPose?.setFollowStops(placements.map(\.yawDeg))
         let tapFeed: TapReader = taps
         tapFeed.restart()
+        let nodFeed: NodReader = nods
+        nodFeed.restart()
+        headPose?.setSampleObserver { sample in nodFeed.feed(sample) }
         if useHid {
             let r = HidImuReader(glasses: g) { f.report($0); tapFeed.feed($0) }
             r.start()
@@ -642,6 +649,14 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         if old.glassesTaps != new.glassesTaps {
             plog("taps on the glasses: \(new.glassesTaps ? "on" : "off")")
             taps.enabled = new.glassesTaps
+        }
+        if old.nodMinSpeedDegS != new.nodMinSpeedDegS {
+            nods.setSpeed(new.nodMinSpeedDegS)
+            plog("nod minimum speed: \(Int(new.nodMinSpeedDegS.rounded())) deg/s")
+        }
+        if old.nodRecentre != new.nodRecentre {
+            plog("nod to recentre: \(new.nodRecentre ? "on" : "off")")
+            nods.enabled = new.nodRecentre
         }
         if let g = glasses {
             let oldTuning = old.imuTuning(for: g.key)
@@ -1113,6 +1128,13 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             }
         }
         store.s = s
+    }
+
+    /// A quick up-and-down nod (HeadNods): recentres through the same path as the menu, the shortcut and the taps.
+    private func headNodded() {
+        guard store.s.nodRecentre, headPose != nil else { return }
+        plog("nod: recentre")
+        recentre()
     }
 
     /// Every control that turns Steady mode on or off comes here, and the choice is kept for the next start.

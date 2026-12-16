@@ -262,6 +262,12 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     public var glassesTapsSwitchView = false
     /// Tap sensitivity, percent (25 to 300): above 100 softer taps count, below only firmer ones.
     public var tapSensitivity = 100.0
+    /// Nodding the head up and down quickly recentres the screens (HeadNods). On by default; the minimum nod speed is
+    /// [nodMinSpeedDegS].
+    public var nodRecentre = true
+    /// The least peak pitch speed a nod needs, degrees a second (HeadNods.speedRange): lower accepts slower nods,
+    /// higher only faster ones.
+    public var nodMinSpeedDegS = HeadNods.defaultSpeedDegS
     /// Motion sensor tuning by glasses model (`Glasses.key`, such as "35CA:1301"): a custom axis map and sensitivity.
     public var imuTunings = [String: ImuTuning]()
     /// Show the sensor axes and yaw sensitivity in Settings, Head tracking. Off by default; the values are kept when
@@ -459,6 +465,9 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         if s.pinnedApps.count > Self.maxPinnedApps { s.pinnedApps = Array(s.pinnedApps.prefix(Self.maxPinnedApps)) }
         s.tapSensitivity = s.tapSensitivity.isNaN ? 100
             : min(max(s.tapSensitivity, GlassesTaps.sensitivityRange.lowerBound), GlassesTaps.sensitivityRange.upperBound)
+        s.nodMinSpeedDegS = s.nodMinSpeedDegS.isFinite
+            ? min(max(s.nodMinSpeedDegS, HeadNods.speedRange.lowerBound), HeadNods.speedRange.upperBound)
+            : HeadNods.defaultSpeedDegS
         s.followSpeed = s.followSpeed.isFinite
             ? min(max(s.followSpeed, Self.followSpeedRange.lowerBound), Self.followSpeedRange.upperBound)
             : 100
@@ -506,6 +515,8 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         glassesTaps = try c.decodeIfPresent(Bool.self, forKey: .glassesTaps) ?? d.glassesTaps
         glassesTapsSwitchView = try c.decodeIfPresent(Bool.self, forKey: .glassesTapsSwitchView) ?? d.glassesTapsSwitchView
         tapSensitivity = try c.decodeIfPresent(Double.self, forKey: .tapSensitivity) ?? d.tapSensitivity
+        nodRecentre = try c.decodeIfPresent(Bool.self, forKey: .nodRecentre) ?? d.nodRecentre
+        nodMinSpeedDegS = try c.decodeIfPresent(Double.self, forKey: .nodMinSpeedDegS) ?? d.nodMinSpeedDegS
         imuTunings = (try? c.decode([String: ImuTuning].self, forKey: .imuTunings)) ?? d.imuTunings
         imuSettingsShown = try c.decodeIfPresent(Bool.self, forKey: .imuSettingsShown) ?? d.imuSettingsShown
         steadySixDof = try c.decodeIfPresent(Bool.self, forKey: .steadySixDof) ?? d.steadySixDof

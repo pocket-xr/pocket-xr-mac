@@ -11280,6 +11280,74 @@
           }
         }
       }
+    },
+    "Nod to recentre": {
+      "comment": "Settings > Head tracking: nod to recentre switch.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nod to recentre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hocher pour recentrer"
+          }
+        }
+      }
+    },
+    "Nod your head quickly up and down once to recentre. Needs head tracking. The speed below is the least speed a nod needs. Not yet tried with a Mac and glasses: the log says what each nod was, so send logs if it misses.": {
+      "comment": "Settings > Head tracking: what nodding does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nod your head quickly up and down once to recentre. Needs head tracking. The speed below is the least speed a nod needs. Not yet tried with a Mac and glasses: the log says what each nod was, so send logs if it misses."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hochez rapidement la tête de haut en bas une fois pour recentrer. Nécessite le suivi de la tête. La vitesse ci-dessous est la vitesse minimale d'un hochement. Pas encore essayé avec un Mac et des lunettes : le journal indique chaque hochement, envoyez-le si la fonction ne réagit pas."
+          }
+        }
+      }
+    },
+    "Minimum nod speed": {
+      "comment": "Settings > Head tracking: minimum nod speed slider.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimum nod speed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitesse minimale du hochement"
+          }
+        }
+      }
+    },
+    "How fast your head must go up or down for a nod to recentre the screens. Lower is easier; higher avoids recentring by accident.": {
+      "comment": "Settings > Head tracking: what the minimum nod speed does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How fast your head must go up or down for a nod to recentre the screens. Lower is easier; higher avoids recentring by accident."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitesse à laquelle votre tête doit monter ou descendre pour qu'un hochement recentre les écrans. Plus bas est plus facile ; plus haut évite un recentrage accidentel."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -372,6 +372,8 @@
 	<string>De combien Pocket XR anticipe la position de votre tête pour compenser le temps que les lunettes mettent à afficher une image.</string>
 	<key>How fast Smooth Follow brings the screens back in front. 100% is the usual speed; below is slower.</key>
 	<string>À quelle vitesse le Suivi fluide ramène les écrans devant vous. 100 % est la vitesse habituelle ; en dessous, plus lent.</string>
+	<key>How fast your head must go up or down for a nod to recentre the screens. Lower is easier; higher avoids recentring by accident.</key>
+	<string>Vitesse à laquelle votre tête doit monter ou descendre pour qu'un hochement recentre les écrans. Plus bas est plus facile ; plus haut évite un recentrage accidentel.</string>
 	<key>How many of this Mac's screens Pocket XR on your phone can show at once. Changes at once; a screen your phone is showing stays until it closes it.</key>
 	<string>Combien d'écrans de ce Mac Pocket XR sur votre téléphone peut afficher à la fois. Le changement est immédiat ; un écran déjà affiché sur votre téléphone reste jusqu'à sa fermeture.</string>
 	<key>How much depth</key>
@@ -480,6 +482,8 @@
 	<string>Menu ou Options</string>
 	<key>Menu or Options: control panel.</key>
 	<string>Menu ou Options : panneau de contrôle.</string>
+	<key>Minimum nod speed</key>
+	<string>Vitesse minimale du hochement</string>
 	<key>Moonlight could not be copied into Applications.</key>
 	<string>Moonlight n'a pas pu être copié dans Applications.</string>
 	<key>Moonlight did not start.</key>
@@ -534,6 +538,10 @@
 	<string>Aucun autre ordinateur trouvé. Sur celui-ci, démarrez Apollo (ou Pocket XR for Windows), sur le même réseau que ce Mac.</string>
 	<key>No settings link</key>
 	<string>Pas de liaison des réglages</string>
+	<key>Nod to recentre</key>
+	<string>Hocher pour recentrer</string>
+	<key>Nod your head quickly up and down once to recentre. Needs head tracking. The speed below is the least speed a nod needs. Not yet tried with a Mac and glasses: the log says what each nod was, so send logs if it misses.</key>
+	<string>Hochez rapidement la tête de haut en bas une fois pour recentrer. Nécessite le suivi de la tête. La vitesse ci-dessous est la vitesse minimale d'un hochement. Pas encore essayé avec un Mac et des lunettes : le journal indique chaque hochement, envoyez-le si la fonction ne réagit pas.</string>
 	<key>None saved yet. Save the Space as it is now and come back to it with one click, here or from the control panel.</key>
 	<string>Aucune disposition enregistrée. Enregistrez l'Espace tel qu'il est maintenant et retrouvez-le en un clic, ici ou depuis le panneau de contrôle.</string>
 	<key>Not allowed yet.</key>

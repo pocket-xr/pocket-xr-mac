@@ -33,6 +33,26 @@ func settingsChecks() {
     check(String(decoding: followJSON, as: UTF8.self).contains("\"followSpeed\""), "the Smooth Follow speed is saved under its own key")
     check((try? JSONDecoder().decode(SpaceSettings.self, from: followJSON))?.followSpeed == 30, "a round trip keeps the Smooth Follow speed")
 
+    // Nodding to recentre is on by default, at 50 deg/s, and reads older files with those defaults.
+    check(SpaceSettings().nodRecentre, "nod to recentre is on by default")
+    check(SpaceSettings().nodMinSpeedDegS == 50, "minimum nod speed defaults to 50 deg/s")
+    check(HeadNods.speedRange == 20.0...80.0, "minimum nod speed runs from 20 to 80 deg/s")
+    check(s?.nodRecentre == true && s?.nodMinSpeedDegS == 50, "an older file takes the nod defaults")
+    var nod = SpaceSettings()
+    nod.nodMinSpeedDegS = 5
+    check(nod.clamped.nodMinSpeedDegS == 20, "a nod speed below 20 is brought to 20")
+    nod.nodMinSpeedDegS = 500
+    check(nod.clamped.nodMinSpeedDegS == 80, "a nod speed above 80 is brought to 80")
+    nod.nodMinSpeedDegS = .nan
+    check(nod.clamped.nodMinSpeedDegS == 50, "a nod speed that is not a number takes the default")
+    nod.nodMinSpeedDegS = 65
+    nod.nodRecentre = false
+    let nodJSON = (try? JSONEncoder().encode(nod)) ?? Data()
+    let nodText = String(decoding: nodJSON, as: UTF8.self)
+    check(nodText.contains("\"nodRecentre\"") && nodText.contains("\"nodMinSpeedDegS\""), "nod settings are saved under their own keys")
+    let nodBack = try? JSONDecoder().decode(SpaceSettings.self, from: nodJSON)
+    check(nodBack?.nodMinSpeedDegS == 65 && nodBack?.nodRecentre == false, "a round trip keeps the nod settings")
+
     var wild = SpaceSettings()
     wild.screens = 9
     wild.curve = -1

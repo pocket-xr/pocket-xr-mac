@@ -622,6 +622,21 @@ struct SettingsTrackingPane: View {
                 step: 5,
                 valueText: "\(Int(store.s.tapSensitivity.rounded()))%"
             )
+            SettingsDivider()
+            SettingsToggleRow(
+                String(localized: "Nod to recentre", comment: "Settings > Head tracking: nod to recentre switch."),
+                note: String(localized: "Nod your head quickly up and down once to recentre. Needs head tracking. The speed below is the least speed a nod needs. Not yet tried with a Mac and glasses: the log says what each nod was, so send logs if it misses.", comment: "Settings > Head tracking: what nodding does."),
+                isOn: $store.s.nodRecentre
+            )
+            SettingsSliderRow(
+                String(localized: "Minimum nod speed", comment: "Settings > Head tracking: minimum nod speed slider."),
+                value: $store.s.nodMinSpeedDegS,
+                range: HeadNods.speedRange,
+                step: 5,
+                valueText: "\(Int(store.s.nodMinSpeedDegS.rounded()))°/s",
+                enabled: store.s.nodRecentre && store.s.headTracking
+            )
+            SettingsNote(String(localized: "How fast your head must go up or down for a nod to recentre the screens. Lower is easier; higher avoids recentring by accident.", comment: "Settings > Head tracking: what the minimum nod speed does."))
         }
     }
 
