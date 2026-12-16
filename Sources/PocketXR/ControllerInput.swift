@@ -169,7 +169,7 @@ final class ControllerInput {
     }
 
     /// The pointer to the next or the previous floating screen, round through the Mac's own screen (which is left
-    /// out in Pocket mode, where the pointer is kept off it).
+    /// out in Pocket mode, where the Mac's own screens mirror the first floating screen).
     private func stepPointer(forward: Bool) {
         let floating: Int = state.displayTiles.filter { !$0.isOwn }.count
         guard floating > 0 else { return }

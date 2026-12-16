@@ -32,6 +32,7 @@ handChecks()
 pcScreenChecks()
 screenExtrasChecks()
 mirrorChecks()
+pocketDisplaysChecks()
 windowDepthChecks()
 
 print(failures == 0 ? "core checks: all \(checks) passed" : "core checks: \(failures) of \(checks) FAILED")

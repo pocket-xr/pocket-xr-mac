@@ -354,12 +354,6 @@
 	<string>Maintenir pour agir</string>
 	<key>Hold the left stick in to use it on your screens.</key>
 	<string>Maintenez le stick gauche enfoncé pour l'utiliser sur vos écrans.</string>
-	<key>Hold the mouse or trackpad button here for a second to leave</key>
-	<string>Maintenez le bouton de la souris ou du pavé tactile ici pendant une seconde pour quitter</string>
-	<key>Hold the trackpad button and move back onto your Mac's screen, then keep holding for a second.</key>
-	<string>Maintenez le bouton du pavé tactile et revenez sur l'écran de votre Mac, puis continuez à maintenir une seconde.</string>
-	<key>Hold to leave Pocket mode</key>
-	<string>Maintenez pour quitter le mode Pocket</string>
 	<key>Hold your hand so it covers the dot, then touch thumb and first finger together. Go by your hand, not by the pointer: the pointer may be off until this is done.</key>
 	<string>Tenez votre main de façon à couvrir le point, puis touchez le pouce et l'index. Fiez-vous à votre main, pas au pointeur : le pointeur peut être décalé jusqu'à la fin.</string>
 	<key>Hold your hand where it is comfortable and pinch.</key>
@@ -388,8 +382,8 @@
 	<string>Installer Moonlight ?</string>
 	<key>Installing Moonlight…</key>
 	<string>Installation de Moonlight…</string>
-	<key>It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet.</key>
-	<string>Il se termine tout seul quand les lunettes sont débranchées. L'écran est couvert de noir, pas éteint, donc le rétroéclairage d'un LCD reste allumé. Pas encore essayé avec des lunettes sur un Mac.</string>
+	<key>It ends by itself when the glasses are unplugged. While it is on, your Mac's own screens are turned off, not just blacked out. Not tried with glasses on a Mac yet.</key>
+	<string>Il se termine tout seul quand les lunettes sont débranchées. Tant qu'il est actif, les écrans de votre Mac sont éteints, pas seulement couverts de noir. Pas encore essayé avec des lunettes sur un Mac.</string>
 	<key>It is always in the menu bar, under the glasses icon.</key>
 	<string>Il est toujours dans la barre des menus, sous l'icône des lunettes.</string>
 	<key>It needs a floating screen to show its dots on.</key>
@@ -414,8 +408,6 @@
 	<string>Apprentissage</string>
 	<key>Learnt</key>
 	<string>Appris</string>
-	<key>Leave without the keyboard</key>
-	<string>Quitter sans le clavier</string>
 	<key>Left bumper</key>
 	<string>Bouton LB</string>
 	<key>Left stick</key>
@@ -1200,8 +1192,8 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>Vous pouvez l'installer vous-même depuis moonlight-stream.org.</string>
 	<key>You're set</key>
 	<string>Tout est prêt</string>
-	<key>Your Mac's own screen goes black and the pointer stays on your floating screens. Everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.</key>
-	<string>L'écran de votre Mac devient noir et le pointeur reste sur vos écrans flottants. Tout se passe dans les lunettes : pour un train ou un avion, et pour que le pointeur ne s'égare jamais sur un écran que vous ne regardez pas.</string>
+	<key>Your Mac's own screens are turned off and everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.</key>
+	<string>Les écrans de votre Mac sont éteints et tout se passe dans les lunettes : pour un train ou un avion, et pour que le pointeur ne s'égare jamais sur un écran que vous ne regardez pas.</string>
 	<key>Your Mac, all around you</key>
 	<string>Votre Mac, tout autour de vous</string>
 	<key>Your Space, seen from above</key>

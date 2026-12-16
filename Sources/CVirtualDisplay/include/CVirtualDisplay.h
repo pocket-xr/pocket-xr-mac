@@ -39,3 +39,7 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 NS_ASSUME_NONNULL_END
+
+// CoreGraphics' private display enable switch, exported in CoreGraphics.tbd. Must be called inside a
+// CGBeginDisplayConfiguration / CGCompleteDisplayConfiguration transaction. Every use is in PocketDisplayPower.swift.
+extern CGError CGSConfigureDisplayEnabled(CGDisplayConfigRef _Nonnull config, CGDirectDisplayID display, bool enabled);
