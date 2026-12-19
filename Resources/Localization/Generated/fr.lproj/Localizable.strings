@@ -1000,6 +1000,10 @@
 	<string>Les lunettes sont en 2D.</string>
 	<key>The glasses are in 3D now.</key>
 	<string>Les lunettes sont en 3D.</string>
+	<key>The glasses' display is off the desktop. In the menu bar, open Screen Mirroring (also in Control Center), click the glasses and choose Extend Display.</key>
+	<string>L'écran des lunettes n'est plus sur le bureau. Dans la barre des menus, ouvrez Recopie de l'écran (aussi dans le Centre de contrôle), cliquez sur les lunettes et choisissez Étendre l'écran.</string>
+	<key>The glasses' display keeps going away. In the menu bar, open Screen Mirroring (also in Control Center), click the glasses and choose Extend Display, then Restart.</key>
+	<string>L'écran des lunettes disparaît sans cesse. Dans la barre des menus, ouvrez Recopie de l'écran (aussi dans le Centre de contrôle), cliquez sur les lunettes et choisissez Étendre l'écran, puis Redémarrer.</string>
 	<key>The glasses' settings link is not open yet, so Steady mode cannot be turned on or off. It opens a few seconds after the glasses are plugged in.</key>
 	<string>La liaison des réglages des lunettes n'est pas encore ouverte : le mode Steady ne peut pas être activé ou désactivé. Elle s'ouvre quelques secondes après le branchement des lunettes.</string>
 	<key>The hand aims, a pinch clicks.</key>

@@ -1000,6 +1000,10 @@
 	<string>The glasses are in 2D now.</string>
 	<key>The glasses are in 3D now.</key>
 	<string>The glasses are in 3D now.</string>
+	<key>The glasses' display is off the desktop. In the menu bar, open Screen Mirroring (also in Control Center), click the glasses and choose Extend Display.</key>
+	<string>The glasses' display is off the desktop. In the menu bar, open Screen Mirroring (also in Control Center), click the glasses and choose Extend Display.</string>
+	<key>The glasses' display keeps going away. In the menu bar, open Screen Mirroring (also in Control Center), click the glasses and choose Extend Display, then Restart.</key>
+	<string>The glasses' display keeps going away. In the menu bar, open Screen Mirroring (also in Control Center), click the glasses and choose Extend Display, then Restart.</string>
 	<key>The glasses' settings link is not open yet, so Steady mode cannot be turned on or off. It opens a few seconds after the glasses are plugged in.</key>
 	<string>The glasses' settings link is not open yet, so Steady mode cannot be turned on or off. It opens a few seconds after the glasses are plugged in.</string>
 	<key>The hand aims, a pinch clicks.</key>
