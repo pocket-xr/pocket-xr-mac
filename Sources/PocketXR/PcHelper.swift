@@ -95,7 +95,7 @@ final class PcHelper: @unchecked Sendable {
     /// worked, else why not.
     func apolloPin(_ pc: Pc, pin: String, port: Int) -> String? {
         guard let token = defaults.string(forKey: Self.tokenKey(pc)) else { return "not paired" }
-        guard let answer = ask(pc, [("op", "apollo-pin"), ("token", token), ("pin", pin), ("name", Self.macName), ("port", port), ("virtual", true)], wait: 30) else {
+        guard let answer = authed(pc, token, [("op", "apollo-pin"), ("pin", pin), ("name", Self.macName), ("port", port), ("virtual", true)], wait: 30) else {
             return "no answer"
         }
         if answer["why"] as? String == "not paired" { defaults.removeObject(forKey: Self.tokenKey(pc)) }
@@ -108,10 +108,71 @@ final class PcHelper: @unchecked Sendable {
     /// Windows helper, whose Apollo makes its own virtual display, refuses the request, and needs nothing).
     func prepareScreen(_ pc: Pc, port: Int, width: Int, height: Int, fps: Int) -> String? {
         guard let token = defaults.string(forKey: Self.tokenKey(pc)) else { return "not paired" }
-        guard let answer = ask(pc, [("op", "screen-prepare"), ("token", token), ("port", port), ("width", width), ("height", height), ("fps", fps)], wait: 15) else {
+        guard let answer = authed(pc, token, [("op", "screen-prepare"), ("port", port), ("width", width), ("height", height), ("fps", fps)], wait: 15) else {
             return "no answer"
         }
         return answer["ok"] as? Bool == true ? nil : (answer["why"] as? String ?? "refused")
+    }
+
+    private static func v2Key(_ pc: Pc) -> String { "pcHelper.v2.\(pc.name)" }
+
+    /// A request that needs this Mac's token, by PC helper protocol v2 (HelperProtocolV2): hello, the helper's nonce,
+    /// then the request signed with the token, which itself never crosses the network. A helper too old for v2 gets the
+    /// old request with the token, unless that computer's helper has answered v2 before: then nothing is sent.
+    private func authed(_ pc: Pc, _ token: String, _ fields: [(String, Any)], wait: Int) -> [String: Any]? {
+        let body = PcHelperWire.request(fields)
+        var spokeV2 = false
+        let answer = exchange(pc, wait: wait) { line in
+            guard let hello = line(PcHelperWire.request([("op", "hello"), ("v", 2)]), 4),
+                  hello["v"] as? Int == 2, let nonce = hello["nonce"] as? String, nonce.count >= 16 else { return nil }
+            spokeV2 = true
+            return line(PcHelperWire.request(HelperProtocolV2.envelope(token: token, nonce: nonce, body: body)), wait)
+        }
+        if spokeV2 {
+            defaults.set(true, forKey: Self.v2Key(pc))
+            return answer
+        }
+        if defaults.bool(forKey: Self.v2Key(pc)) {
+            plog("PC helper on \(pc.name): answered without v2, though it spoke v2 before: nothing sent")
+            return nil
+        }
+        return ask(pc, fields + [("token", token)], wait: wait)
+    }
+
+    /// One connection: [talk] sends lines and reads each answer (a line out, its answer back within the given seconds).
+    private func exchange(_ pc: Pc, wait: Int, _ talk: ((String, Int) -> [String: Any]?) -> [String: Any]?) -> [String: Any]? {
+        let fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)
+        guard fd >= 0 else { return nil }
+        defer { close(fd) }
+        var to = sockaddr_in()
+        to.sin_family = sa_family_t(AF_INET)
+        to.sin_port = UInt16(pc.port).bigEndian
+        inet_pton(AF_INET, pc.address, &to.sin_addr)
+        var sendLimit = timeval(tv_sec: 3, tv_usec: 0)
+        setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &sendLimit, socklen_t(MemoryLayout<timeval>.size))
+        let rc = withUnsafePointer(to: &to) { p in
+            p.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+        }
+        guard rc == 0 else {
+            plog("PC helper on \(pc.name): could not connect (\(String(cString: strerror(errno))))")
+            return nil
+        }
+        return talk { text, seconds in
+            var limit = timeval(tv_sec: seconds, tv_usec: 0)
+            setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &limit, socklen_t(MemoryLayout<timeval>.size))
+            let line = Array((text + "\n").utf8)
+            guard send(fd, line, line.count, 0) == line.count else { return nil }
+            var got = [UInt8]()
+            var buf = [UInt8](repeating: 0, count: 1024)
+            while !got.contains(10) {
+                let n = recv(fd, &buf, buf.count, 0)
+                if n <= 0 { break }
+                got.append(contentsOf: buf[0..<n])
+            }
+            let answer = String(decoding: got, as: UTF8.self).split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
+            guard let data = answer.data(using: .utf8) else { return nil }
+            return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        }
     }
 
     /// One request, one answer line, within [wait] seconds.
