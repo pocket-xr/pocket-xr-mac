@@ -3720,6 +3720,40 @@
         }
       }
     },
+    "Level": {
+      "comment": "Settings > Head tracking: level row, for glasses whose motion sensor sits tilted.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à niveau"
+          }
+        }
+      }
+    },
+    "Levelled: the motion sensor sits at %@ in the frame. Look straight ahead with your head level and click to measure again.": {
+      "comment": "Settings > Head tracking > Level: after a level; %@ is the sensor's pitch and roll.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levelled: the motion sensor sits at %@ in the frame. Look straight ahead with your head level and click to measure again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis à niveau : le capteur de mouvement est à %@ dans la monture. Regardez droit devant, la tête droite, et cliquez pour mesurer à nouveau."
+          }
+        }
+      }
+    },
     "Light": {
       "comment": "Settings > Picture: light card title.",
       "localizations": {
@@ -4702,6 +4736,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non conservé : les cinq pincements étaient à %@ degrés des points. Réessayez, la main sur chaque point au moment de pincer."
+          }
+        }
+      }
+    },
+    "Not levelled yet. Look straight ahead with your head level, then click. For glasses whose motion sensor sits tilted in the frame, such as the XBX A01+.": {
+      "comment": "Settings > Head tracking > Level: before any level.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not levelled yet. Look straight ahead with your head level, then click. For glasses whose motion sensor sits tilted in the frame, such as the XBX A01+."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore mis à niveau. Regardez droit devant, la tête droite, puis cliquez. Pour les lunettes dont le capteur de mouvement est incliné dans la monture, comme les XBX A01+."
           }
         }
       }
@@ -7286,6 +7337,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Envoyer les journaux à Mike"
+          }
+        }
+      }
+    },
+    "Set level": {
+      "comment": "Settings > Head tracking: level button.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set level"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à niveau"
           }
         }
       }
@@ -11124,6 +11192,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "pas encore autorisé"
+          }
+        }
+      }
+    },
+    "pitch %1$.1f°, roll %2$.1f°": {
+      "comment": "Settings > Head tracking > Level: how the glasses' motion sensor sits in the frame, in degrees.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pitch %1$.1f°, roll %2$.1f°"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tangage %1$.1f°, roulis %2$.1f°"
           }
         }
       }

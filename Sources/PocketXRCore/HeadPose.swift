@@ -335,6 +335,12 @@ public final class HeadPose: @unchecked Sendable {
         fusion.recentre(yawDeg: yawDeg, pitchDeg: pitchDeg)
     }
 
+    /// How the head sits on the glasses' motion sensor (HeadFusion.setMount).
+    public func setMount(_ m: Quat) { fusion.setMount(m) }
+
+    /// Takes the head as level now (HeadFusion.levelMount): the new mount, nil before the first sample.
+    public func levelMount() -> Quat? { fusion.levelMount() }
+
     /// The Still lock is holding the picture now (for the diagnostics pane).
     public var held: Bool {
         lock.lock(); defer { lock.unlock() }

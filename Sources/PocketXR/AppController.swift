@@ -431,6 +431,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         let f = HeadFusion(axes: tuning.axes ?? g.axes, gain: tuning.gains)
         fusion = f
         headPose = HeadPose(fusion: f)
+        loadMount(for: g)
         if let a = placements.map(\.yawDeg).min(), let b = placements.map(\.yawDeg).max() { headPose?.setScrollRange(lowDeg: a, highDeg: b) }
         headPose?.setFollowStops(placements.map(\.yawDeg))
         let tapFeed: TapReader = taps
@@ -1039,6 +1040,52 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     }
 
     // MARK: actions
+
+    // Level: glasses whose motion sensor sits tilted in the frame (an XBX A01+ read 40 to 50 degrees nose down with
+    // the head level, 11 Dec 2026) put the screens on a slant and judge the head's tilt wrong until levelled.
+
+    private static func mountKey(_ g: Glasses) -> String { "glasses.mount." + g.key }
+
+    /// The sensor's tilt as last levelled for these glasses, given to the fusion.
+    private func loadMount(for g: Glasses) {
+        guard let v = UserDefaults.standard.array(forKey: Self.mountKey(g)) as? [Double], v.count == 4 else {
+            state.levelText = nil
+            return
+        }
+        let m = Quat(v[0], v[1], v[2], v[3])
+        headPose?.setMount(m)
+        state.levelText = Self.levelWords(m)
+        plog("level: \(g.name): \(Self.levelLog(m))")
+    }
+
+    /// The sensor's pitch and roll in the frame the mount takes off, degrees (up and right ear down positive).
+    private static func levelAngles(_ mount: Quat) -> (pitch: Double, roll: Double) {
+        let tilt = mount.conjugate
+        let f = tilt.rotate(SIMD3<Double>(0, 0, -1)), r = tilt.rotate(SIMD3<Double>(1, 0, 0))
+        let deg = 180 / Double.pi
+        return (asin(min(1, max(-1, f.y))) * deg, asin(min(1, max(-1, -r.y))) * deg)
+    }
+
+    private static func levelWords(_ mount: Quat) -> String {
+        let a = levelAngles(mount)
+        return String(format: String(localized: "pitch %1$.1f°, roll %2$.1f°", comment: "Settings > Head tracking > Level: how the glasses' motion sensor sits in the frame, in degrees."), a.pitch, a.roll)
+    }
+
+    private static func levelLog(_ mount: Quat) -> String {
+        let a = levelAngles(mount)
+        return String(format: "the sensor sits at pitch %.1f, roll %.1f deg in the frame", a.pitch, a.roll)
+    }
+
+    func levelHeadTracking() {
+        guard let g = glasses, let pose = headPose, let m = pose.levelMount() else {
+            plog("level: no head tracking to level")
+            return
+        }
+        UserDefaults.standard.set([m.w, m.x, m.y, m.z], forKey: Self.mountKey(g))
+        state.levelText = Self.levelWords(m)
+        plog("level: set for \(g.name): \(Self.levelLog(m))")
+        recentre()
+    }
 
     func recentre() {
         if state.steady {

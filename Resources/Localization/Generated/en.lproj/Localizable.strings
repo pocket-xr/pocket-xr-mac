@@ -434,6 +434,10 @@
 	<string>Lets Pocket XR see your hands. The picture is used on this Mac only and is never kept.</string>
 	<key>Lets a pinch click for you.</key>
 	<string>Lets a pinch click for you.</string>
+	<key>Level</key>
+	<string>Level</string>
+	<key>Levelled: the motion sensor sits at %@ in the frame. Look straight ahead with your head level and click to measure again.</key>
+	<string>Levelled: the motion sensor sits at %@ in the frame. Look straight ahead with your head level and click to measure again.</string>
 	<key>Light</key>
 	<string>Light</string>
 	<key>Line up</key>
@@ -550,6 +554,8 @@
 	<string>Not in Steady mode: the glasses hold one flat picture there, so 3D comes back when Steady mode is off.</string>
 	<key>Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.</key>
 	<string>Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.</string>
+	<key>Not levelled yet. Look straight ahead with your head level, then click. For glasses whose motion sensor sits tilted in the frame, such as the XBX A01+.</key>
+	<string>Not levelled yet. Look straight ahead with your head level, then click. For glasses whose motion sensor sits tilted in the frame, such as the XBX A01+.</string>
 	<key>Not now</key>
 	<string>Not now</string>
 	<key>Not plugged in yet. Plug them into a USB-C port that carries video. The tour works without them.</key>
@@ -854,6 +860,8 @@
 	<string>Selected</string>
 	<key>Send logs to Mike</key>
 	<string>Send logs to Mike</string>
+	<key>Set level</key>
+	<string>Set level</string>
 	<key>Set your reach</key>
 	<string>Set your reach</string>
 	<key>Set: the box is centred where you pinched.</key>
@@ -1304,6 +1312,8 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>minus</string>
 	<key>not allowed yet</key>
 	<string>not allowed yet</string>
+	<key>pitch %1$.1f°, roll %2$.1f°</key>
+	<string>pitch %1$.1f°, roll %2$.1f°</string>
 	<key>right</key>
 	<string>right</string>
 	<key>right bracket</key>
