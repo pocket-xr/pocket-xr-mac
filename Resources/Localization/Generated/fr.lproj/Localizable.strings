@@ -1268,6 +1268,8 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>démarrage du suivi de la tête</string>
 	<key>key %lld</key>
 	<string>touche %lld</string>
+	<key>key.space</key>
+	<string>Espace</string>
 	<key>launcher.controlPanel</key>
 	<string>Panneau</string>
 	<key>launcher.otherComputer</key>

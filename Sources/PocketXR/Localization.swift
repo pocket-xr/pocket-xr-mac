@@ -22,6 +22,13 @@ enum L10n {
         comment: "Launcher: opens the control panel."
     )
 
+    /// Apart from "Space", the Settings page where the screens float: some languages have two words for them.
+    static let keySpace = LocalizedStringResource(
+        "key.space",
+        defaultValue: "Space",
+        comment: "The Space key's name in a shortcut."
+    )
+
     static let menuQuit = LocalizedStringResource(
         "menu.quit",
         defaultValue: "Quit and put the glasses back",
