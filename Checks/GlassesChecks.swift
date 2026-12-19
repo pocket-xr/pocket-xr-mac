@@ -64,20 +64,31 @@ private func airChecks() {
     check(air.map { GlassesReport.modelLines($0).contains("Head tracking link: USB HID, the Air family's stream on interface 3 (untested on a Mac)") } == true,
           "the Air's report names interface 3")
     // The XBX's MCU frame, as nrealAirLinuxDriver lays it out (Pocket XR for Steam Deck 0.6.1's test): 0xFD, the CRC32
-    // of everything after it, length 17 + data, a timestamp, the id, 5 reserved bytes, the data.
+    // of the length through the data, length 17 + data, a timestamp, the id, 5 reserved bytes, the data, zeros to 64.
     let mcu: [UInt8] = AirImuProtocol.mcuCommand(0x31, Array("3.1.1".utf8))
-    check(mcu[0] == 0xFD && mcu.count == 5 + 17 + 5, "the MCU frame is 0xFD and 27 bytes for 5 bytes of data")
+    check(mcu[0] == 0xFD && mcu.count == 64, "the MCU frame is 0xFD and a whole 64 byte report (Android PR 419)")
     check(mcu[5] == 22 && mcu[6] == 0 && Array(mcu[7..<15]) == [UInt8](repeating: 0, count: 8), "its length (22) and a zero timestamp")
-    check(mcu[15] == 0x31 && mcu[16] == 0 && Array(mcu[17..<22]) == [0, 0, 0, 0, 0] && Array(mcu[22...]) == Array("3.1.1".utf8),
+    check(mcu[15] == 0x31 && mcu[16] == 0 && Array(mcu[17..<22]) == [0, 0, 0, 0, 0] && Array(mcu[22..<27]) == Array("3.1.1".utf8),
           "its id, 5 reserved bytes and the SDK version")
+    check(mcu[27...].allSatisfy { $0 == 0 }, "zeros after the data")
     let mcuCrc = UInt32(mcu[1]) | UInt32(mcu[2]) << 8 | UInt32(mcu[3]) << 16 | UInt32(mcu[4]) << 24
-    check(mcuCrc == AirImuProtocol.crc32(Array(mcu[5...])), "its CRC32 covers everything after it")
+    check(mcuCrc == AirImuProtocol.crc32(Array(mcu[5..<27])), "its CRC32 covers the length through the data, not the padding")
+    // The Android app's AirMcuHeartbeatTest bytes for 0x26 with no data: length 17, CRC of those 17 bytes.
+    let firmware: [UInt8] = AirImuProtocol.mcuCommand(0x26)
+    check(firmware.count == 64 && firmware[5] == 17 && firmware[15] == 0x26
+          && (UInt32(firmware[1]) | UInt32(firmware[2]) << 8 | UInt32(firmware[3]) << 16 | UInt32(firmware[4]) << 24)
+            == AirImuProtocol.crc32(Array(firmware[5..<22])),
+          "an MCU command with no data: length 17, its CRC over 17 bytes")
     let beat: [UInt8] = AirImuProtocol.mcuHeartbeat(nowNs: 123)
-    check(beat.count == 30 && beat[15] == 0x1A && beat[16] == 0 && beat[22] == 123, "the heartbeat is 0x1A with the time, 30 bytes")
+    check(beat.count == 64 && beat[5] == 25 && beat[15] == 0x1A && beat[16] == 0 && beat[22] == 123 && beat[30...].allSatisfy { $0 == 0 },
+          "the heartbeat is 0x1A with the time, padded to 64")
     check(AirImuProtocol.mcuBootstrap.map(\.id) == [0x26, 0x57, 0x12, 0x02, 0x34, 0x35, 0x31], "the handshake's order")
-    // Which interface is tried when: the XBX's IMU alone, then with the MCU woken, then interface 2; an Air 2 only 3.
-    check(AirImuProtocol.tryOrder(product: 0x0442, interfaces: [0, 1, 2]) == [.imu(1), .wakeMcu, .imuWithMcu(1), .imu(2)],
-          "the XBX A01+: interface 1, the MCU, 1 again, then 2")
+    check(AirImuProtocol.mcuFailedMax == 5, "five heartbeats not taken in a row end it, as on Android")
+    // Which interface is tried when: the XBX's MCU woken first, then its IMU, then interface 2; an Air 2 only 3.
+    check(AirImuProtocol.tryOrder(product: 0x0442, interfaces: [0, 1, 2]) == [.wakeMcu, .imu(1), .imu(2)],
+          "the XBX A01+: the MCU first, then interface 1, then 2")
+    check(AirImuProtocol.tryOrder(product: 0x0442, interfaces: [0, 2]) == [.wakeMcu, .imu(2)],
+          "the XBX A01+ without interface 1: the MCU, then 2")
     check(AirImuProtocol.tryOrder(product: 0x0440, interfaces: [1, 2]) == [.imu(1), .imu(2)], "no MCU interface: 1 then 2")
     check(AirImuProtocol.tryOrder(product: 0x0428, interfaces: [0, 1, 2, 3, 4]) == [.imu(3)], "the Air 2: interface 3 only, no MCU")
     check(AirImuProtocol.tryOrder(product: 0x0424, interfaces: [0, 1, 2]) == [], "the Air without interface 3: nothing written")

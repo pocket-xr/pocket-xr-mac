@@ -53,9 +53,13 @@ public enum AirImuProtocol {
         (0x26, []), (0x57, []), (0x12, [1, 0, 0, 0]), (0x02, [1, 0, 0, 0]), (0x34, []), (0x35, []), (0x31, mcuSdkVersion),
     ]
 
-    /// An XREAL MCU frame: 0xFD, a CRC32 (little endian) of everything after it, the length (17 + data, u16), a
-    /// timestamp (u64), the message id (u16), 5 reserved bytes, the data. Not padded.
+    /// An XREAL MCU frame: 0xFD, a CRC32 (little endian) of the length through the data's end, the length (17 + data,
+    /// u16), a timestamp (u64), the message id (u16), 5 reserved bytes, the data; then zeros to a whole 64 byte report.
+    /// Padded since Pocket XR for Android 1.6.98 (PR 419, an XBX A01+ on a Beam Pro): the MCU's interface takes
+    /// 64 byte output reports, and the Android app always sends the whole 64 bytes. The short frames sent before (27 to
+    /// 30 bytes) were answered as well by an A01+ on a Mac: this is to match, not the fix.
     public static func mcuCommand(_ id: Int, _ data: [UInt8] = [], timestamp: UInt64 = 0) -> [UInt8] {
+        precondition(data.count <= packetBytes - 22, "MCU payload too long")
         let length = 17 + data.count
         var body = [UInt8]()
         body.append(UInt8(length & 0xFF)); body.append(UInt8((length >> 8) & 0xFF))
@@ -66,8 +70,14 @@ public enum AirImuProtocol {
         let crc = crc32(body)
         var out: [UInt8] = [mcuHead]
         for k in 0..<4 { out.append(UInt8(truncatingIfNeeded: crc >> (8 * UInt32(k)))) }
-        return out + body
+        out += body
+        return out + [UInt8](repeating: 0, count: packetBytes - out.count)
     }
+
+    /// Heartbeats in a row the glasses may not take before the heartbeat is given up (they were unplugged, or their
+    /// MCU hung). One failed alone does not end it: Pocket XR for Steam Deck saw a tester's A01+ reset its whole USB-C
+    /// link about every 10 minutes when the heartbeat stopped with the glasses plugged in (Android PR 419).
+    public static let mcuFailedMax = 5
 
     /// The heartbeat: 0x1A with the time (ns) as its data.
     public static func mcuHeartbeat(nowNs: UInt64) -> [UInt8] {
@@ -80,23 +90,21 @@ public enum AirImuProtocol {
     public enum Try: Equatable, Sendable {
         /// Ask this interface for the stream and wait for samples.
         case imu(Int)
-        /// Ask this interface again, only if the MCU heartbeat is running.
-        case imuWithMcu(Int)
-        /// Wake the XBX's MCU (interface 0): the handshake, then the heartbeat.
+        /// Wake the XBX's MCU (interface 0): the handshake, then the heartbeat, which then goes on while the glasses
+        /// are plugged in. Already running: nothing to do.
         case wakeMcu
     }
 
-    /// The steps, in order, for [product] with HID [interfaces] listed. Every model: its IMU interface. The XBX also:
-    /// if that stays silent, the MCU woken and the IMU interface asked again, then each other interface (not the
-    /// MCU's), lowest first, as Pocket XR for Steam Deck 0.6.1 does.
+    /// The steps, in order, for [product] with HID [interfaces] listed. Every model: its IMU interface. The XBX: its
+    /// MCU woken first, as Pocket XR for Android 1.6.98 does (PR 419: the A01+'s IMU streams only after the handshake,
+    /// within 0.2 s of it, and the IMU asked alone first only cost several seconds), then its IMU interface, then each
+    /// other interface (not the MCU's), lowest first, as Pocket XR for Steam Deck 0.6.1 does.
     public static func tryOrder(product: Int, interfaces: Set<Int>) -> [Try] {
         let wanted = imuInterface(product)
-        var steps: [Try] = interfaces.contains(wanted) ? [.imu(wanted)] : []
+        var steps: [Try] = []
+        if isXbx(product) && interfaces.contains(xbxMcuInterface) { steps.append(.wakeMcu) }
+        if interfaces.contains(wanted) { steps.append(.imu(wanted)) }
         guard isXbx(product) else { return steps }
-        if interfaces.contains(xbxMcuInterface) {
-            steps.append(.wakeMcu)
-            if interfaces.contains(wanted) { steps.append(.imuWithMcu(wanted)) }
-        }
         for n in interfaces.sorted() where n != wanted && n != xbxMcuInterface { steps.append(.imu(n)) }
         return steps
     }

@@ -366,15 +366,13 @@ final class HidImuReader: @unchecked Sendable {
             return false
         }
         plog("hid imu: trying, in order: \(steps.map { "\($0)" }.joined(separator: ", "))")
-        defer { stopMcu() }
+        // The MCU heartbeat is not stopped here: it goes on between tries and after a stream ends, until the glasses
+        // stop taking it or head tracking stops (Android PR 419; see AirImuProtocol.mcuFailedMax).
         for step in steps {
             if isStopped { return false }
             switch step {
             case .wakeMcu:
                 if let c = byNum[AirImuProtocol.xbxMcuInterface] { _ = startMcu(c) }
-            case .imuWithMcu(let n):
-                guard mcu != nil, let c = byNum[n] else { continue }
-                if session(c) { return true }
             case .imu(let n):
                 guard let c = byNum[n] else { continue }
                 if session(c) { return true }
@@ -394,6 +392,9 @@ final class HidImuReader: @unchecked Sendable {
         let size: Int
         var timer: CFRunLoopTimer?
         var answered = false
+        /// Heartbeats sent, and not taken in a row.
+        var sent = 0
+        var failedInARow = 0
         init(device: IOHIDDevice, size: Int) {
             self.device = device
             self.size = size
@@ -407,6 +408,8 @@ final class HidImuReader: @unchecked Sendable {
     /// Opens the MCU's interface, sends the handshake (each command waits up to 2 s for any 0xFD frame back, as the
     /// library does) and starts the heartbeat every 100 ms on this thread's run loop. False if it did not take.
     private func startMcu(_ c: HidCandidate) -> Bool {
+        // Already going: head tracking asked again uses it, with no new handshake (Android PR 419).
+        if let m = mcu, m.device === c.device { return true }
         stopMcu()
         let device = c.device
         let opened = IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone))
@@ -438,7 +441,16 @@ final class HidImuReader: @unchecked Sendable {
         for _ in 0..<2 { _ = mcuAsk(m, AirImuProtocol.mcuHeartbeat(nowNs: DispatchTime.now().uptimeNanoseconds)) }
         let timer = CFRunLoopTimerCreateWithHandler(kCFAllocatorDefault, CFAbsoluteTimeGetCurrent() + 0.1, 0.1, 0, 0) { [weak self] _ in
             guard let self, let m = self.mcu else { return }
-            _ = self.send(m.device, AirImuProtocol.mcuHeartbeat(nowNs: DispatchTime.now().uptimeNanoseconds), what: "heartbeat", quiet: true)
+            if self.send(m.device, AirImuProtocol.mcuHeartbeat(nowNs: DispatchTime.now().uptimeNanoseconds), what: "heartbeat", quiet: true) {
+                m.sent += 1
+                m.failedInARow = 0
+            } else {
+                m.failedInARow += 1
+                if m.failedInARow >= AirImuProtocol.mcuFailedMax {
+                    plog("hid imu: the glasses did not take \(m.failedInARow) heartbeats in a row (\(m.sent) taken): \(self.lastSendError)")
+                    self.stopMcu()
+                }
+            }
         }
         CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)
         m.timer = timer
@@ -463,7 +475,7 @@ final class HidImuReader: @unchecked Sendable {
         IOHIDDeviceClose(m.device, IOOptionBits(kIOHIDOptionsTypeNone))
         m.buffer.deinitialize(count: m.size)
         m.buffer.deallocate()
-        plog("hid imu: MCU heartbeat stopped")
+        plog("hid imu: MCU heartbeat stopped (\(m.sent) sent)")
     }
 
     // MARK: one open device
