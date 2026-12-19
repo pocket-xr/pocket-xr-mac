@@ -153,6 +153,8 @@ final class HostControl: @unchecked Sendable {
 
     private let host: UnsafeMutableRawPointer
     private let key: SymmetricKey
+    /// What the phone was told to connect with in RTSP SETUP (X-SS-Connect-Data).
+    private let connectData: UInt32
     private var stopping = false
     private var peer: UnsafeMutableRawPointer?
     private var seq: UInt32 = 0
@@ -164,13 +166,14 @@ final class HostControl: @unchecked Sendable {
     private var pendingTermination = false
     private let done = DispatchSemaphore(value: 0)
 
-    init?(port: Int, key: [UInt8]) {
+    init?(port: Int, key: [UInt8], connectData: UInt32) {
         guard let h = PxrHostEnetStart(Int32(port), 4) else {
             plog("host: the control port \(port) could not be opened")
             return nil
         }
         host = h
         self.key = SymmetricKey(data: key)
+        self.connectData = connectData
         let t = Thread { [weak self] in self?.run() }
         t.name = "host-control"
         t.qualityOfService = .userInteractive
@@ -186,10 +189,19 @@ final class HostControl: @unchecked Sendable {
             let kind = buf.withUnsafeMutableBufferPointer { PxrHostEnetService(host, 50, &p, &data, $0.baseAddress, Int32($0.count), &len) }
             switch kind {
             case 1:
+                // Only the phone given this stream's connect data takes control: anyone else on the network could
+                // otherwise take the stream over, or end it by going.
+                guard HostLimits.controlAccepted(data: data, expected: connectData, connected: peer != nil) else {
+                    plog("host: a control connection with the wrong connect data (\(data)) turned away")
+                    if let p { PxrHostEnetDisconnect(p) }
+                    break
+                }
                 peer = p
                 connected = true
                 plog("host: control stream connected")
             case 2:
+                // Only the phone's own going ends the stream.
+                guard let p, p == peer else { break }
                 plog("host: control stream disconnected")
                 connected = false
                 peer = nil
