@@ -17,6 +17,14 @@ final class DisplayCapture: NSObject, SCStreamOutput, SCStreamDelegate {
     /// The frame's buffer is held with its texture, so ScreenCaptureKit does not draw the next frame into it while
     /// the renderer reads it (queueDepth 4 leaves it enough others).
     private var latestBuffer: CVPixelBuffer?
+    /// CoreVideo's texture cache: ScreenCaptureKit recycles a small pool of pixel buffers, and mapping one to a
+    /// Metal texture through the cache reuses the MTLTexture instead of creating a new one for every frame.
+    private var textureCache: CVMetalTextureCache?
+    /// The last two mappings, held until the GPU has had time to read them. Keeping more would pin most of
+    /// ScreenCaptureKit's buffer pool (queueDepth 4) and stop it recycling.
+    private var recent = [CVMetalTexture]()
+    /// When the texture cache was last given its housekeeping pass (it asks for one periodically).
+    private var lastCacheFlush = 0.0
     private let queue: DispatchQueue
     private(set) var frames = 0
     private var config: SCStreamConfiguration?
@@ -30,6 +38,14 @@ final class DisplayCapture: NSObject, SCStreamOutput, SCStreamDelegate {
         self.displayID = displayID
         self.device = device
         queue = DispatchQueue(label: "Pocket XR capture \(displayID)", qos: .userInteractive)
+        super.init()
+        var cache: CVMetalTextureCache?
+        let status = CVMetalTextureCacheCreate(kCFAllocatorDefault, nil, device, nil, &cache)
+        if status == kCVReturnSuccess {
+            textureCache = cache
+        } else {
+            plog("capture: display \(displayID): no Metal texture cache (\(status)); frames will be mapped one by one")
+        }
     }
 
     /// The newest picture, nil until the first frame.
@@ -116,7 +132,16 @@ final class DisplayCapture: NSObject, SCStreamOutput, SCStreamDelegate {
     func stop() {
         guard let s = stream else { return }
         stream = nil
-        Task { try? await s.stopCapture() }
+        lock.lock()
+        latest = nil
+        latestBuffer = nil
+        recent.removeAll()
+        lock.unlock()
+        let cache = textureCache
+        Task {
+            try? await s.stopCapture()
+            if let cache { CVMetalTextureCacheFlush(cache, 0) }
+        }
     }
 
     enum CaptureError: Error { case noDisplay }
@@ -131,16 +156,45 @@ final class DisplayCapture: NSObject, SCStreamOutput, SCStreamDelegate {
             return
         }
         guard let pb = CMSampleBufferGetImageBuffer(sampleBuffer),
-              let surface = CVPixelBufferGetIOSurface(pb)?.takeUnretainedValue() else { return }
+              let mapped = mapToTexture(pb) else { return }
+        lock.lock()
+        latest = mapped.texture
+        latestBuffer = pb
+        if let cv = mapped.cv {
+            recent.append(cv)
+            if recent.count > 2 { recent.removeFirst() }
+        }
+        frames += 1
+        lock.unlock()
+    }
+
+    /// The frame's picture as a Metal texture. The texture cache is the usual path: it hands back the texture it
+    /// made for the same recycled pixel buffer instead of making one for every frame. Without a cache (it could not
+    /// be made), the IOSurface is wrapped directly, as before.
+    private func mapToTexture(_ pb: CVPixelBuffer) -> (texture: MTLTexture, cv: CVMetalTexture?)? {
+        if let cache = textureCache {
+            var cv: CVMetalTexture?
+            let status = CVMetalTextureCacheCreateTextureFromImage(
+                kCFAllocatorDefault, cache, pb, nil, .bgra8Unorm,
+                CVPixelBufferGetWidth(pb), CVPixelBufferGetHeight(pb), 0, &cv)
+            guard status == kCVReturnSuccess, let cv, let tex = CVMetalTextureGetTexture(cv) else {
+                plog("capture: display \(displayID): a frame could not be mapped to Metal (\(status))")
+                return nil
+            }
+            // The cache asks for housekeeping about once a second; without it, its mappings would not age out.
+            let now = ProcessInfo.processInfo.systemUptime
+            if now - lastCacheFlush >= 1 {
+                lastCacheFlush = now
+                CVMetalTextureCacheFlush(cache, 0)
+            }
+            return (tex, cv)
+        }
+        guard let surface = CVPixelBufferGetIOSurface(pb)?.takeUnretainedValue() else { return nil }
         let desc = MTLTextureDescriptor.texture2DDescriptor(
             pixelFormat: .bgra8Unorm, width: IOSurfaceGetWidth(surface), height: IOSurfaceGetHeight(surface), mipmapped: false)
         desc.usage = .shaderRead
-        guard let tex = device.makeTexture(descriptor: desc, iosurface: surface, plane: 0) else { return }
-        lock.lock()
-        latest = tex
-        latestBuffer = pb
-        frames += 1
-        lock.unlock()
+        guard let tex = device.makeTexture(descriptor: desc, iosurface: surface, plane: 0) else { return nil }
+        return (tex, nil)
     }
 
     // MARK: SCStreamDelegate
