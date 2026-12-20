@@ -415,8 +415,14 @@ final class HostServer: @unchecked Sendable {
 
     private func answerRtsp(_ r: HostRequest) -> Data {
         let cseq = r.headers["cseq"] ?? "0"
-        lock.lock(); let s = session; lock.unlock()
+        lock.lock(); var s = session; lock.unlock()
         plog("host \(index): RTSP \(r.method) \(r.target)")
+        // RTSP is plain TCP that anyone on the network can reach: a stream is set up, changed and started only from the
+        // phone that launched it (HTTPS, paired). Anyone else is answered as if there were no stream.
+        if let current = s, ["SETUP", "ANNOUNCE", "PLAY"].contains(r.method), !HostLimits.sameClient(r.remote, current.clientIp) {
+            plog("host \(index): RTSP \(r.method) from \(r.remote) turned away, the stream is \(current.clientIp)'s")
+            s = nil
+        }
         var options: [(String, String)] = []
         var payload = ""
         var status = 200
@@ -465,16 +471,26 @@ final class HostServer: @unchecked Sendable {
     }
 
     private func readAnnounce(_ s: Session, _ body: String) {
-        s.width = Self.sdp(body, "x-nv-video[0].clientViewportWd") ?? s.width
-        s.height = Self.sdp(body, "x-nv-video[0].clientViewportHt") ?? s.height
-        s.fps = Self.sdp(body, "x-nv-video[0].maxFPS") ?? s.fps
-        if s.fps > shared.maxFps {
-            plog("host \(index): \(s.fps) frames a second asked; \(shared.maxFps) here (this Mac's encoder)")
-            s.fps = shared.maxFps
+        let asked = HostLimits.Stream(
+            width: Self.sdp(body, "x-nv-video[0].clientViewportWd") ?? s.width,
+            height: Self.sdp(body, "x-nv-video[0].clientViewportHt") ?? s.height,
+            fps: Self.sdp(body, "x-nv-video[0].maxFPS") ?? s.fps,
+            packetSize: Self.sdp(body, "x-nv-video[0].packetSize") ?? s.packetSize,
+            kbps: Self.sdp(body, "x-nv-vqos[0].bw.maximumBitrateKbps") ?? s.kbps,
+            minFec: Self.sdp(body, "x-nv-vqos[0].fec.minRequiredFecPackets") ?? s.minFec)
+        // Kept within what the encoder and the packet code take: a packet size of 16 or less divided by zero, and very
+        // large sides or rates overflowed (HostLimits).
+        let used = HostLimits.clamp(asked, maxFps: shared.maxFps)
+        if asked.fps > shared.maxFps {
+            plog("host \(index): \(asked.fps) frames a second asked; \(shared.maxFps) here (this Mac's encoder)")
         }
-        s.packetSize = Self.sdp(body, "x-nv-video[0].packetSize") ?? s.packetSize
-        s.kbps = Self.sdp(body, "x-nv-vqos[0].bw.maximumBitrateKbps") ?? s.kbps
-        s.minFec = Self.sdp(body, "x-nv-vqos[0].fec.minRequiredFecPackets") ?? s.minFec
+        if used.width != asked.width || used.height != asked.height || used.packetSize != asked.packetSize
+            || used.kbps != asked.kbps || used.minFec != asked.minFec || asked.fps < 1 {
+            plog("host \(index): ANNOUNCE asked \(asked.width)x\(asked.height)@\(asked.fps), \(asked.kbps) kbps, packets \(asked.packetSize), "
+                 + "FEC minimum \(asked.minFec); kept within this host's limits")
+        }
+        s.width = used.width; s.height = used.height; s.fps = used.fps
+        s.packetSize = used.packetSize; s.kbps = used.kbps; s.minFec = used.minFec
         let enc = Self.sdp(body, "x-ss-general.encryptionEnabled") ?? 0
         s.audioMs = Self.sdp(body, "x-nv-aqos.packetDuration") ?? 5
         s.audioEncrypted = enc & 4 != 0 || (Self.sdp(body, "x-nv-general.featureFlags") ?? 0) & 0x20 != 0
@@ -487,7 +503,7 @@ final class HostServer: @unchecked Sendable {
         guard s.encoder == nil else { return true }
         s.started = DispatchTime.now().uptimeNanoseconds
         let video = HostVideo(port: s.ports["video"] ?? videoPort, packetSize: s.packetSize, fecPercent: 20, minParity: s.minFec, clientIp: s.clientIp)
-        let control = HostControl(port: s.ports["control"] ?? controlPort, key: s.key)
+        let control = HostControl(port: s.ports["control"] ?? controlPort, key: s.key, connectData: s.connectData)
         guard let video, let control else {
             // Nothing left open: a video socket kept from a failed start held its port from every later try.
             video?.close()

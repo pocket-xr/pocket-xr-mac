@@ -101,20 +101,22 @@ final class HostListener: @unchecked Sendable {
             guard let self else { return }
             var all = got
             if let data { all.append(data) }
-            if let req = self.parse(all, c) {
+            var refused = false
+            if let req = self.parse(all, c, refused: &refused) {
                 DispatchQueue.global(qos: .userInitiated).async {
                     let answer = self.handle(req)
                     c.send(content: answer, completion: .contentProcessed { _ in c.cancel() })
                 }
                 return
             }
-            if done || error != nil || all.count > 1 << 20 { c.cancel(); return }
+            if refused || done || error != nil || all.count > 1 << 20 { c.cancel(); return }
             self.read(c, all)
         }
     }
 
-    /// The request once its head and body are all in; nil while more is to come.
-    private func parse(_ d: Data, _ c: NWConnection) -> HostRequest? {
+    /// The request once its head and body are all in; nil while more is to come, or with [refused] set when the
+    /// request is turned away.
+    private func parse(_ d: Data, _ c: NWConnection, refused: inout Bool) -> HostRequest? {
         guard let end = d.range(of: Data("\r\n\r\n".utf8)) else { return nil }
         let head = String(decoding: d[d.startIndex..<end.lowerBound], as: UTF8.self)
         var lines = head.components(separatedBy: "\r\n")
@@ -124,7 +126,13 @@ final class HostListener: @unchecked Sendable {
             guard let colon = l.firstIndex(of: ":") else { continue }
             headers[l[..<colon].trimmingCharacters(in: .whitespaces).lowercased()] = l[l.index(after: colon)...].trimmingCharacters(in: .whitespaces)
         }
-        let length = Int(headers["content-length"] ?? "0") ?? 0
+        // A length that is negative, not a number or past what is ever read turns the connection away: a negative one
+        // made the body's range end before it started, which stopped the whole app (19 Dec 2026).
+        guard let length = HostLimits.bodyLength(headers["content-length"]) else {
+            plog("host: \(name): a request with Content-Length \"\(headers["content-length"] ?? "")\" from \(Self.ip(c.endpoint)) turned away")
+            refused = true
+            return nil
+        }
         let bodyStart = end.upperBound
         guard d.count - (bodyStart - d.startIndex) >= length else { return nil }
         let body = d[bodyStart..<(bodyStart + length)]
