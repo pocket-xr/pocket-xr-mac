@@ -104,6 +104,12 @@ Check the glasses and head tracking on their own, in Terminal:
 "build/Pocket XR.app/Contents/MacOS/PocketXR" --imu-test
 ```
 
+Check what macOS says about Night Shift, and the warmth the glasses would draw, on its own:
+
+```bash
+"build/Pocket XR.app/Contents/MacOS/PocketXR" --night-shift-test
+```
+
 ## Use
 
 Pocket XR lives in the menu bar, under the glasses icon. A two minute tour opens the first time and stays in the menu.
@@ -134,6 +140,10 @@ Pocket XR lives in the menu bar, under the glasses icon. A two minute tour opens
   stage. Each level back is the same step of 1 / distance, so the same shift between the eyes on a
   near or a far screen: about 2.5 pixels a level at the usual amount, 5 at the most. Pocket XR reads only where the
   windows are and their order (no titles, nothing in them), about thirty times a second while it is on.
+- **Night Shift in the glasses** (Settings, Picture; off by default): the screens in the glasses warm when Night Shift
+  is on for this Mac, following the same schedule and colour temperature. Set them in System Settings, Displays, Night
+  Shift. Pocket XR reads the setting only and never changes it; if macOS stops offering it, the glasses stay neutral.
+  See [Night Shift in the glasses](docs/NIGHT-SHIFT.md).
 - **Settings…**: a live picture of your Space, presets, eye distance, brightness, the glow around the screen you look
   at and its colour, edge fade, head scroll, pointer follows head, the tracking readings, a Glasses report, settings
   saved to and restored from a file, open at login.

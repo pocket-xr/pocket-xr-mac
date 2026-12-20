@@ -510,6 +510,16 @@
 	<string>Suivant</string>
 	<key>Next layout</key>
 	<string>Disposition suivante</string>
+	<key>Night Shift</key>
+	<string>Night Shift</string>
+	<key>Night Shift in the glasses</key>
+	<string>Night Shift dans les lunettes</string>
+	<key>Night Shift is on, but its warmth could not be read; the glasses stay as they are.</key>
+	<string>Night Shift est actif, mais sa chaleur n'a pas pu être lue ; les lunettes restent inchangées.</string>
+	<key>Night Shift settings</key>
+	<string>Réglages Night Shift</string>
+	<key>Night Shift settings…</key>
+	<string>Réglages Night Shift…</string>
 	<key>No Wi-Fi</key>
 	<string>Pas de Wi-Fi</string>
 	<key>No apps found</key>
@@ -540,6 +550,8 @@
 	<string>Pas encore autorisé.</string>
 	<key>Not allowed yet. Pocket XR needs it to show your screens in the glasses.</key>
 	<string>Pas encore autorisé. Pocket XR en a besoin pour afficher vos écrans dans les lunettes.</string>
+	<key>Not available on this Mac</key>
+	<string>Non disponible sur ce Mac</string>
 	<key>Not calibrated. The aim uses an estimate of where the camera points.</key>
 	<string>Non calibré. La visée utilise une estimation de la direction de la caméra.</string>
 	<key>Not in Steady mode.</key>
@@ -574,10 +586,18 @@
 	<string>Rien à maintenir</string>
 	<key>Off</key>
 	<string>Désactivé</string>
+	<key>Off for now</key>
+	<string>Inactif pour le moment</string>
 	<key>Off: three taps do nothing; use the menu or shortcut. On: three taps switch Steady mode where the glasses have it, else Body Anchor and Smooth Follow.</key>
 	<string>Désactivé : trois taps ne font rien ; utilisez le menu ou le raccourci. Activé : trois taps font basculer le mode Steady là où les lunettes le proposent, sinon Ancrage au corps et Suivi fluide.</string>
 	<key>On</key>
 	<string>Activé</string>
+	<key>On this Mac</key>
+	<string>Sur ce Mac</string>
+	<key>On, %lld K</key>
+	<string>Actif, %lld K</string>
+	<key>On, warmth not known</key>
+	<string>Actif, chaleur inconnue</string>
 	<key>On: %@. Off: choose which sensor axis each app axis reads.</key>
 	<string>Activé : %@. Désactivé : choisissez l'axe du capteur que lit chaque axe de l'application.</string>
 	<key>On: your phone can show this Mac's screens</key>
@@ -676,6 +696,8 @@
 	<string>Branchez vos lunettes pour régler leur capteur de mouvement.</string>
 	<key>Plug in your glasses.</key>
 	<string>Branchez vos lunettes.</string>
+	<key>Pocket XR cannot read Night Shift on this Mac; the glasses stay as they are.</key>
+	<string>Pocket XR ne peut pas lire Night Shift sur ce Mac ; les lunettes restent inchangées.</string>
 	<key>Pocket XR captures its own virtual screens to draw them in your glasses. Nothing leaves your Mac.</key>
 	<string>Pocket XR capture ses propres écrans virtuels pour les dessiner dans vos lunettes. Rien ne quitte votre Mac.</string>
 	<key>Pocket XR draws the pointer itself, so it moves as soon as your mouse does instead of a frame or more late. Not yet tried with glasses.</key>
@@ -1024,6 +1046,8 @@
 	<string>Le pointeur se déplace sur l'écran que vous regardez, comme sur un pavé tactile dans l'air.</string>
 	<key>The same head tracking as the Aura. The 1S reported working on an M4 Pro Mac; the others not tried on a Mac yet.</key>
 	<string>Le même suivi de la tête que l'Aura. La 1S a été signalée comme fonctionnelle sur un Mac M4 Pro ; les autres n'ont pas encore été essayées sur un Mac.</string>
+	<key>The schedule and warmth are set there.</key>
+	<string>L'horaire et la chaleur s'y règlent.</string>
 	<key>The screens hold their place as you turn your head.</key>
 	<string>Les écrans restent en place quand vous tournez la tête.</string>
 	<key>The shape of each floating screen: 16:9 (1920 x 1080), 16:10 (1920 x 1200), 24:9 (2880 x 1080) or 32:9 (3840 x 1080). A wider ratio shows more desktop at the same Size, with smaller text; raise Text size or Size to read it. Sharper text doubles the pixels. Takes effect when Pocket XR opens again. Readability keeps its own 16:9 shape.</key>
@@ -1136,6 +1160,8 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>En attente</string>
 	<key>Waiting for the glasses' display.</key>
 	<string>En attente de l'écran des lunettes.</string>
+	<key>Warms the picture in the glasses when Night Shift is on for this Mac. Set the schedule and warmth in System Settings, Displays, Night Shift.</key>
+	<string>Réchauffe l'image des lunettes lorsque Night Shift est actif sur ce Mac. Réglez l'horaire et la chaleur dans Réglages Système, Écrans, Night Shift.</string>
 	<key>Watching for your hands</key>
 	<string>Surveillance de vos mains</string>
 	<key>What each control does</key>

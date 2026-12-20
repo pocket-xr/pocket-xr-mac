@@ -236,6 +236,9 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     public var edgeFade = EdgeFade.soft
     /// The screens' brightness in the glasses, 0.3 to 1.
     public var brightness = 1.0
+    /// Night Shift in the glasses follows the Mac's Night Shift (Settings, Picture). The schedule and warmth stay in
+    /// macOS; Pocket XR only draws the same colour temperature on the screens in the glasses. Off by default.
+    public var followNightShift = false
 
     // Head tracking
     public var headTracking = true
@@ -494,6 +497,7 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         glowColor = try c.decodeIfPresent(GlowColor.self, forKey: .glowColor) ?? d.glowColor
         edgeFade = try c.decodeIfPresent(EdgeFade.self, forKey: .edgeFade) ?? d.edgeFade
         brightness = try c.decodeIfPresent(Double.self, forKey: .brightness) ?? d.brightness
+        followNightShift = try c.decodeIfPresent(Bool.self, forKey: .followNightShift) ?? d.followNightShift
         headTracking = try c.decodeIfPresent(Bool.self, forKey: .headTracking) ?? d.headTracking
         trackingMode = try c.decodeIfPresent(TrackingMode.self, forKey: .trackingMode) ?? d.trackingMode
         followSpeed = try c.decodeIfPresent(Double.self, forKey: .followSpeed) ?? d.followSpeed

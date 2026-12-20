@@ -510,6 +510,16 @@
 	<string>Next</string>
 	<key>Next layout</key>
 	<string>Next layout</string>
+	<key>Night Shift</key>
+	<string>Night Shift</string>
+	<key>Night Shift in the glasses</key>
+	<string>Night Shift in the glasses</string>
+	<key>Night Shift is on, but its warmth could not be read; the glasses stay as they are.</key>
+	<string>Night Shift is on, but its warmth could not be read; the glasses stay as they are.</string>
+	<key>Night Shift settings</key>
+	<string>Night Shift settings</string>
+	<key>Night Shift settings…</key>
+	<string>Night Shift settings…</string>
 	<key>No Wi-Fi</key>
 	<string>No Wi-Fi</string>
 	<key>No apps found</key>
@@ -540,6 +550,8 @@
 	<string>Not allowed yet.</string>
 	<key>Not allowed yet. Pocket XR needs it to show your screens in the glasses.</key>
 	<string>Not allowed yet. Pocket XR needs it to show your screens in the glasses.</string>
+	<key>Not available on this Mac</key>
+	<string>Not available on this Mac</string>
 	<key>Not calibrated. The aim uses an estimate of where the camera points.</key>
 	<string>Not calibrated. The aim uses an estimate of where the camera points.</string>
 	<key>Not in Steady mode.</key>
@@ -574,10 +586,18 @@
 	<string>Nothing to hold</string>
 	<key>Off</key>
 	<string>Off</string>
+	<key>Off for now</key>
+	<string>Off for now</string>
 	<key>Off: three taps do nothing; use the menu or shortcut. On: three taps switch Steady mode where the glasses have it, else Body Anchor and Smooth Follow.</key>
 	<string>Off: three taps do nothing; use the menu or shortcut. On: three taps switch Steady mode where the glasses have it, else Body Anchor and Smooth Follow.</string>
 	<key>On</key>
 	<string>On</string>
+	<key>On this Mac</key>
+	<string>On this Mac</string>
+	<key>On, %lld K</key>
+	<string>On, %lld K</string>
+	<key>On, warmth not known</key>
+	<string>On, warmth not known</string>
 	<key>On: %@. Off: choose which sensor axis each app axis reads.</key>
 	<string>On: %@. Off: choose which sensor axis each app axis reads.</string>
 	<key>On: your phone can show this Mac's screens</key>
@@ -676,6 +696,8 @@
 	<string>Plug in your glasses to set their motion sensor.</string>
 	<key>Plug in your glasses.</key>
 	<string>Plug in your glasses.</string>
+	<key>Pocket XR cannot read Night Shift on this Mac; the glasses stay as they are.</key>
+	<string>Pocket XR cannot read Night Shift on this Mac; the glasses stay as they are.</string>
 	<key>Pocket XR captures its own virtual screens to draw them in your glasses. Nothing leaves your Mac.</key>
 	<string>Pocket XR captures its own virtual screens to draw them in your glasses. Nothing leaves your Mac.</string>
 	<key>Pocket XR draws the pointer itself, so it moves as soon as your mouse does instead of a frame or more late. Not yet tried with glasses.</key>
@@ -1024,6 +1046,8 @@
 	<string>The pointer moves over the screen you are looking at, as on a trackpad in the air.</string>
 	<key>The same head tracking as the Aura. The 1S reported working on an M4 Pro Mac; the others not tried on a Mac yet.</key>
 	<string>The same head tracking as the Aura. The 1S reported working on an M4 Pro Mac; the others not tried on a Mac yet.</string>
+	<key>The schedule and warmth are set there.</key>
+	<string>The schedule and warmth are set there.</string>
 	<key>The screens hold their place as you turn your head.</key>
 	<string>The screens hold their place as you turn your head.</string>
 	<key>The shape of each floating screen: 16:9 (1920 x 1080), 16:10 (1920 x 1200), 24:9 (2880 x 1080) or 32:9 (3840 x 1080). A wider ratio shows more desktop at the same Size, with smaller text; raise Text size or Size to read it. Sharper text doubles the pixels. Takes effect when Pocket XR opens again. Readability keeps its own 16:9 shape.</key>
@@ -1136,6 +1160,8 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>Waiting</string>
 	<key>Waiting for the glasses' display.</key>
 	<string>Waiting for the glasses' display.</string>
+	<key>Warms the picture in the glasses when Night Shift is on for this Mac. Set the schedule and warmth in System Settings, Displays, Night Shift.</key>
+	<string>Warms the picture in the glasses when Night Shift is on for this Mac. Set the schedule and warmth in System Settings, Displays, Night Shift.</string>
 	<key>Watching for your hands</key>
 	<string>Watching for your hands</string>
 	<key>What each control does</key>

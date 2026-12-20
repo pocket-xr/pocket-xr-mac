@@ -49,6 +49,17 @@ enum SettingsRender {
         if render(.space, store: wideStore, state: sampleState(), actions: actions, to: wideURL) {
             written.append(wideURL)
         }
+        // Night Shift in the glasses on, but the private API not readable (settings-picture-nightshift-unavailable.png).
+        let noNightShift: AppState = sampleState()
+        noNightShift.nightShiftAvailable = false
+        noNightShift.nightShiftActive = false
+        noNightShift.nightShiftCCT = 0
+        noNightShift.nightShiftNote = String(localized: "Pocket XR cannot read Night Shift on this Mac; the glasses stay as they are.",
+                                             comment: "Settings > Picture: Night Shift cannot be read, so the glasses stay neutral.")
+        let noNightShiftURL: URL = folder.appendingPathComponent("settings-picture-nightshift-unavailable.png")
+        if render(.picture, store: store, state: noNightShift, actions: actions, to: noNightShiftURL) {
+            written.append(noNightShiftURL)
+        }
         return written
     }
 
@@ -82,6 +93,7 @@ enum SettingsRender {
         let store = SettingsStore(defaults: nil)
         var s: SpaceSettings = store.s
         s.curve = 1.0
+        s.followNightShift = true
         s.presets = [
             SpacePreset(name: "Work", layout: .row, widthDeg: 40, distance: 1.4, curve: 1.0),
             SpacePreset(name: "Film", layout: .theater, widthDeg: 70, distance: 4.0, curve: 0),
@@ -114,6 +126,9 @@ enum SettingsRender {
         state.linkOpen = true
         state.steadyAvailable = true
         state.screenRecordingAllowed = true
+        state.nightShiftAvailable = true
+        state.nightShiftActive = true
+        state.nightShiftCCT = 2700
         state.virtualScreens = 2
         state.capturing = 2
         state.statusLine = "XREAL Aura · \(String(localized: "head tracking on", comment: "Render sample: head tracking is on.")) · 3D"

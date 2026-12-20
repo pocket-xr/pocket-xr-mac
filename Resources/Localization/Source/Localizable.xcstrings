@@ -11280,6 +11280,227 @@
           }
         }
       }
+    },
+    "Night Shift": {
+      "comment": "Settings > Picture: Night Shift card title.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night Shift"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night Shift"
+          }
+        }
+      }
+    },
+    "Night Shift in the glasses": {
+      "comment": "Menu: Night Shift follows the Mac.\nSettings > Picture: Night Shift switch accessibility label.\nSettings > Picture: follow the Mac's Night Shift.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night Shift in the glasses"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night Shift dans les lunettes"
+          }
+        }
+      }
+    },
+    "Warms the picture in the glasses when Night Shift is on for this Mac. Set the schedule and warmth in System Settings, Displays, Night Shift.": {
+      "comment": "Settings > Picture: what Night Shift in the glasses does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warms the picture in the glasses when Night Shift is on for this Mac. Set the schedule and warmth in System Settings, Displays, Night Shift."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réchauffe l'image des lunettes lorsque Night Shift est actif sur ce Mac. Réglez l'horaire et la chaleur dans Réglages Système, Écrans, Night Shift."
+          }
+        }
+      }
+    },
+    "On this Mac": {
+      "comment": "Settings > Picture: the Mac's Night Shift state.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On this Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ce Mac"
+          }
+        }
+      }
+    },
+    "Not available on this Mac": {
+      "comment": "Settings > Picture: Night Shift cannot be read on this Mac.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available on this Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non disponible sur ce Mac"
+          }
+        }
+      }
+    },
+    "Off for now": {
+      "comment": "Settings > Picture: Night Shift is not on at this moment.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off for now"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inactif pour le moment"
+          }
+        }
+      }
+    },
+    "On, %lld K": {
+      "comment": "Settings > Picture: Night Shift is on at a colour temperature, in kelvin.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On, %lld K"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actif, %lld K"
+          }
+        }
+      }
+    },
+    "On, warmth not known": {
+      "comment": "Settings > Picture: Night Shift is on but its warmth could not be read.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On, warmth not known"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actif, chaleur inconnue"
+          }
+        }
+      }
+    },
+    "Night Shift settings": {
+      "comment": "Settings > Picture: where to change the Mac's Night Shift.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night Shift settings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages Night Shift"
+          }
+        }
+      }
+    },
+    "Night Shift settings…": {
+      "comment": "Settings > Picture: opens System Settings, Displays, Night Shift.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night Shift settings…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages Night Shift…"
+          }
+        }
+      }
+    },
+    "The schedule and warmth are set there.": {
+      "comment": "Settings > Picture: Night Shift settings are in System Settings.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The schedule and warmth are set there."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'horaire et la chaleur s'y règlent."
+          }
+        }
+      }
+    },
+    "Pocket XR cannot read Night Shift on this Mac; the glasses stay as they are.": {
+      "comment": "Settings > Picture: Night Shift cannot be read, so the glasses stay neutral.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pocket XR cannot read Night Shift on this Mac; the glasses stay as they are."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pocket XR ne peut pas lire Night Shift sur ce Mac ; les lunettes restent inchangées."
+          }
+        }
+      }
+    },
+    "Night Shift is on, but its warmth could not be read; the glasses stay as they are.": {
+      "comment": "Settings > Picture: Night Shift is on but its colour temperature could not be read.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night Shift is on, but its warmth could not be read; the glasses stay as they are."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night Shift est actif, mais sa chaleur n'a pas pu être lue ; les lunettes restent inchangées."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
