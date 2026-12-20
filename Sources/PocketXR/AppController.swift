@@ -74,6 +74,17 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private var statusTimer: Timer?
     private var quitting = false
     private var displaysWereRemoved = false
+    /// The glasses have been off USB since the virtual displays were removed: unplugged, not only their display gone.
+    /// Only then does finding them on USB again start Pocket XR afresh. An XBX A01+ on an M4 Mac mini (19 Dec 2026)
+    /// stayed on USB while Control Center's Screen Mirroring had taken its display off the desktop: the removal's own
+    /// display change found the glasses "back on USB", Pocket XR started again, the display went once more and it
+    /// started again every 27 s, without end (see RestartGuard).
+    private var glassesLeftUsbSinceRemoval = false
+    /// "Waiting for the glasses' display" was logged since the displays were removed.
+    private var displayWaitLogged = false
+    /// The glasses' display, wired up but off the desktop (DisplayPresence): Stop Extending in Screen Mirroring took it.
+    /// Nil while it is on the desktop, or not wired up at all.
+    private var glassesOffDesktop: DisplayPresence.Id?
     /// When the glasses' display was last seen to go, nil while it is there.
     private var glassesGoneSince: Double?
     /// Looks again at a screen named "Air" while no Air is on USB yet (see screensChanged).
@@ -200,15 +211,15 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.keepWindowsOnOwnScreen() }
         let usb = UsbDevices.list()
         let found = Glasses.detect(usb)
-        if displaysWereRemoved, found != nil, Bundle.main.bundleURL.pathExtension == "app" {
+        if displaysWereRemoved, found == nil { glassesLeftUsbSinceRemoval = true }
+        if displaysWereRemoved, glassesLeftUsbSinceRemoval, found != nil, Bundle.main.bundleURL.pathExtension == "app" {
             // Virtual displays made a second time in one session mislead capture (FB17797423, see VirtualDisplays), so
             // the glasses coming back starts Pocket XR afresh. 0.5.24 (Mike, 11 Dec 2026: 5-6 blinks on a replug): as
             // soon as they are on USB, before this copy takes them out of mirroring or sets their mode. Those were
             // undone by the quit a moment later (macOS mirrored them again) and done again by the new copy, two
             // display changes more each time.
-            plog("glasses: back on USB; starting Pocket XR again for new virtual displays")
-            relaunch()
-            return
+            if !autoRestartsHeld { plog("glasses: back on USB; starting Pocket XR again for new virtual displays") }
+            if autoRelaunch() { return }
         }
         if found != glasses {
             plog("glasses: \(found?.name ?? "none") (USB: \(UsbDevices.describe(usb.filter { $0.vendor == Glasses.xreal || $0.vendor == Glasses.viture })))")
@@ -246,17 +257,31 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             // moves their windows back to the Mac's own screen. Not at once: a 3D switch takes the glasses' display
             // away for about 4 s (3.6 s seen on the Aura).
             if glassesGoneSince == nil { glassesGoneSince = ProcessInfo.processInfo.systemUptime }
-            if displays != nil { checkGlassesStillGone(after: Self.displayGoneGraceS) }
+            // Off the desktop, the virtual displays stay: removing them can bring the glasses back (macOS keeps the
+            // choice for the set of displays, which they are part of) and that started Pocket XR again in a loop.
+            // Once the glasses are put back with Extend Display, the picture comes back with no restart.
+            if checkOffDesktop(found: found) == nil, displays != nil { checkGlassesStillGone(after: Self.displayGoneGraceS) }
+            if displaysWereRemoved, found != nil, !displayWaitLogged {
+                displayWaitLogged = true
+                plog("glasses: still on USB, but macOS lists no display for them (mirrored, turned off, asleep, or taken off the desktop by "
+                     + "Stop Extending in Screen Mirroring); waiting for their display to come back")
+            }
             updateStatus()
             return
         }
         glassesGoneSince = nil
+        if glassesOffDesktop != nil {
+            glassesOffDesktop = nil
+            plog("glasses display: back on the desktop")
+        }
         unmirrorScreens()
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in MainActor.assumeIsolated { _ = self?.unmirrorScreens() } }
         if displaysWereRemoved, Bundle.main.bundleURL.pathExtension == "app" {
             // The same, for glasses whose display came back without them being seen on USB.
-            plog("glasses display: back; starting Pocket XR again for new virtual displays")
-            relaunch()
+            if !autoRestartsHeld { plog("glasses display: back; starting Pocket XR again for new virtual displays") }
+            // Held back (RestartGuard): no new virtual displays in this copy (FB17797423, see VirtualDisplays), and
+            // none to take the glasses' display away again. The menu's Restart starts afresh.
+            if !autoRelaunch() { updateStatus() }
             return
         }
         let size = screen.frame.size
@@ -466,6 +491,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             MainActor.assumeIsolated {
                 guard let self, !self.quitting, self.displays != nil, NSScreen.glasses == nil,
                       let since = self.glassesGoneSince else { return }
+                // Taken off the desktop since: kept until the glasses' display is back (see screensChanged).
+                if self.checkOffDesktop(found: Glasses.detect(UsbDevices.list())) != nil { return }
                 let gone = ProcessInfo.processInfo.systemUptime - since
                 let pluggedIn = Glasses.detect(UsbDevices.list()) != nil
                 let changingMode = self.state.busy || ProcessInfo.processInfo.systemUptime - self.modeAskedAt < 45
@@ -484,10 +511,33 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
                 self.windowDepth.stop()
                 self.displays = nil
                 self.displaysWereRemoved = true
+                self.glassesLeftUsbSinceRemoval = !pluggedIn
                 self.state.virtualScreens = 0
                 self.state.capturing = 0
             }
         }
+    }
+
+    /// Whether the glasses' display is wired up but off the desktop (DisplayPresence), noted in glassesOffDesktop and
+    /// logged when that changes. [found] is the glasses on USB.
+    @discardableResult
+    private func checkOffDesktop(found: Glasses?) -> DisplayPresence.Id? {
+        let connected = WiredDisplays.connected()
+        let online = WiredDisplays.online()
+        let off = DisplayPresence.offDesktopGlasses(glassesOnUsb: found != nil, glassesScreenListed: NSScreen.glasses != nil,
+                                                    connected: connected, online: online)
+        if off != glassesOffDesktop {
+            if let id = off {
+                plog("glasses display: wired up (\(id)) but off the desktop, most likely by Stop Extending in Screen "
+                     + "Mirroring. The virtual displays stay. To put it back: Screen Mirroring in the menu bar, the glasses, "
+                     + "Extend Display")
+            } else if glassesOffDesktop != nil {
+                plog("glasses display: no longer wired up off the desktop (wired: \(connected), listed: \(online))")
+            }
+            glassesOffDesktop = off
+            updateStatus()
+        }
+        return off
     }
 
     /// The virtual displays and their captures, made once a session (see VirtualDisplays).
@@ -1381,6 +1431,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     func restartApp() {
         plog("restart asked")
         guard Bundle.main.bundleURL.pathExtension == "app" else { return }
+        // Asked for by the person: the automatic restarts start counting afresh (RestartGuard).
+        UserDefaults.standard.removeObject(forKey: Self.autoRestartsKey)
         // The new copy turns Steady mode back on from the saved choice; Steady mode on now is kept there too.
         if state.steady, !store.s.steadyOn { store.s.steadyOn = true }
         leave { [weak self] in self?.relaunch() }
@@ -1418,6 +1470,32 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         s.restore { DispatchQueue.main.async { MainActor.assumeIsolated { finish() } } }
         // Never hang on glasses that stopped answering. Leaving Steady mode takes more steps, so it gets longer.
         DispatchQueue.main.asyncAfter(deadline: .now() + (state.steady ? 30 : 20)) { MainActor.assumeIsolated { finish() } }
+    }
+
+    /// The automatic restarts' times (seconds since 1970), kept across the restarts themselves (RestartGuard).
+    private nonisolated static let autoRestartsKey = "auto_restart_times"
+    /// Automatic restarts were stopped this session (RestartGuard): the glasses' display is waited for instead.
+    private var autoRestartsHeld = false
+
+    /// Starts Pocket XR again on its own, unless it has done so too often lately (RestartGuard). True when it is
+    /// restarting; false when it was held back, and this copy carries on as it is.
+    private func autoRelaunch() -> Bool {
+        if autoRestartsHeld { return false }
+        let now = Date().timeIntervalSince1970
+        let earlier = RestartGuard.recent(UserDefaults.standard.array(forKey: Self.autoRestartsKey) as? [Double] ?? [], now: now)
+        guard RestartGuard.allowed(earlier, now: now) else {
+            autoRestartsHeld = true
+            UserDefaults.standard.removeObject(forKey: Self.autoRestartsKey)
+            plog("restart: held back, Pocket XR started itself again \(earlier.count) times in \(Int(RestartGuard.windowS)) s. "
+                 + "The glasses' display goes each time Pocket XR adds its screens, most likely because Control "
+                 + "Center's Screen Mirroring took it off the desktop for this set of displays (macOS keeps that choice). "
+                 + "In the menu bar, open Screen Mirroring, click the glasses and choose Extend Display, then use Restart in the menu")
+            updateStatus()
+            return false
+        }
+        UserDefaults.standard.set(earlier + [now], forKey: Self.autoRestartsKey)
+        relaunch()
+        return true
     }
 
     /// Starts a new copy of Pocket XR once this one has quit. 0.5.24 (issue #33, a 2019 Intel MacBook Pro: after a
@@ -1740,7 +1818,13 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private func updateStatus() {
         guard !quitting else { return }
         let line: String
-        if let name = state.glassesName {
+        if glassesOffDesktop != nil {
+            line = String(localized: "The glasses' display is off the desktop. In the menu bar, open Screen Mirroring (also in Control Center), click the glasses and choose Extend Display.",
+                          comment: "Menu status: the glasses are plugged in but Stop Extending in Screen Mirroring took their display off the desktop.")
+        } else if autoRestartsHeld {
+            line = String(localized: "The glasses' display keeps going away. In the menu bar, open Screen Mirroring (also in Control Center), click the glasses and choose Extend Display, then Restart.",
+                          comment: "Menu status: Pocket XR stopped restarting itself because the glasses' display disappears each time.")
+        } else if let name = state.glassesName {
             var parts = [name]
             if window == nil {
                 parts.append(String(localized: "waiting for its display", comment: "Menu status: the glasses' display is not ready."))
