@@ -144,7 +144,8 @@ send the pointer there), a pad to drag the screens and pinch or scroll to resize
 screen more or fewer. Holding Control and Option, moving the pointer carries the screens and scrolling resizes them.
 
 - **Launcher** (Control-Option-Space): your Mac's apps on a floating screen, with pinned apps and search as you type.
-- **Pocket mode** (Control-Option-K): the Mac's own screens go black and the pointer stays on the floating screens.
+- **Pocket mode** (Control-Option-K): the Mac's own screens are turned off and everything stays on the floating
+  screens.
 - **Game controller**: a remote for the Space while the left stick is held in. Right stick moves the screens, the
   triggers resize them, the buttons recentre, change layout, switch Steady mode and open the launcher.
 - **Hand tracking** (Control-Option-H): point and pinch, seen by the glasses' camera, or by the Mac's camera turned

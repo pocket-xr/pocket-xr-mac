@@ -94,36 +94,12 @@ func controllerChecks() {
     var idle = ControllerPacer(perSecond: 30)
     check(idle.add(0, now: 1) == nil, "pacer: nothing to write is no write")
 
-    // Pocket mode's watch.
-    var watch = PocketWatch(lastScreen: 0)
-    func step(_ w: inout PocketWatch, _ now: Double, down: Bool = false, cover: Bool = false, screen: Int? = 0,
-              floating: Int = 2, glasses: Bool = true) -> PocketWatch.Step {
-        w.step(now: now, buttonDown: down, pointerOnCover: cover, pointerScreen: screen, floatingScreens: floating,
-               glassesPresent: glasses)
+    // Pocket mode's watch: it only leaves by itself when there is nothing left to look at.
+    func step(_ w: inout PocketWatch, _ now: Double, floating: Int = 2, glasses: Bool = true) -> PocketWatch.Step {
+        w.step(now: now, floatingScreens: floating, glassesPresent: glasses)
     }
-    check(step(&watch, 0, screen: 1) == .stay && watch.lastScreen == 1, "pocket: remembers the screen the pointer is on")
-    check(step(&watch, 0.1, cover: true, screen: nil) == .pushBack(1), "pocket: the pointer is put back on the screen it was last on")
-    check(step(&watch, 0.2, down: true, cover: false, screen: nil) == .stay, "pocket: a drag is left alone")
-    check(step(&watch, 0.3, down: true, cover: true, screen: nil) == .stay, "pocket: the hold begins")
-    check(near(watch.progress(now: 0.8), 0.5), "pocket: the ring is half full halfway")
-    check(watch.hintShown(now: 0.8), "pocket: the line shows while held")
-    check(step(&watch, 1.2, down: true, cover: true, screen: nil) == .stay, "pocket: not yet at 0.9 s")
-    check(step(&watch, 1.35, down: true, cover: true, screen: nil) == .leave(.held), "pocket: leaves after 1 s held")
-
-    var let_go = PocketWatch()
-    _ = step(&let_go, 0)
-    _ = step(&let_go, 1, down: true, cover: true, screen: nil)
-    check(step(&let_go, 1.5, cover: true, screen: nil) == .pushBack(0) && let_go.progress(now: 1.5) == 0, "pocket: letting go early starts over")
-    check(let_go.hintShown(now: 3) && !let_go.hintShown(now: 6), "pocket: the line lingers a little, then goes")
-    _ = step(&let_go, 7, down: true, cover: true, screen: nil)
-    check(step(&let_go, 7.9, down: true, cover: true, screen: nil) == .stay, "pocket: a new hold counts from its own start")
-
-    // The click that turned Pocket mode on is not a hold.
-    var clicked = PocketWatch()
-    check(step(&clicked, 0, down: true, cover: true, screen: nil) == .stay, "pocket: the first click is waited out")
-    check(step(&clicked, 2, down: true, cover: true, screen: nil) == .stay && clicked.progress(now: 2) == 0, "pocket: the click that turned it on never leaves")
-    check(!clicked.hintShown(now: 2), "pocket: no line for that click")
-
+    var watch = PocketWatch()
+    check(step(&watch, 0) == .stay, "pocket: stays while there are floating screens and glasses")
     var gone = PocketWatch()
     check(step(&gone, 0, floating: 0) == .leave(.noScreens), "pocket: leaves when the floating screens go")
     var dark = PocketWatch()
@@ -134,6 +110,4 @@ func controllerChecks() {
     _ = step(&blink, 0, glasses: false)
     _ = step(&blink, 3, glasses: true)
     check(step(&blink, 6, glasses: false) == .stay, "pocket: the glasses coming back starts the wait over")
-    var fewer = PocketWatch(lastScreen: 2)
-    check(step(&fewer, 0, cover: true, screen: nil, floating: 2) == .pushBack(1), "pocket: a remembered screen that is gone becomes the last one")
 }

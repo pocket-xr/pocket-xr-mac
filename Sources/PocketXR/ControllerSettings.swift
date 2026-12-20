@@ -131,7 +131,7 @@ struct ControllerSettingsSection: View {
         return SettingsCard(String(localized: "Pocket mode", comment: "Settings > Controls: Pocket mode card title.")) {
             SettingsToggleRow(
                 String(localized: "Pocket mode", comment: "Settings > Controls: Pocket mode switch."),
-                note: String(localized: "Your Mac's own screen goes black and the pointer stays on your floating screens. Everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.", comment: "Settings > Controls: what Pocket mode does."),
+                note: String(localized: "Your Mac's own screens are turned off and everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.", comment: "Settings > Controls: what Pocket mode does."),
                 isOn: pocketBinding,
                 enabled: ready || state.pocketMode
             )
@@ -149,14 +149,7 @@ struct ControllerSettingsSection: View {
                 }
             }
             SettingsDivider()
-            SettingsRow(
-                String(localized: "Leave without the keyboard", comment: "Settings > Controls: leaving Pocket mode without the keyboard."),
-                note: String(localized: "Hold the trackpad button and move back onto your Mac's screen, then keep holding for a second.", comment: "Settings > Controls: how to leave Pocket mode without the keyboard.")
-            ) {
-                PocketHoldGlyph()
-            }
-            SettingsDivider()
-            SettingsNote(String(localized: "It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet.", comment: "Settings > Controls: how Pocket mode ends."))
+            SettingsNote(String(localized: "It ends by itself when the glasses are unplugged. While it is on, your Mac's own screens are turned off, not just blacked out. Not tried with glasses on a Mac yet.", comment: "Settings > Controls: how Pocket mode ends."))
         }
     }
 }
@@ -244,24 +237,5 @@ struct ControllerChoiceRow: View {
         .padding(.horizontal, 8)
         .contentShape(Rectangle())
         .animation(Animation.lookEnter(Look.quick), value: hover)
-    }
-}
-
-/// The black screen's lock in its ring, small, part filled: what holding to leave looks like.
-struct PocketHoldGlyph: View {
-    var body: some View {
-        ZStack {
-            Circle()
-                .stroke(Color.white.opacity(0.14), lineWidth: 1.5)
-            Circle()
-                .trim(from: 0, to: 0.62)
-                .stroke(Color.lookHeld, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
-                .rotationEffect(Angle(degrees: -90))
-            Image(systemName: "lock.fill")
-                .font(Font.system(size: 10, weight: .regular))
-                .foregroundColor(Color.lookInk2)
-        }
-        .frame(width: 28, height: 28)
-        .accessibilityHidden(true)
     }
 }

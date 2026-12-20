@@ -126,6 +126,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
 
     func start() {
         plog("Pocket XR for Mac \(state.version) starting, macOS \(ProcessInfo.processInfo.operatingSystemVersionString)")
+        // A previous copy that died with Pocket mode's screens off may have left their IDs behind.
+        PocketDisplayPower.recoverLeftovers()
         if UserDefaults.standard.bool(forKey: Self.resumeSteadyKey) {
             UserDefaults.standard.removeObject(forKey: Self.resumeSteadyKey)
             store.s.steadyOn = true
@@ -541,8 +543,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
 
     /// Starts or stops the capture of the Mac's own screen to match the setting (and a change of which screen that is).
     private func updateOwnCapture() {
-        guard store.s.ownScreenInGlasses, displays != nil, !quitting else {
-            stopOwnCapture(why: store.s.ownScreenInGlasses ? "no floating screens" : "turned off")
+        guard store.s.ownScreenInGlasses, displays != nil, !quitting, !state.pocketMode else {
+            stopOwnCapture(why: store.s.ownScreenInGlasses
+                ? (state.pocketMode ? "Pocket mode" : "no floating screens")
+                : "turned off")
             return
         }
         guard let id = ownScreenID else {
@@ -895,6 +899,14 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     /// Four times a second: where the pointer is, what the status says.
     private func tick() {
         guard !quitting else { return }
+        // While Pocket mode is on, keep the Mac's own screens mirroring the first floating screen and turned off as
+        // displays come and go (a monitor plugged in or unplugged), without waiting for a settings change. After it
+        // ends, keep retrying if a screen could not be turned back on yet.
+        if state.pocketMode {
+            _ = displays?.arrange(glasses: NSScreen.glasses?.displayID, panels: floatingPlacements)
+        } else if displays?.needsDisplayRestore == true {
+            _ = displays?.setPocket(false, glasses: NSScreen.glasses?.displayID, panels: floatingPlacements)
+        }
         trackPointer()
         publishDisplayTiles()
         let trusted = AXIsProcessTrusted()
@@ -1185,13 +1197,36 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
 
     func setPocketMode(_ on: Bool) {
         guard on != state.pocketMode else { return }
-        // With no floating screen there is nowhere for the pointer to be.
-        if on, displays == nil { return }
+        // With no floating screen there is nowhere for the desktop to live.
+        if on, displays == nil || state.virtualScreens == 0 { return }
         plog("Pocket mode: \(on ? "on" : "off")")
         // The control panel is where it was when the Mac's screen comes back (it was found gone, 16 Nov 2026).
         if on { panelShownBeforePocket = controlPanel.isVisible }
+        if on {
+            // Stop "This Mac's screen in the glasses" first: it would only capture the mirrored floating screen, and
+            // the floating screens' places in the Space change once its panel is gone.
+            stopOwnCapture(why: "Pocket mode")
+            recompute()
+        }
+        let ok: Bool
+        if let displays {
+            ok = displays.setPocket(on, glasses: NSScreen.glasses?.displayID, panels: floatingPlacements)
+        } else {
+            ok = !on
+        }
+        if on, !ok {
+            plog("Pocket mode: not turned on, the Mac's screens could not be mirrored to a floating screen")
+            updateOwnCapture()
+            recompute()
+            return
+        }
+        state.pocketMode = on
         pocket.set(on)
-        if !on, panelShownBeforePocket {
+        if !on {
+            updateOwnCapture()
+            recompute()
+        }
+        if !on, !quitting, panelShownBeforePocket {
             plog("Pocket mode: the control panel was \(controlPanel.isVisible ? "still open" : "gone"), shown again")
             controlPanel.show()
         }
@@ -1273,7 +1308,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         if let index {
             warpPointer(toScreen: index, u: 0.5, v: 0.5)
             showLocator(index)
-        } else if let own = NSScreen.own?.displayID {
+        } else if !state.pocketMode, let own = NSScreen.own?.displayID {
             let b = CGDisplayBounds(own)
             CGWarpMouseCursorPosition(CGPoint(x: b.midX, y: b.midY))
             CGAssociateMouseAndMouseCursorPosition(1)
@@ -1284,7 +1319,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private func publishDisplayTiles() {
         var tiles = [DisplayTile]()
         if let screens = displays?.screens, !screens.isEmpty {
-            if let own = NSScreen.own?.displayID {
+            // In Pocket mode the Mac's own screens mirror the first floating screen, so a separate tile would only
+            // cover it.
+            if !state.pocketMode, let own = NSScreen.own?.displayID {
                 tiles.append(DisplayTile(id: -1, title: String(localized: "This Mac", comment: "Control panel: the Mac's own screen."), frame: CGDisplayBounds(own)))
             }
             for (i, s) in screens.enumerated() {
@@ -1395,8 +1432,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private func leave(then: @escaping @MainActor () -> Void) {
         guard !quitting else { return }
         quitting = true
-        // Nothing of Pocket XR's is left over the Mac's screen, and the camera is let go.
-        pocket.set(false)
+        // Nothing of Pocket XR's is left over the Mac's screen, and the camera is let go. Leaving Pocket mode puts the
+        // Mac's own displays back before quitting; .forAppOnly does it on a crash too.
+        if state.pocketMode { setPocketMode(false) } else { pocket.set(false) }
         launcher.close()
         pcScreens.closeAll()
         host.stop()
@@ -1684,7 +1722,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     /// been across once this session.
     private func updateEdgeHint() {
         let tiles = state.displayTiles
-        guard !state.pointerVisitedScreen, let own = tiles.first(where: { $0.isOwn }),
+        guard !state.pocketMode, !state.pointerVisitedScreen, let own = tiles.first(where: { $0.isOwn }),
               let first = tiles.first(where: { !$0.isOwn && $0.frame.minX >= own.frame.maxX - 1 && $0.frame.minY < own.frame.maxY && $0.frame.maxY > own.frame.minY }),
               let screen = NSScreen.own else {
             edgeHint?.close()

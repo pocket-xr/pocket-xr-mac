@@ -11,6 +11,13 @@ import PocketXRCore
 
 let args = CommandLine.arguments
 
+// PocketXR --pocket-display-watchdog <parentPID> <state path>
+//                          the small watchdog Pocket mode starts before it turns the Mac's screens off: waits for the
+//                          app to end, then turns back on any display still listed in its state file
+if let i = args.firstIndex(of: "--pocket-display-watchdog"), i + 2 < args.count, let pid = Int32(args[i + 1]) {
+    exit(PocketDisplayPower.runWatchdog(parentPID: pid, statePath: args[i + 2]))
+}
+
 if args.contains("--usb") {
     let list = UsbDevices.list()
     for d in list { print(String(format: "%04X:%04X  %@  classes %@", d.vendor, d.product, d.name,

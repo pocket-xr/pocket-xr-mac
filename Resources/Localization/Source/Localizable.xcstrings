@@ -3040,57 +3040,6 @@
         }
       }
     },
-    "Hold the mouse or trackpad button here for a second to leave": {
-      "comment": "Pocket mode cover accessibility hint.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hold the mouse or trackpad button here for a second to leave"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maintenez le bouton de la souris ou du pavé tactile ici pendant une seconde pour quitter"
-          }
-        }
-      }
-    },
-    "Hold the trackpad button and move back onto your Mac's screen, then keep holding for a second.": {
-      "comment": "Settings > Controls: how to leave Pocket mode without the keyboard.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hold the trackpad button and move back onto your Mac's screen, then keep holding for a second."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maintenez le bouton du pavé tactile et revenez sur l'écran de votre Mac, puis continuez à maintenir une seconde."
-          }
-        }
-      }
-    },
-    "Hold to leave Pocket mode": {
-      "comment": "Pocket mode cover: how to leave.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hold to leave Pocket mode"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maintenez pour quitter le mode Pocket"
-          }
-        }
-      }
-    },
     "Hold your hand so it covers the dot, then touch thumb and first finger together. Go by your hand, not by the pointer: the pointer may be off until this is done.": {
       "comment": "Hand calibration: how to pinch the dot.",
       "localizations": {
@@ -3329,19 +3278,19 @@
         }
       }
     },
-    "It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet.": {
+    "It ends by itself when the glasses are unplugged. While it is on, your Mac's own screens are turned off, not just blacked out. Not tried with glasses on a Mac yet.": {
       "comment": "Settings > Controls: how Pocket mode ends.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet."
+            "value": "It ends by itself when the glasses are unplugged. While it is on, your Mac's own screens are turned off, not just blacked out. Not tried with glasses on a Mac yet."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il se termine tout seul quand les lunettes sont débranchées. L'écran est couvert de noir, pas éteint, donc le rétroéclairage d'un LCD reste allumé. Pas encore essayé avec des lunettes sur un Mac."
+            "value": "Il se termine tout seul quand les lunettes sont débranchées. Tant qu'il est actif, les écrans de votre Mac sont éteints, pas seulement couverts de noir. Pas encore essayé avec des lunettes sur un Mac."
           }
         }
       }
@@ -3546,23 +3495,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Appris"
-          }
-        }
-      }
-    },
-    "Leave without the keyboard": {
-      "comment": "Settings > Controls: leaving Pocket mode without the keyboard.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leave without the keyboard"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quitter sans le clavier"
           }
         }
       }
@@ -10197,19 +10129,19 @@
         }
       }
     },
-    "Your Mac's own screen goes black and the pointer stays on your floating screens. Everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.": {
+    "Your Mac's own screens are turned off and everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.": {
       "comment": "Settings > Controls: what Pocket mode does.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your Mac's own screen goes black and the pointer stays on your floating screens. Everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at."
+            "value": "Your Mac's own screens are turned off and everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'écran de votre Mac devient noir et le pointeur reste sur vos écrans flottants. Tout se passe dans les lunettes : pour un train ou un avion, et pour que le pointeur ne s'égare jamais sur un écran que vous ne regardez pas."
+            "value": "Les écrans de votre Mac sont éteints et tout se passe dans les lunettes : pour un train ou un avion, et pour que le pointeur ne s'égare jamais sur un écran que vous ne regardez pas."
           }
         }
       }

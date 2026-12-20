@@ -126,7 +126,7 @@ final class AppState: ObservableObject {
     @Published var pointerScreen: Int?
     /// The launcher is showing on a floating screen.
     @Published var launcherOpen = false
-    /// Pocket mode: the Mac's own screen is black and the pointer is kept on the floating screens.
+    /// Pocket mode: the Mac's own screens are turned off and the desktop stays on the floating screens.
     @Published var pocketMode = false
     /// A game controller is connected: its name, else nil.
     @Published var controllerName: String?

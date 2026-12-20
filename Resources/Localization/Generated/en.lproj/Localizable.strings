@@ -354,12 +354,6 @@
 	<string>Hold in for these controls</string>
 	<key>Hold the left stick in to use it on your screens.</key>
 	<string>Hold the left stick in to use it on your screens.</string>
-	<key>Hold the mouse or trackpad button here for a second to leave</key>
-	<string>Hold the mouse or trackpad button here for a second to leave</string>
-	<key>Hold the trackpad button and move back onto your Mac's screen, then keep holding for a second.</key>
-	<string>Hold the trackpad button and move back onto your Mac's screen, then keep holding for a second.</string>
-	<key>Hold to leave Pocket mode</key>
-	<string>Hold to leave Pocket mode</string>
 	<key>Hold your hand so it covers the dot, then touch thumb and first finger together. Go by your hand, not by the pointer: the pointer may be off until this is done.</key>
 	<string>Hold your hand so it covers the dot, then touch thumb and first finger together. Go by your hand, not by the pointer: the pointer may be off until this is done.</string>
 	<key>Hold your hand where it is comfortable and pinch.</key>
@@ -388,8 +382,8 @@
 	<string>Install Moonlight?</string>
 	<key>Installing Moonlight…</key>
 	<string>Installing Moonlight…</string>
-	<key>It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet.</key>
-	<string>It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet.</string>
+	<key>It ends by itself when the glasses are unplugged. While it is on, your Mac's own screens are turned off, not just blacked out. Not tried with glasses on a Mac yet.</key>
+	<string>It ends by itself when the glasses are unplugged. While it is on, your Mac's own screens are turned off, not just blacked out. Not tried with glasses on a Mac yet.</string>
 	<key>It is always in the menu bar, under the glasses icon.</key>
 	<string>It is always in the menu bar, under the glasses icon.</string>
 	<key>It needs a floating screen to show its dots on.</key>
@@ -414,8 +408,6 @@
 	<string>Learning</string>
 	<key>Learnt</key>
 	<string>Learnt</string>
-	<key>Leave without the keyboard</key>
-	<string>Leave without the keyboard</string>
 	<key>Left bumper</key>
 	<string>Left bumper</string>
 	<key>Left stick</key>
@@ -1200,8 +1192,8 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>You can install it yourself from moonlight-stream.org.</string>
 	<key>You're set</key>
 	<string>You're set</string>
-	<key>Your Mac's own screen goes black and the pointer stays on your floating screens. Everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.</key>
-	<string>Your Mac's own screen goes black and the pointer stays on your floating screens. Everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.</string>
+	<key>Your Mac's own screens are turned off and everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.</key>
+	<string>Your Mac's own screens are turned off and everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.</string>
 	<key>Your Mac, all around you</key>
 	<string>Your Mac, all around you</string>
 	<key>Your Space, seen from above</key>

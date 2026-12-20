@@ -183,19 +183,13 @@ public struct ControllerPacer: Sendable {
     }
 }
 
-/// Pocket mode's watch, asked 30 times a second: keeps the pointer on the floating screens, notices the hold that
-/// leaves, and leaves by itself when there is nothing left to look at.
+/// Pocket mode's watch: leaves by itself when there is nothing left to look at (no floating screens, or the glasses'
+/// display gone for too long).
 public struct PocketWatch: Equatable, Sendable {
-    /// Holding the button on the black screen this long leaves.
-    public static let holdSeconds = 1.0
     /// The glasses' display gone this long leaves.
     public static let glassesGoneSeconds = 5.0
-    /// "Hold to leave Pocket mode" stays this long after the button is let go.
-    public static let hintSeconds = 4.0
 
     public enum Leave: Equatable, Sendable {
-        /// The button was held on the black screen.
-        case held
         /// The floating screens went away.
         case noScreens
         /// The glasses' display has been gone too long.
@@ -204,27 +198,14 @@ public struct PocketWatch: Equatable, Sendable {
 
     public enum Step: Equatable, Sendable {
         case stay
-        /// Put the pointer back on this floating screen.
-        case pushBack(Int)
         case leave(Leave)
     }
 
-    /// The floating screen the pointer was last on.
-    public private(set) var lastScreen: Int
-    private var holdStart: Double?
-    private var lastHeldAt: Double?
     private var glassesGoneSince: Double?
-    /// The button has been seen up since Pocket mode came on (the click that turned it on must not count as a hold).
-    private var armed = false
 
-    public init(lastScreen: Int = 0) {
-        self.lastScreen = max(lastScreen, 0)
-    }
+    public init() {}
 
-    /// [buttonDown]: the mouse or trackpad button is down. [pointerOnCover]: the pointer is on a blacked-out screen.
-    /// [pointerScreen]: the floating screen the pointer is on, nil when it is on none.
-    public mutating func step(now: Double, buttonDown: Bool, pointerOnCover: Bool, pointerScreen: Int?,
-                              floatingScreens: Int, glassesPresent: Bool) -> Step {
+    public mutating func step(now: Double, floatingScreens: Int, glassesPresent: Bool) -> Step {
         guard floatingScreens > 0 else { return .leave(.noScreens) }
         if glassesPresent {
             glassesGoneSince = nil
@@ -233,31 +214,6 @@ public struct PocketWatch: Equatable, Sendable {
             glassesGoneSince = since
             if now - since >= Self.glassesGoneSeconds { return .leave(.noGlasses) }
         }
-        if let p = pointerScreen, p >= 0, p < floatingScreens { lastScreen = p }
-        lastScreen = min(lastScreen, floatingScreens - 1)
-
-        if !buttonDown { armed = true }
-        if buttonDown, pointerOnCover, armed {
-            let start = holdStart ?? now
-            holdStart = start
-            lastHeldAt = now
-            return now - start >= Self.holdSeconds ? .leave(.held) : .stay
-        }
-        holdStart = nil
-        // A drag is left alone, so the pointer can be carried onto the Mac's screen and held there.
-        if buttonDown { return .stay }
-        return pointerScreen == nil ? .pushBack(lastScreen) : .stay
-    }
-
-    /// How far the hold has got, 0 to 1 (the ring round the lock).
-    public func progress(now: Double) -> Double {
-        guard let start = holdStart else { return 0 }
-        return min(max((now - start) / Self.holdSeconds, 0), 1)
-    }
-
-    /// "Hold to leave Pocket mode" shows from the first press until a little after the button is let go.
-    public func hintShown(now: Double) -> Bool {
-        guard let last = lastHeldAt else { return false }
-        return holdStart != nil || now - last < Self.hintSeconds
+        return .stay
     }
 }

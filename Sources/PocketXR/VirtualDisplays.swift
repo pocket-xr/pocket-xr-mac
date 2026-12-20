@@ -33,6 +33,29 @@ final class VirtualDisplays {
     private static let settleS = 3.0
     private let queue = DispatchQueue(label: "Pocket XR virtual displays")
 
+    /// Whether the display arrangement is in Pocket mode: the Mac's own screens mirror the first floating screen and
+    /// are no longer a desktop of their own (see [setPocket]).
+    private var pocket = false
+    /// What each of the Mac's own screens was before Pocket mode mirrored it, so leaving Pocket mode puts its mode,
+    /// place and mirroring back as they were.
+    private struct OwnBefore {
+        let id: CGDirectDisplayID
+        let builtIn: Bool
+        let mode: CGDisplayMode?
+        let origin: CGPoint
+        let mirrorsOf: CGDirectDisplayID
+    }
+    private var ownBefore = [OwnBefore]()
+    /// The Mac's own displays Pocket XR has turned off for Pocket mode. A display turned off vanishes from the online
+    /// list, so these saved IDs are the only way to turn it back on.
+    private var disabledOwn = Set<CGDirectDisplayID>()
+    /// How many times turning each display back on was tried (for dropping an external monitor gone while off).
+    private var enableAttempts = [CGDirectDisplayID: Int]()
+    /// Waits for Pocket XR to end and turns disabledOwn back on if this process dies without restoring them.
+    private var watchdog: Process?
+    /// True while a display turned off for Pocket mode (or its saved state) still needs to be restored.
+    var needsDisplayRestore: Bool { !disabledOwn.isEmpty || !ownBefore.isEmpty }
+
     /// Makes [count] displays of [width]x[height]. Logs and returns fewer if macOS refuses.
     init(count: Int, width: Int = 1920, height: Int = 1080, hiDPI: Bool = false, hz: Int = 60) {
         for i in 0..<count {
@@ -98,12 +121,47 @@ final class VirtualDisplays {
         return (m.pixelWidth, m.pixelHeight)
     }
 
-    /// Puts the virtual displays to the right of the Mac's own screen, laid out as the screens look in the glasses
-    /// ([panels], see DisplayGrid): side by side there is left and right here, stacked there is above and below
-    /// here, so the pointer crosses between them the way the eye expects. The glasses' own display goes corner to
-    /// corner with the far end, out of the pointer's way. Does nothing when the displays are already there.
-    func arrange(glasses: CGDirectDisplayID?, panels: [PanelPlacement]) {
-        guard !screens.isEmpty else { return }
+    /// Turns Pocket mode's display arrangement on or off. While on, the Mac's own screens mirror the first floating
+    /// screen, so they are only copies of the desktop, and are then turned off completely; the floating screens take
+    /// the desktop from the origin. While off, the Mac's screens are turned back on and get their own modes, places
+    /// and mirroring back, and the floating screens go beside them again. False when Pocket mode could not be put on
+    /// or the Mac's screens could not all be turned back on yet.
+    @discardableResult
+    func setPocket(_ on: Bool, glasses: CGDirectDisplayID?, panels: [PanelPlacement]) -> Bool {
+        guard !screens.isEmpty else { return false }
+        if on {
+            if pocket { return arrange(glasses: glasses, panels: panels) }
+            pocket = true
+            arrangeLater?.cancel()
+            arrangeLater = nil
+            let ok = arrange(glasses: glasses, panels: panels)
+            if !ok {
+                // Nothing was changed: do not leave the displays in Pocket mode's arrangement.
+                pocket = false
+                ownBefore.removeAll()
+                return false
+            }
+            return true
+        }
+        let wasPocket = pocket
+        pocket = false
+        if wasPocket {
+            arrangeLater?.cancel()
+            arrangeLater = nil
+        }
+        let restored = enableOwnScreensIfNeeded()
+        let ok = arrange(glasses: glasses, panels: panels)
+        return ok && restored
+    }
+
+    /// Puts the floating displays in their places and the glasses' display corner to corner with the far end. Outside
+    /// Pocket mode the Mac's own screen is the desktop at 0,0 with the floating screens to its right, laid out as
+    /// they look in the glasses ([panels], see DisplayGrid). In Pocket mode the Mac's own screens mirror the first
+    /// floating screen and are turned off, and the floating screens start at the origin. Does nothing when everything
+    /// is already there.
+    @discardableResult
+    func arrange(glasses: CGDirectDisplayID?, panels: [PanelPlacement]) -> Bool {
+        guard !screens.isEmpty else { return false }
         // 0.5.24 (Mike, 11 Dec 2026: 5-6 blinks on a plug-in): arranged in their first moments, macOS had not placed
         // the new displays yet. They came out overlapping (1440,-1 and 1439,-2), often without the glasses, and a
         // second pass a few seconds later was always needed: one display change (a blink) more. The latest
@@ -117,59 +175,248 @@ final class VirtualDisplays {
                 self.arrangeLater = nil
                 // The glasses' display as it is then: it can have changed (a 3D switch re-plugs it).
                 let now = MainActor.assumeIsolated { NSScreen.glasses?.displayID }
-                self.arrange(glasses: now ?? glasses, panels: panels)
+                _ = self.arrange(glasses: now ?? glasses, panels: panels)
             }
             arrangeLater = work
             DispatchQueue.main.asyncAfter(deadline: .now() + wait, execute: work)
-            return
+            return true
         }
-        // The Mac's own screen is the anchor, found by what it is and not by "the main display": macOS made a
-        // virtual display the main one (16 Nov 2026), the row was then laid out from itself, and the laptop's screen
-        // ended up touching nothing, where the pointer could not reach it.
-        var ids = [CGDirectDisplayID](repeating: 0, count: 16)
-        var n: UInt32 = 0
-        CGGetOnlineDisplayList(16, &ids, &n)
-        let ours = Set(screens.map(\.id))
-        let real: [CGDirectDisplayID] = ids.prefix(Int(n)).filter { id in !ours.contains(id) && glasses != id }
-        let builtIn: CGDirectDisplayID? = real.first(where: { CGDisplayIsBuiltin($0) != 0 })
-        let own: CGDirectDisplayID = builtIn ?? real.first ?? CGMainDisplayID()
-        let ownWidth = Int(CGDisplayBounds(own).width)
 
-        // The sizes macOS really made (0.5.24, issue #33), else the asked ones while a mode is not ready.
-        let sizes = screens.map { size(of: $0) }
-        let grid = DisplayGrid.origins(panels: panels, sizes: sizes)
-        var wanted: [(id: CGDirectDisplayID, x: Int, y: Int)] = [(id: own, x: 0, y: 0)]
-        var right = ownWidth, bottom = 0
-        for (i, s) in screens.enumerated() {
-            let x = ownWidth + grid[i].x, y = grid[i].y
-            wanted.append((id: s.id, x: x, y: y))
-            right = max(right, x + sizes[i].width)
-            bottom = max(bottom, y + sizes[i].height)
+        var ids = [CGDirectDisplayID](repeating: 0, count: 32)
+        var n: UInt32 = 0
+        CGGetOnlineDisplayList(32, &ids, &n)
+        let online = Array(ids.prefix(Int(n)))
+        let ours = Set(screens.map(\.id))
+        let glassesID = glasses ?? MainActor.assumeIsolated { NSScreen.glasses?.displayID }
+        let glassesScreens = Set(MainActor.assumeIsolated { NSScreen.screens.filter { $0.isGlassesScreen }.compactMap(\.displayID) })
+        // The Mac's own screens: not the glasses, not Pocket XR's floating screens and not the PC screens host's own
+        // virtual displays, which carry the same maker number and are deliberately left out of Pocket mode.
+        let ownIDs = online.filter { id in
+            !ours.contains(id) && id != glassesID && !glassesScreens.contains(id) && CGDisplayVendorNumber(id) != Self.vendor
         }
-        // Corner to corner with the far end: joined, as macOS wants, with no edge to cross onto it.
-        if let g = glasses { wanted.append((id: g, x: right, y: bottom)) }
+        let anchorOwn: CGDirectDisplayID? = ownIDs.first(where: { CGDisplayIsBuiltin($0) != 0 }) ?? ownIDs.first
+        let main = CGMainDisplayID()
+        let anchor: CGDirectDisplayID? = anchorOwn ?? (!ours.contains(main) && main != glassesID ? main : nil)
+        let ownWidth = anchor.map { Int(CGDisplayBounds($0).width) } ?? 0
+        let sizes = screens.map { size(of: $0) }
+        let floating = zip(screens, sizes).map { screen, size in
+            PocketDisplays.Floating(id: screen.id, width: size.width, height: size.height)
+        }
+        let plan = PocketDisplays.plan(floating: floating, hasGlasses: glassesID != nil, panels: panels, pocket: pocket,
+                                       ownWidth: ownWidth)
+        var wanted: [(id: CGDirectDisplayID, x: Int, y: Int)] = plan.floating.map { ($0.id, $0.x, $0.y) }
+        // The Mac's screen at 0,0 is also the main display again: the menu bar and new windows stay on it.
+        if !pocket, let anchor { wanted.insert((id: anchor, x: 0, y: 0), at: 0) }
+
+        // Before mirroring them in Pocket mode, remember the Mac's own screens as they are now. A screen plugged in
+        // while Pocket mode is on is remembered before it is mirrored too.
+        if pocket {
+            for id in ownIDs where !ownBefore.contains(where: { $0.id == id }) {
+                ownBefore.append(OwnBefore(id: id, builtIn: CGDisplayIsBuiltin(id) != 0, mode: CGDisplayCopyDisplayMode(id),
+                                           origin: CGDisplayBounds(id).origin, mirrorsOf: CGDisplayMirrorsDisplay(id)))
+            }
+        } else {
+            // A screen that went away while Pocket mode was on has nothing to restore; one still turned off keeps its
+            // saved state until it comes back.
+            ownBefore.removeAll { !online.contains($0.id) && !disabledOwn.contains($0.id) }
+        }
+        let restorePending = !pocket && ownBefore.contains { !disabledOwn.contains($0.id) }
 
         let there = wanted.allSatisfy { w in
             let b = CGDisplayBounds(w.id)
             return Int(b.minX) == w.x && Int(b.minY) == w.y
         }
-        if there { return }
+        var inPlace = there
+        if inPlace, let g = glassesID, let corner = plan.glasses {
+            let b = CGDisplayBounds(g)
+            inPlace = Int(b.minX) == corner.x && Int(b.minY) == corner.y
+        }
+        if inPlace {
+            if pocket {
+                if let master = plan.mirrorMaster {
+                    inPlace = ownIDs.allSatisfy { CGDisplayMirrorsDisplay($0) == master }
+                } else {
+                    inPlace = false
+                }
+            } else if restorePending {
+                inPlace = false
+            }
+        }
+        if inPlace {
+            if pocket, let master = plan.mirrorMaster {
+                turnOffOwnScreens(ownIDs, master: master)
+            }
+            return true
+        }
+
         // A new display can take a moment before macOS lets it be moved.
         Thread.sleep(forTimeInterval: 0.5)
         var configRef: CGDisplayConfigRef?
         guard CGBeginDisplayConfiguration(&configRef) == .success, let config = configRef else {
             plog("virtual displays: could not start arranging")
-            return
+            return false
         }
-        // The Mac's screen at 0,0 is also the main display again: the menu bar and new windows stay on it.
-        for w in wanted { CGConfigureDisplayOrigin(config, w.id, Int32(w.x), Int32(w.y)) }
-        // Only while Pocket XR runs (0.5.22): the arrangement, the glasses' place in it included, is macOS's own again
-        // after a quit.
+        if pocket {
+            for w in wanted { CGConfigureDisplayOrigin(config, w.id, Int32(w.x), Int32(w.y)) }
+            if let master = plan.mirrorMaster {
+                for id in ownIDs { CGConfigureDisplayMirrorOfDisplay(config, id, master) }
+            }
+        } else {
+            // Put the Mac's own screens back as they were before Pocket mode: mirroring first, then mode and place
+            // (a screen that mirrors another follows its master, so it keeps no place or mode of its own).
+            for s in ownBefore where online.contains(s.id) {
+                CGConfigureDisplayMirrorOfDisplay(config, s.id, s.mirrorsOf)
+            }
+            for s in ownBefore where online.contains(s.id) && s.mirrorsOf == kCGNullDirectDisplay {
+                if let m = modeToRestore(s.id, s.mode) {
+                    CGConfigureDisplayWithDisplayMode(config, s.id, m, nil)
+                }
+                CGConfigureDisplayOrigin(config, s.id, Int32(s.origin.x), Int32(s.origin.y))
+            }
+            for w in wanted { CGConfigureDisplayOrigin(config, w.id, Int32(w.x), Int32(w.y)) }
+        }
+        // Corner to corner with the far end: joined, as macOS wants, with no edge to cross onto it.
+        if let g = glassesID, let corner = plan.glasses {
+            CGConfigureDisplayOrigin(config, g, Int32(corner.x), Int32(corner.y))
+        }
+        // Only while Pocket XR runs (0.5.22): the arrangement, the glasses' place in it and Pocket mode's mirroring
+        // are macOS's own again after a quit.
         let rc = CGCompleteDisplayConfiguration(config, .forAppOnly)
+        if rc != .success {
+            plog("virtual displays: \(pocket ? "Pocket mode" : "arranging") failed (error \(rc.rawValue))")
+            return false
+        }
+        if !pocket { ownBefore.removeAll { !disabledOwn.contains($0.id) } }
         let places: [String] = wanted.map { w in
             let b = CGDisplayBounds(w.id)
             return "\(Int(b.minX)),\(Int(b.minY)) \(Int(b.width))x\(Int(b.height))"
         }
-        plog("virtual displays: arranged beside the Mac's screen (\(rc == .success ? "done" : "error \(rc.rawValue)")): \(places.joined(separator: " | "))")
+        if pocket {
+            let mirroring = ownIDs.map(String.init).joined(separator: ", ")
+            plog("virtual displays: Pocket mode (\(rc == .success ? "done" : "error \(rc.rawValue)")): the Mac's screens \(mirroring) "
+                 + "mirror floating screen \(plan.mirrorMaster.map(String.init) ?? "none"): \(places.joined(separator: " | "))")
+            if let master = plan.mirrorMaster { turnOffOwnScreens(ownIDs, master: master) }
+        } else {
+            plog("virtual displays: arranged beside the Mac's screen (\(rc == .success ? "done" : "error \(rc.rawValue)")): \(places.joined(separator: " | "))")
+        }
+        return true
+    }
+
+    // MARK: turning the Mac's own screens off and back on
+
+    /// Turns off the Mac's own screens that now mirror floating screen [master]. Only a display that mirrors a
+    /// floating screen is turned off: it is a copy, so turning it off leaves the floating desktop alive. The state
+    /// file and watchdog are set up first, so a crash cannot leave a screen off. Logs and leaves screens on if
+    /// anything is refused.
+    private func turnOffOwnScreens(_ ids: [CGDirectDisplayID], master: CGDirectDisplayID) {
+        let targets = ids.filter { id in
+            !disabledOwn.contains(id) && CGDisplayMirrorsDisplay(id) == master
+        }
+        guard !targets.isEmpty else { return }
+        guard CGDisplayIsActive(master) != 0 else {
+            plog("Pocket mode: not turning the Mac's screens off, floating screen \(master) is not active")
+            return
+        }
+        guard startWatchdogIfNeeded() else {
+            plog("Pocket mode: the Mac's screens stay on, the display watchdog could not start")
+            return
+        }
+        guard PocketDisplayPower.writeState(Array(disabledOwn.union(targets)).sorted()) else {
+            plog("Pocket mode: the Mac's screens stay on, the display state file could not be written")
+            return
+        }
+        if PocketDisplayPower.disable(targets) {
+            disabledOwn.formUnion(targets)
+            plog("Pocket mode: turned the Mac's screens \(targets.sorted()) off")
+        } else {
+            // If a screen vanished from the online list despite the error, it is off and must still be restored.
+            let online = Set(PocketDisplayPower.onlineDisplays())
+            disabledOwn.formUnion(targets.filter { !online.contains($0) })
+            _ = PocketDisplayPower.writeState(Array(disabledOwn).sorted())
+            if disabledOwn.isEmpty {
+                PocketDisplayPower.removeState()
+                stopWatchdog()
+            }
+        }
+    }
+
+    /// Turns back on every Mac screen Pocket mode turned off, waiting for it to return to the online list. True when
+    /// none is left off. Returns false when at least one still needs a retry (AppController's tick calls back).
+    private func enableOwnScreensIfNeeded() -> Bool {
+        guard !disabledOwn.isEmpty else { return true }
+        let ids = Array(disabledOwn).sorted()
+        let done = Set(PocketDisplayPower.enable(ids, option: .forSession))
+        if done.isEmpty {
+            plog("Pocket mode: could not turn the Mac's screens \(ids) back on yet")
+            return false
+        }
+        // Wait for the screens to return to the online list before their modes, places and mirroring are restored.
+        let deadline = ProcessInfo.processInfo.systemUptime + 2.0
+        var back = Set<CGDirectDisplayID>()
+        while true {
+            let online = Set(PocketDisplayPower.onlineDisplays())
+            back = done.intersection(online)
+            if back.count == done.count || ProcessInfo.processInfo.systemUptime >= deadline { break }
+            Thread.sleep(forTimeInterval: 0.05)
+        }
+        disabledOwn.subtract(back)
+        for id in back { enableAttempts[id] = nil }
+        for id in done.subtracting(back) {
+            enableAttempts[id, default: 0] += 1
+            // An external monitor unplugged while it was off will not come back by its old ID; do not retry for ever.
+            // The built-in panel is never forgotten, whatever a query says about an offline ID.
+            let builtIn = ownBefore.first { $0.id == id }?.builtIn ?? (CGDisplayIsBuiltin(id) != 0)
+            if !builtIn, enableAttempts[id, default: 0] >= 5 {
+                disabledOwn.remove(id)
+                ownBefore.removeAll { $0.id == id }
+                enableAttempts[id] = nil
+                plog("Pocket mode: external display \(id) did not come back after being turned off; forgetting it")
+            }
+        }
+        if disabledOwn.isEmpty {
+            PocketDisplayPower.removeState()
+            stopWatchdog()
+            return true
+        }
+        _ = PocketDisplayPower.writeState(Array(disabledOwn).sorted())
+        return false
+    }
+
+    private func startWatchdogIfNeeded() -> Bool {
+        if let w = watchdog, w.isRunning { return true }
+        let exe = Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0])
+        let p = Process()
+        p.executableURL = exe
+        p.arguments = ["--pocket-display-watchdog", String(getpid()), PocketDisplayPower.stateURL.path]
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
+        do {
+            try p.run()
+            watchdog = p
+            return true
+        } catch {
+            plog("Pocket mode: could not start the display watchdog: \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    private func stopWatchdog() {
+        watchdog?.terminate()
+        watchdog = nil
+    }
+
+    /// The mode offered for [id] that matches [want] in points and pixels, nil when it is the current one already or
+    /// is not offered any more.
+    private func modeToRestore(_ id: CGDirectDisplayID, _ want: CGDisplayMode?) -> CGDisplayMode? {
+        guard let want, let now = CGDisplayCopyDisplayMode(id) else { return nil }
+        if now.width == want.width, now.height == want.height, now.pixelWidth == want.pixelWidth, now.pixelHeight == want.pixelHeight {
+            return nil
+        }
+        let modes = (CGDisplayCopyAllDisplayModes(id, nil) as? [CGDisplayMode]) ?? []
+        let matches = modes.filter {
+            $0.width == want.width && $0.height == want.height && $0.pixelWidth == want.pixelWidth && $0.pixelHeight == want.pixelHeight
+                && $0.isUsableForDesktopGUI()
+        }
+        return matches.max { $0.refreshRate < $1.refreshRate }
     }
 }
