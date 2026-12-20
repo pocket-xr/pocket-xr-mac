@@ -166,6 +166,7 @@ public final class HeadPose: @unchecked Sendable {
     private var rateMarkTime: Double?
     private var rateMarkSamples: Int = 0
     private var perSecond: Int = 0
+    private var observer: ((HeadSample) -> Void)?
 
     public init(fusion: HeadFusion) {
         self.fusion = fusion
@@ -190,6 +191,18 @@ public final class HeadPose: @unchecked Sendable {
             hasSample = true
         }
         samples += 1
+        let receiver = observer
+        lock.unlock()
+        // Outside the lock, so the receiver may call back into the pose.
+        receiver?(s)
+    }
+
+    /// Another receiver of every fused sample, called on the reader's thread after the pose has taken it: the nod
+    /// detector, which needs the gyro with its learnt bias removed in head axes. Set from the main thread before the
+    /// reader starts, or later (it is read under the lock).
+    public func setSampleObserver(_ observer: ((HeadSample) -> Void)?) {
+        lock.lock()
+        self.observer = observer
         lock.unlock()
     }
 

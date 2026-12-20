@@ -372,6 +372,8 @@
 	<string>How far ahead Pocket XR works out where your head will be, to make up for the time the glasses take to show a frame.</string>
 	<key>How fast Smooth Follow brings the screens back in front. 100% is the usual speed; below is slower.</key>
 	<string>How fast Smooth Follow brings the screens back in front. 100% is the usual speed; below is slower.</string>
+	<key>How fast your head must go up or down for a nod to recentre the screens. Lower is easier; higher avoids recentring by accident.</key>
+	<string>How fast your head must go up or down for a nod to recentre the screens. Lower is easier; higher avoids recentring by accident.</string>
 	<key>How many of this Mac's screens Pocket XR on your phone can show at once. Changes at once; a screen your phone is showing stays until it closes it.</key>
 	<string>How many of this Mac's screens Pocket XR on your phone can show at once. Changes at once; a screen your phone is showing stays until it closes it.</string>
 	<key>How much depth</key>
@@ -480,6 +482,8 @@
 	<string>Menu or Options</string>
 	<key>Menu or Options: control panel.</key>
 	<string>Menu or Options: control panel.</string>
+	<key>Minimum nod speed</key>
+	<string>Minimum nod speed</string>
 	<key>Moonlight could not be copied into Applications.</key>
 	<string>Moonlight could not be copied into Applications.</string>
 	<key>Moonlight did not start.</key>
@@ -534,6 +538,10 @@
 	<string>No other computer found. On it, start Apollo (or Pocket XR for Windows), on the same network as this Mac.</string>
 	<key>No settings link</key>
 	<string>No settings link</string>
+	<key>Nod to recentre</key>
+	<string>Nod to recentre</string>
+	<key>Nod your head quickly up and down once to recentre. Needs head tracking. The speed below is the least speed a nod needs. Not yet tried with a Mac and glasses: the log says what each nod was, so send logs if it misses.</key>
+	<string>Nod your head quickly up and down once to recentre. Needs head tracking. The speed below is the least speed a nod needs. Not yet tried with a Mac and glasses: the log says what each nod was, so send logs if it misses.</string>
 	<key>None saved yet. Save the Space as it is now and come back to it with one click, here or from the control panel.</key>
 	<string>None saved yet. Save the Space as it is now and come back to it with one click, here or from the control panel.</string>
 	<key>Not allowed yet.</key>
