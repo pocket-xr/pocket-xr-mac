@@ -410,7 +410,7 @@ struct SettingsPreviewFit {
 }
 
 /// The picture itself. Size, distance and curve are animatable, so the slabs glide as the sliders move.
-struct SettingsSpaceCanvas: View, Animatable {
+struct SettingsSpaceCanvas: View, Animatable, Equatable {
     var widthDeg: Double
     var distance: Double
     var curve: Double
@@ -419,7 +419,7 @@ struct SettingsSpaceCanvas: View, Animatable {
     var aspect: Double
     var headYawDeg: Double
     var tracking: Bool
-    var glow: Color
+    var glowColor: GlowColor
     var glowAmount: Double
 
     var animatableData: AnimatablePair<Double, AnimatablePair<Double, Double>> {
@@ -445,7 +445,7 @@ struct SettingsSpaceCanvas: View, Animatable {
             placements: placements,
             headYawDeg: headYawDeg,
             tracking: tracking,
-            glow: glow,
+            glow: glowColor.color.color,
             glowAmount: glowAmount
         )
     }
@@ -458,11 +458,47 @@ struct SettingsSpaceCanvas: View, Animatable {
     }
 }
 
+/// The preview's live part, alone: a head movement redraws this canvas, not the card around it.
+struct SettingsSpaceLiveCanvas: View {
+    @ObservedObject var live: LiveReadings
+    let widthDeg: Double
+    let distance: Double
+    let curve: Double
+    let layout: ArrangeLayout
+    let screens: Int
+    let aspect: Double
+    let tracking: Bool
+    let glowColor: GlowColor
+    let glowAmount: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let motion: Animation? = reduceMotion ? nil : Animation.lookEnter()
+        return EquatableView(content: SettingsSpaceCanvas(
+            widthDeg: widthDeg,
+            distance: distance,
+            curve: curve,
+            layout: layout,
+            screens: screens,
+            aspect: aspect,
+            headYawDeg: live.yawDeg,
+            tracking: tracking,
+            glowColor: glowColor,
+            glowAmount: glowAmount
+        ))
+        .animation(motion, value: widthDeg)
+        .animation(motion, value: distance)
+        .animation(motion, value: curve)
+        .animation(motion, value: aspect)
+        .onAppear { live.visibility.show("settings.space") }
+        .onDisappear { live.visibility.hide("settings.space") }
+    }
+}
+
 /// The preview card: the centrepiece of the Space pane.
 struct SettingsSpacePreview: View {
     @ObservedObject var store: SettingsStore
     @ObservedObject var state: AppState
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var summary: String {
         let s: SpaceSettings = store.s
@@ -474,23 +510,18 @@ struct SettingsSpacePreview: View {
 
     private var canvas: some View {
         let s: SpaceSettings = store.s
-        let motion: Animation? = reduceMotion ? nil : Animation.lookEnter()
-        return SettingsSpaceCanvas(
+        return SettingsSpaceLiveCanvas(
+            live: state.live,
             widthDeg: s.widthDeg,
             distance: s.distance,
             curve: s.curve,
             layout: s.layout,
             screens: s.screens,
             aspect: s.screenAspect,
-            headYawDeg: state.yawDeg,
             tracking: state.trackingOn && s.headTracking,
-            glow: s.glowColor.color.color,
+            glowColor: s.glowColor,
             glowAmount: s.glow
         )
-        .animation(motion, value: s.widthDeg)
-        .animation(motion, value: s.distance)
-        .animation(motion, value: s.curve)
-        .animation(motion, value: s.screenAspect)
     }
 
     private var caption: some View {
@@ -537,7 +568,7 @@ struct SettingsSpacePreview: View {
 
 /// Where the head points: a fixed ring of marks, a heading mark that moves right as you turn right, and a horizon
 /// that moves as the wearer sees it: it drops as you look up, and turns against the head's roll.
-struct SettingsHeadGauge: View {
+struct SettingsHeadGauge: View, Equatable {
     let headingDeg: Double
     let pitchDeg: Double
     let rollDeg: Double

@@ -54,9 +54,117 @@ final class SettingsStore: ObservableObject {
     }
 }
 
+/// Which live readings are on screen. A hidden or covered window takes its tokens away, so the controller lets the
+/// numbers rest; the menu still asks for a fresh read when it opens.
+@MainActor
+final class LiveVisibility {
+    private var windows = Set<String>()
+    private var views = Set<String>()
+    private var wasWanted = false
+    /// Called when live values come back on screen, so they can be read afresh rather than shown as they were left.
+    var onBecomeWanted: (() -> Void)?
+
+    /// A view that shows live values is in a window that is really visible.
+    var wanted: Bool { !windows.isEmpty && !views.isEmpty }
+
+    func show(_ view: String) {
+        views.insert(view)
+        announce()
+    }
+
+    func hide(_ view: String) {
+        views.remove(view)
+        announce()
+    }
+
+    /// A window came on screen, or went off it or was covered.
+    func window(_ id: String, visible: Bool) {
+        if visible { windows.insert(id) } else { windows.remove(id) }
+        announce()
+    }
+
+    private func announce() {
+        let now = wanted
+        guard now != wasWanted else { return }
+        wasWanted = now
+        if now { onBecomeWanted?() }
+    }
+}
+
+/// The numbers that change while the app runs, kept apart from `AppState`: a head movement or a new frame rate must
+/// not recompute the settings window's structure. Written only by the controller, on the main thread.
+@MainActor
+final class LiveReadings: ObservableObject {
+    /// Frames drawn on the glasses a second.
+    @Published private(set) var fps = 0.0
+    /// Head tracking reports a second.
+    @Published private(set) var imuHz = 0
+    /// Where the head is drawn against the recentred forward, degrees (yaw left positive, pitch up positive):
+    /// Smooth Follow's anchor moves it with the screens.
+    @Published private(set) var yawDeg = 0.0
+    @Published private(set) var pitchDeg = 0.0
+
+    /// The head's own yaw, pitch and roll against the recentred forward, degrees (yaw left positive, pitch up
+    /// positive, roll right positive), before Smooth Follow's anchor: the same in every tracking mode, for the live
+    /// movement view.
+    @Published private(set) var headYawDeg = 0.0
+    @Published private(set) var headPitchDeg = 0.0
+    @Published private(set) var headRollDeg = 0.0
+
+    /// One line saying where things stand, as the menu and the control panel show it.
+    @Published private(set) var statusLine = String(localized: L10n.statusPlugInGlasses)
+
+    let visibility = LiveVisibility()
+
+    // The pose goes on being read while nothing displays it, because hand tracking aims with it. Only a view that
+    // asks for it hears about each step, so a hidden preview costs nothing.
+    private var latestYawDeg = 0.0
+    private var latestPitchDeg = 0.0
+
+    /// The yaw the live view shows: turn right positive, as a compass. [headYawDeg] stays left positive.
+    var headingDeg: Double { -headYawDeg }
+
+    /// The pose as last read, for what needs it even when no live view is showing.
+    var currentYawDeg: Double { latestYawDeg }
+    var currentPitchDeg: Double { latestPitchDeg }
+
+    func setFPS(_ value: Double) {
+        guard abs(value - fps) >= 0.1 else { return }
+        fps = value
+    }
+
+    func setIMUHz(_ value: Int) {
+        guard value != imuHz else { return }
+        imuHz = value
+    }
+
+    func setPose(yawDeg value: Double, pitchDeg pitch: Double, publish: Bool) {
+        latestYawDeg = value
+        latestPitchDeg = pitch
+        guard publish else { return }
+        if abs(value - yawDeg) >= 0.05 { yawDeg = value }
+        if abs(pitch - pitchDeg) >= 0.05 { pitchDeg = pitch }
+    }
+
+    func setHead(yawDeg: Double, pitchDeg: Double, rollDeg: Double) {
+        if abs(yawDeg - headYawDeg) >= 0.05 { headYawDeg = yawDeg }
+        if abs(pitchDeg - headPitchDeg) >= 0.05 { headPitchDeg = pitchDeg }
+        if abs(rollDeg - headRollDeg) >= 0.05 { headRollDeg = rollDeg }
+    }
+
+    func setStatusLine(_ line: String) {
+        guard line != statusLine else { return }
+        statusLine = line
+    }
+}
+
 /// What is true right now, for the windows to show. Written only by the controller, on the main thread.
 @MainActor
 final class AppState: ObservableObject {
+    /// The numbers that move while the app runs, in an object of their own so they invalidate only the views that
+    /// show them.
+    let live = LiveReadings()
+
     /// The glasses' name, nil with none plugged in.
     @Published var glassesName: String?
     @Published var glassesFamily: Glasses.Family?
@@ -74,27 +182,48 @@ final class AppState: ObservableObject {
     /// Why 3D was turned off by the app (StereoMode.cannotNote), shown under the 3D switch; nil otherwise.
     @Published var stereoNote: String?
     /// Frames drawn on the glasses a second.
-    @Published var fps = 0.0
+    var fps: Double {
+        get { live.fps }
+        set { live.setFPS(newValue) }
+    }
     /// Head tracking reports are arriving.
     @Published var trackingOn = false
     /// Head tracking reports a second.
-    @Published var imuHz = 0
+    var imuHz: Int {
+        get { live.imuHz }
+        set { live.setIMUHz(newValue) }
+    }
     /// The gyro's bias has been learnt from stillness.
     @Published var biasReady = false
     /// Where the head is drawn against the recentred forward, degrees (yaw left positive, pitch up positive):
     /// Smooth Follow's anchor moves it with the screens.
-    @Published var yawDeg = 0.0
-    @Published var pitchDeg = 0.0
+    var yawDeg: Double {
+        get { live.currentYawDeg }
+        set { live.setPose(yawDeg: newValue, pitchDeg: live.currentPitchDeg, publish: true) }
+    }
+    var pitchDeg: Double {
+        get { live.currentPitchDeg }
+        set { live.setPose(yawDeg: live.currentYawDeg, pitchDeg: newValue, publish: true) }
+    }
 
     /// The head's own yaw, pitch and roll against the recentred forward, degrees (yaw left positive, pitch up
     /// positive, roll right positive), before Smooth Follow's anchor: the same in every tracking mode, for the live
     /// movement view.
-    @Published var headYawDeg = 0.0
-    @Published var headPitchDeg = 0.0
-    @Published var headRollDeg = 0.0
+    var headYawDeg: Double {
+        get { live.headYawDeg }
+        set { live.setHead(yawDeg: newValue, pitchDeg: live.headPitchDeg, rollDeg: live.headRollDeg) }
+    }
+    var headPitchDeg: Double {
+        get { live.headPitchDeg }
+        set { live.setHead(yawDeg: live.headYawDeg, pitchDeg: newValue, rollDeg: live.headRollDeg) }
+    }
+    var headRollDeg: Double {
+        get { live.headRollDeg }
+        set { live.setHead(yawDeg: live.headYawDeg, pitchDeg: live.headPitchDeg, rollDeg: newValue) }
+    }
 
     /// The yaw the live view shows: turn right positive, as a compass. [headYawDeg] stays left positive.
-    var headingDeg: Double { -headYawDeg }
+    var headingDeg: Double { live.headingDeg }
     /// The glasses' settings link is open.
     @Published var linkOpen = false
     /// The glasses' settings are being changed.
@@ -112,7 +241,10 @@ final class AppState: ObservableObject {
     @Published var pointerVisitedScreen = false
     @Published var recentred = false
     /// One line saying where things stand, as the menu shows it.
-    @Published var statusLine = String(localized: L10n.statusPlugInGlasses)
+    var statusLine: String {
+        get { live.statusLine }
+        set { live.setStatusLine(newValue) }
+    }
     /// The screen count or text sharpness was changed and needs Pocket XR opened again.
     @Published var needsRestart = false
     /// The screens as they are drawn now: where each sits in the Space (moved by hand included), one per screen.
@@ -145,6 +277,22 @@ final class AppState: ObservableObject {
     /// Goes up when a shortcut's keys change, so the windows show the new keys.
     @Published var shortcutsVersion = 0
     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
+
+    /// Publishes only on a real change: the tick reads these four times a second.
+    func setCapturing(_ count: Int) {
+        guard count != capturing else { return }
+        capturing = count
+    }
+
+    func setTrackingOn(_ on: Bool) {
+        guard on != trackingOn else { return }
+        trackingOn = on
+    }
+
+    func setBiasReady(_ ready: Bool) {
+        guard ready != biasReady else { return }
+        biasReady = ready
+    }
 }
 
 /// One display on the map of displays: the Mac's own screen or a floating screen. The glasses' own display is

@@ -368,7 +368,7 @@ struct ControlPanelPadGeometry {
 }
 
 /// Everything the pad draws.
-struct ControlPanelPadDrawing {
+struct ControlPanelPadDrawing: Equatable {
     let panels: [PanelPlacement]
     /// The floating screen the pointer is on, if any.
     let focused: Int?
@@ -458,10 +458,46 @@ struct ControlPanelPadDrawing {
     }
 }
 
+/// Draws only when the head or the screens moved: the panel's other parts stay as they are.
+struct ControlPanelPadCanvas: View {
+    @ObservedObject var live: LiveReadings
+    let panels: [PanelPlacement]
+    let focused: Int?
+    let viewFovYDeg: Double
+    let viewAspect: Double
+    let showView: Bool
+    let held: Bool
+
+    var body: some View {
+        let drawing = ControlPanelPadDrawing(
+            panels: panels,
+            focused: focused,
+            headYawDeg: live.yawDeg,
+            headPitchDeg: live.pitchDeg,
+            viewFovYDeg: viewFovYDeg,
+            viewAspect: viewAspect,
+            showView: showView,
+            held: held
+        )
+        EquatableView(content: ControlPanelPadPicture(drawing: drawing))
+    }
+}
+
+struct ControlPanelPadPicture: View, Equatable {
+    let drawing: ControlPanelPadDrawing
+
+    var body: some View {
+        Canvas { context, size in
+            drawing.draw(in: &context, size: size)
+        }
+    }
+}
+
 /// "Place": the pad, and Recentre under it.
 struct ControlPanelPlaceCard: View {
     @ObservedObject var store: SettingsStore
     @ObservedObject var state: AppState
+    let live: LiveReadings
     let actions: SettingsActionsRef
 
     private var recentreKeys: String? {
@@ -471,7 +507,7 @@ struct ControlPanelPlaceCard: View {
 
     var body: some View {
         SettingsCard(String(localized: "Place", comment: "Control panel: the pad card title.")) {
-            ControlPanelPad(store: store, state: state, actions: actions)
+            ControlPanelPad(store: store, state: state, live: live, actions: actions)
                 .frame(height: ControlPanelMetrics.padHeight)
             Rectangle()
                 .fill(Color.white.opacity(0.08))
@@ -486,6 +522,7 @@ struct ControlPanelPlaceCard: View {
 struct ControlPanelPad: View {
     @ObservedObject var store: SettingsStore
     @ObservedObject var state: AppState
+    let live: LiveReadings
     let actions: SettingsActionsRef
     @State private var lastDrag: CGSize = .zero
     @State private var dragging: Bool = false
@@ -498,19 +535,6 @@ struct ControlPanelPad: View {
     private static let degreesPerScroll: Double = 0.12
 
     private var steady: Bool { state.steady }
-
-    private var drawing: ControlPanelPadDrawing {
-        ControlPanelPadDrawing(
-            panels: state.panels,
-            focused: state.pointerScreen,
-            headYawDeg: state.yawDeg,
-            headPitchDeg: state.pitchDeg,
-            viewFovYDeg: state.viewFovYDeg,
-            viewAspect: state.viewAspect,
-            showView: state.glassesName != nil,
-            held: dragging || pinchFrom != nil
-        )
-    }
 
     private var spoken: String {
         let n: Int = state.panels.count
@@ -534,13 +558,18 @@ struct ControlPanelPad: View {
     }
 
     private func surface(size: CGSize) -> some View {
-        let d: ControlPanelPadDrawing = drawing
         let scale: Double = ControlPanelPadGeometry(panels: state.panels, size: size).scale
         return ZStack {
             LinearGradient(colors: [Look.pad.color, Color.lookPage], startPoint: .top, endPoint: .bottom)
-            Canvas { context, canvasSize in
-                d.draw(in: &context, size: canvasSize)
-            }
+            ControlPanelPadCanvas(
+                live: live,
+                panels: state.panels,
+                focused: state.pointerScreen,
+                viewFovYDeg: state.viewFovYDeg,
+                viewAspect: state.viewAspect,
+                showView: state.glassesName != nil,
+                held: dragging || pinchFrom != nil
+            )
             .opacity(steady ? 0.28 : 1)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(String(localized: "Your floating screens, seen from the front", comment: "Control panel: pad accessibility label.")))

@@ -543,7 +543,7 @@ struct SettingsTrackingPane: View {
     var body: some View {
         SettingsPaneScaffold(.tracking) {
             mainCard.settingsArrive(1)
-            SettingsTrackingLive(state: state).settingsArrive(2)
+            SettingsTrackingLive(state: state, live: state.live).settingsArrive(2)
             // Tall card after the live readings: keep its ideal height so its rows do not compress.
             SettingsMotionSensorCard(store: store, state: state).fixedSize(horizontal: false, vertical: true).settingsArrive(3)
             advancedCard.settingsArrive(4)
@@ -654,6 +654,7 @@ struct SettingsTrackingPane: View {
 /// What the head tracking is doing now.
 struct SettingsTrackingLive: View {
     @ObservedObject var state: AppState
+    @ObservedObject var live: LiveReadings
 
     private var biasText: String {
         if !state.trackingOn { return String(localized: "Waiting", comment: "Settings > Head tracking: waiting for head tracking.") }
@@ -665,7 +666,12 @@ struct SettingsTrackingLive: View {
     var body: some View {
         SettingsCard(String(localized: "Live movement visualisation", comment: "Settings > Head tracking: the live movement card.")) {
             HStack(alignment: .center, spacing: 20) {
-                SettingsHeadGauge(headingDeg: state.headingDeg, pitchDeg: state.headPitchDeg, rollDeg: state.headRollDeg, live: state.trackingOn)
+                EquatableView(content: SettingsHeadGauge(
+                    headingDeg: live.headingDeg,
+                    pitchDeg: live.headPitchDeg,
+                    rollDeg: live.headRollDeg,
+                    live: state.trackingOn
+                ))
                 readings
                 Spacer(minLength: 0)
             }
@@ -678,19 +684,21 @@ struct SettingsTrackingLive: View {
                 SettingsNote(String(localized: "Keep your head still for two seconds so Pocket XR can learn the glasses' drift.", comment: "Settings > Head tracking: asks the user to keep still."))
             }
         }
+        .onAppear { live.visibility.show("settings.tracking") }
+        .onDisappear { live.visibility.hide("settings.tracking") }
     }
 
     private var readings: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 20) {
-                SettingsReading(title: String(localized: "Yaw", comment: "Settings > Head tracking: yaw reading."), value: SettingsFormat.signedDegrees(state.headingDeg))
-                SettingsReading(title: String(localized: "Pitch", comment: "Settings > Head tracking: pitch reading."), value: SettingsFormat.signedDegrees(state.headPitchDeg))
-                SettingsReading(title: String(localized: "Roll", comment: "Settings > Head tracking: roll reading."), value: SettingsFormat.signedDegrees(state.headRollDeg))
+                SettingsReading(title: String(localized: "Yaw", comment: "Settings > Head tracking: yaw reading."), value: SettingsFormat.signedDegrees(live.headingDeg))
+                SettingsReading(title: String(localized: "Pitch", comment: "Settings > Head tracking: pitch reading."), value: SettingsFormat.signedDegrees(live.headPitchDeg))
+                SettingsReading(title: String(localized: "Roll", comment: "Settings > Head tracking: roll reading."), value: SettingsFormat.signedDegrees(live.headRollDeg))
             }
             HStack(alignment: .top, spacing: 20) {
                 SettingsReading(title: String(localized: "Drift", comment: "Settings > Head tracking: drift reading."), value: biasText)
-                SettingsReading(title: String(localized: "Reports a second", comment: "Settings > Head tracking: IMU reports a second."), value: "\(state.imuHz)")
-                SettingsReading(title: String(localized: "Frames a second", comment: "Settings > Head tracking: frames a second."), value: "\(Int(state.fps.rounded()))")
+                SettingsReading(title: String(localized: "Reports a second", comment: "Settings > Head tracking: IMU reports a second."), value: "\(live.imuHz)")
+                SettingsReading(title: String(localized: "Frames a second", comment: "Settings > Head tracking: frames a second."), value: "\(Int(live.fps.rounded()))")
             }
         }
     }
