@@ -49,6 +49,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private var glasses: Glasses?
     private var fusion: HeadFusion?
     private var headPose: HeadPose?
+    /// The key the running fusion's learnt bias is kept under, and the value last saved.
+    private var trackingBiasKey: String?
+    private var savedBias: SIMD3<Double>?
+    private var lastBiasSaveS = 0.0
     private var imu: ImuReader?
     private var hidImu: HidImuReader?
     // Rates counted on the tick, not per drawn frame (RateMeter), and what the USB HID diagnostic has logged.
@@ -427,9 +431,21 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             return
         }
         let tuning = store.s.imuTuning(for: g.key)
+        let axes = tuning.axes ?? g.axes
+        let biasKey = HeadBiasStore.key(for: g.key, axes: axes)
+        let seed = HeadBiasStore.load(key: biasKey)
         plog("head tracking: \(g.name) (\(g.key)), \(tuning.logLine)")
-        let f = HeadFusion(axes: tuning.axes ?? g.axes, gain: tuning.gains)
+        let f = HeadFusion(axes: axes, gain: tuning.gains, bias: seed,
+                           modelRestMax: HeadFusion.restMax(for: g.axes))
         fusion = f
+        trackingBiasKey = biasKey
+        savedBias = f.learntBias
+        if let started = savedBias {
+            plog(String(format: "head tracking: %@ starts with the learnt gyro drift: x %+.2f, y %+.2f, z %+.2f deg/s",
+                        g.name, started.x * 180 / .pi, started.y * 180 / .pi, started.z * 180 / .pi))
+        } else {
+            plog("head tracking: \(g.name) learns its gyro drift from stillness")
+        }
         headPose = HeadPose(fusion: f)
         if let a = placements.map(\.yawDeg).min(), let b = placements.map(\.yawDeg).max() { headPose?.setScrollRange(lowDeg: a, highDeg: b) }
         headPose?.setFollowStops(placements.map(\.yawDeg))
@@ -447,14 +463,45 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     }
 
     private func stopTracking() {
+        if let f = fusion, let key = trackingBiasKey { saveBias(from: f, key: key, force: true) }
         imu?.stop()
         imu = nil
         hidImu?.stop()
         hidImu = nil
         fusion = nil
         headPose = nil
+        trackingBiasKey = nil
+        savedBias = nil
         state.trackingOn = false
         state.imuHz = 0
+        state.biasReady = false
+        state.biasProgress = 0
+        state.biasRateDegS = 0
+    }
+
+    /// Keeps the fusion's learnt bias for the next run, at most every two seconds and only when it has really moved;
+    /// [force] writes even a small change (on quitting or a reconnect).
+    private func saveBias(from f: HeadFusion, key: String, force: Bool = false) {
+        guard let b = f.learntBias else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        if !force {
+            guard now - lastBiasSaveS >= 2 else { return }
+            if let old = savedBias,
+               max(abs(b.x - old.x), abs(b.y - old.y), abs(b.z - old.z)) < 0.05 * Double.pi / 180 { return }
+        }
+        HeadBiasStore.save(b, key: key)
+        savedBias = b
+        lastBiasSaveS = now
+    }
+
+    /// Forgets the gyro bias learnt for the glasses plugged in and starts the fusion again, so its first two still
+    /// seconds learn it afresh.
+    func resetHeadBias() {
+        guard let g = glasses else { return }
+        stopTracking() // keeps the bias under its key first
+        HeadBiasStore.clear(model: g.key)
+        plog("head tracking: the learnt gyro drift was forgotten for \(g.name)")
+        startTracking(g)
     }
 
     /// Removes the virtual displays once the glasses' display has stayed away long enough: 8 s when the glasses are
@@ -911,6 +958,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             state.imuHz = hz
             state.trackingOn = hz > 0
             state.biasReady = f.biasReady
+            state.biasRateDegS = f.learntBias.map { $0.y * 180 / .pi } ?? 0
+            state.biasProgress = f.restProgress
+            if let key = trackingBiasKey { saveBias(from: f, key: key) }
             let yp = pose.yawPitchDeg
             state.yawDeg = yp.yaw
             state.pitchDeg = yp.pitch
@@ -922,6 +972,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             fusedRate = RateMeter()
             state.trackingOn = false
             state.imuHz = 0
+            state.biasReady = false
+            state.biasProgress = 0
+            state.biasRateDegS = 0
         }
         watchHidTracking(now)
         let allowed = CGPreflightScreenCaptureAccess()
@@ -1311,7 +1364,14 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             let scale = s.backingScaleFactor
             return "\(s.localizedName): \(Int(s.frame.width * scale)) x \(Int(s.frame.height * scale)), \(s.maximumFramesPerSecond) Hz"
         }
-        var tracking = "\(state.imuHz) reports a second via \(imu?.connectedVia ?? hidImu?.connectedVia ?? "nothing"), bias \(state.biasReady ? "learnt" : "learning")"
+        let bias: String
+        if let b = fusion?.learntBias {
+            bias = String(format: "learnt (x %+.2f, y %+.2f, z %+.2f deg/s)",
+                          b.x * 180 / .pi, b.y * 180 / .pi, b.z * 180 / .pi)
+        } else {
+            bias = "learning (\(Int((state.biasProgress * 100).rounded()))%)"
+        }
+        var tracking = "\(state.imuHz) reports a second via \(imu?.connectedVia ?? hidImu?.connectedVia ?? "nothing"), bias \(bias)"
         // Why none come, when the HID stream is the link (the reader's own words), and Input Monitoring.
         if state.imuHz == 0, let h = hidImu {
             tracking += ". USB HID: \(h.status). Input Monitoring: \(HidImuReader.inputMonitoring())"

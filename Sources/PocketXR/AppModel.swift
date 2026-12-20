@@ -81,6 +81,10 @@ final class AppState: ObservableObject {
     @Published var imuHz = 0
     /// The gyro's bias has been learnt from stillness.
     @Published var biasReady = false
+    /// The learnt bias's yaw part, degrees a second (left positive); 0 until learned.
+    @Published var biasRateDegS = 0.0
+    /// How far the two seconds of stillness have got, 0 to 1.
+    @Published var biasProgress = 0.0
     /// Where the head is drawn against the recentred forward, degrees (yaw left positive, pitch up positive):
     /// Smooth Follow's anchor moves it with the screens.
     @Published var yawDeg = 0.0
@@ -167,6 +171,8 @@ enum SpaceAdjust: CaseIterable {
 @MainActor
 protocol AppActions: AnyObject {
     func recentre()
+    /// Forgets the gyro bias learnt for the glasses plugged in, so the next two still seconds learn it again.
+    func resetHeadBias()
     func adjust(_ a: SpaceAdjust)
     func setSteady(_ on: Bool)
     /// Moves the whole Space by hand, degrees (left and up positive). Added to what is already there.

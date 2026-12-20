@@ -238,6 +238,8 @@
 	<string>Draw smoothing</string>
 	<key>Drift</key>
 	<string>Drift</string>
+	<key>Drift learning</key>
+	<string>Drift learning</string>
 	<key>Each eye gets its own picture, so screens sit at real depth.</key>
 	<string>Each eye gets its own picture, so screens sit at real depth.</string>
 	<key>Each eye gets its own picture, so the screens sit at a depth.</key>
@@ -278,6 +280,10 @@
 	<string>For reading and working: the glasses hold the picture completely still themselves. Works with the Aura; the One series is not tried on a Mac yet.</string>
 	<key>Forget phones</key>
 	<string>Forget phones</string>
+	<key>Forget the drift learnt for these glasses and learn it again.</key>
+	<string>Forget the drift learnt for these glasses and learn it again.</string>
+	<key>Forget the learnt drift</key>
+	<string>Forget the learnt drift</string>
 	<key>Four across</key>
 	<string>Four across</string>
 	<key>Frames a second</key>

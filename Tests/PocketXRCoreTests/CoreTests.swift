@@ -28,10 +28,13 @@ final class ImuFramerTests: XCTestCase {
 }
 
 final class HeadFusionTests: XCTestCase {
-    private func feed(_ f: HeadFusion, seconds: Double, gyro: SIMD3<Double>, start: inout UInt64) {
-        for _ in 0..<Int(seconds * 1000) {
-            start += 1_000_000
-            f.report(ImuSample(timestampNs: start, gyro: gyro, accel: SIMD3(0, 9.81, 0)))
+    private func feed(_ f: HeadFusion, seconds: Double, gyro: SIMD3<Double>, hz: Double = 1000,
+                      accel: SIMD3<Double> = SIMD3(0, 9.81, 0), start: inout UInt64) {
+        f.logs = false
+        let step = UInt64((1e9 / hz).rounded())
+        for _ in 0..<Int((seconds * hz).rounded()) {
+            start += step
+            f.report(ImuSample(timestampNs: start, gyro: gyro, accel: accel))
         }
     }
 
@@ -44,6 +47,129 @@ final class HeadFusionTests: XCTestCase {
         feed(f, seconds: 5, gyro: SIMD3(0, 0.5 * .pi / 180, 0), start: &t)
         // With the bias learnt, a still head stays still: well under the 2.5 degrees 5 s of drift would give.
         XCTAssertEqual(f.view().yaw, before, accuracy: 0.2 * .pi / 180)
+    }
+
+    func testAHundredReportsASecondStillLearnInTwoSeconds() {
+        // The Pro 2 reports sensor z as up (app yaw): 1.5 deg/s there is above the Aura's own 1 deg/s cap.
+        let f = HeadFusion(axes: .viturePro2)
+        var t: UInt64 = 0
+        let bias = SIMD3<Double>(0, 0, 1.5 * .pi / 180)
+        let up = SIMD3<Double>(0, 0, 9.81) // the Pro 2's sensor z is up
+        feed(f, seconds: 2.5, gyro: bias, hz: 100, accel: up, start: &t)
+        XCTAssertTrue(f.biasReady, "two and a half still seconds at 100 reports a second teach the bias")
+        let before = f.view().yaw
+        feed(f, seconds: 5, gyro: bias, hz: 100, accel: up, start: &t)
+        XCTAssertEqual(f.view().yaw, before, accuracy: 0.2 * .pi / 180, "a still head stays still at 100 reports a second")
+    }
+
+    private struct TestNoise {
+        var state: UInt64
+        mutating func next() -> Double {
+            state = state &* 6364136223846793005 &+ 1442695040888963407
+            let top = state >> 11
+            return Double(top) / 9007199254740992.0 * 2 - 1
+        }
+    }
+
+    func testNoisyPitchDoesNotBlockTheYawBias() {
+        // The Pro 2's pitch axis is the noisy one on a worn head; the yaw bias must learn without it.
+        let f = HeadFusion(axes: .viturePro2)
+        f.logs = false
+        var t: UInt64 = 0
+        var noise = TestNoise(state: 42)
+        let up = SIMD3<Double>(0, 0, 9.81) // the Pro 2's sensor z is up
+        let rad = Double.pi / 180
+        func sample() -> ImuSample {
+            t += 10_000_000
+            let g = SIMD3<Double>(1.6 * noise.next(),
+                                  1.0 * noise.next(),
+                                  -0.3 * rad + 0.1 * rad * noise.next())
+            return ImuSample(timestampNs: t, gyro: g, accel: up)
+        }
+        for _ in 0..<250 { f.report(sample()) } // 2.5 s at 100 a second
+        XCTAssertTrue(f.biasReady, "the yaw bias learns even with a noisy pitch axis")
+        XCTAssertEqual(f.learntBias?.y ?? 0, -0.3 * rad, accuracy: 0.1 * rad, "the yaw bias is the calm axis's")
+        let before = f.view().yaw
+        for _ in 0..<500 { f.report(sample()) } // 5 s more
+        XCTAssertEqual(f.view().yaw, before, accuracy: 0.5 * rad, "the noisy pitch axis does not drift the yaw")
+    }
+
+    func testNoisyPitchOnTheAuraDoesNotBlockTheYawBias() {
+        let f = HeadFusion(axes: .aura)
+        f.logs = false
+        var t: UInt64 = 0
+        var noise = TestNoise(state: 99)
+        let rad = Double.pi / 180
+        let up = SIMD3<Double>(0, 9.81, 0)
+        for _ in 0..<250 {
+            t += 10_000_000
+            let g = SIMD3<Double>(1.6 * noise.next(),
+                                  -0.3 * rad + 0.1 * rad * noise.next(),
+                                  1.0 * noise.next())
+            f.report(ImuSample(timestampNs: t, gyro: g, accel: up))
+        }
+        XCTAssertTrue(f.biasReady, "the Aura's yaw bias learns through a noisy pitch axis")
+        XCTAssertEqual(f.learntBias?.y ?? 0, -0.3 * rad, accuracy: 0.1 * rad)
+    }
+
+    func testAModelKeepsItsCapWithACustomAxesMap() {
+        let rad = Double.pi / 180
+        let auraCap = HeadFusion.restMax(for: .aura)
+        let otherCap = HeadFusion.restMax(for: .one)
+        // A 1.5 deg/s yaw bias fits the usual glasses' 3 deg/s cap, not the Aura's 1 deg/s one.
+        XCTAssertTrue(HeadFusion(axes: .one, bias: SIMD3(0, 1.5 * rad, 0),
+                                 modelRestMax: otherCap).biasReady)
+        XCTAssertFalse(HeadFusion(axes: .one, bias: SIMD3(0, 1.5 * rad, 0),
+                                  modelRestMax: auraCap).biasReady,
+                       "a custom map keeps the Aura's tighter cap")
+        let learning = HeadFusion(axes: .one, modelRestMax: auraCap)
+        learning.logs = false
+        var t: UInt64 = 0
+        feed(learning, seconds: 3, gyro: SIMD3(0, 1.5 * rad, 0),
+             accel: SIMD3(0, -9.81, 0), start: &t)
+        XCTAssertFalse(learning.biasReady, "the Aura's cap is used to refuse a block, not only for a seed")
+    }
+
+    func testAStoredBiasIsCorrectedEvenWithNoisyPitch() {
+        // What the log showed: a stored yaw bias of the wrong sign stayed for half a minute because the pitch was
+        // noisy. The first quiet run must replace it even so.
+        let rad = Double.pi / 180
+        let f = HeadFusion(axes: .viturePro2, bias: SIMD3<Double>(0, 0, 0.2 * rad))
+        f.logs = false
+        XCTAssertTrue(f.biasReady)
+        var t: UInt64 = 0
+        var noise = TestNoise(state: 7)
+        let up = SIMD3<Double>(0, 0, 9.81)
+        for _ in 0..<250 {
+            t += 10_000_000
+            let g = SIMD3<Double>(1.6 * noise.next(),
+                                  1.0 * noise.next(),
+                                  -0.3 * rad + 0.1 * rad * noise.next())
+            f.report(ImuSample(timestampNs: t, gyro: g, accel: up))
+        }
+        XCTAssertEqual(f.learntBias?.y ?? 0, -0.3 * rad, accuracy: 0.1 * rad,
+                       "a stored bias is replaced in the first quiet run, not after the pitch settles")
+    }
+
+    func testASeededBiasStartsCorrected() {
+        let bias = SIMD3<Double>(0, 0.5 * .pi / 180, 0)
+        let f = HeadFusion(axes: .aura, bias: bias)
+        XCTAssertTrue(f.biasReady)
+        var t: UInt64 = 0
+        feed(f, seconds: 5, gyro: bias, start: &t)
+        XCTAssertEqual(f.view().yaw, 0, accuracy: 0.05 * .pi / 180)
+    }
+
+    func testASlowTurnDoesNotReplaceTheLearntBias() {
+        let f = HeadFusion(axes: .aura)
+        var t: UInt64 = 0
+        let bias = SIMD3<Double>(0, 0.5 * .pi / 180, 0)
+        feed(f, seconds: 3, gyro: bias, start: &t)
+        guard let learnt = f.learntBias else { return XCTFail("the bias is learnt") }
+        // A slow turn passes the stillness spread test but is 2 deg/s from the learnt bias: it must not change it.
+        feed(f, seconds: 2.5, gyro: bias + SIMD3(0, 2.0 * .pi / 180, 0), start: &t)
+        guard let after = f.learntBias else { return XCTFail("the bias is still known") }
+        XCTAssertEqual(after.y, learnt.y, accuracy: 0.1 * .pi / 180, "a slow turn is not taken for drift")
     }
 
     func testTurningLeftTurnsTheViewLeft() {
@@ -59,6 +185,7 @@ final class HeadFusionTests: XCTestCase {
 
     func testTheOneFamilysAxesAreFlipped() {
         let f = HeadFusion(axes: .one)
+        f.logs = false
         var t: UInt64 = 0
         // The One reports y down, so "up" gravity reads negative y and a left turn is a negative y rate.
         for _ in 0..<2500 {
@@ -138,6 +265,58 @@ final class ControlWireTests: XCTestCase {
         let a = ControlWire.Framer().feed(ControlWire.header(ControlWire.sizeRange, body.count) + body)
         XCTAssertEqual(a.first?.value ?? 0, 1.2, accuracy: 1e-6)
         XCTAssertEqual(a.first?.value2 ?? 0, 0.85, accuracy: 1e-6)
+    }
+}
+
+final class HeadBiasStoreTests: XCTestCase {
+    private let suite = "PocketXRCoreTests.headBias"
+    private var defaults: UserDefaults { UserDefaults(suiteName: suite)! }
+
+    override func setUp() {
+        super.setUp()
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    override func tearDown() {
+        defaults.removePersistentDomain(forName: suite)
+        super.tearDown()
+    }
+
+    func testABiasIsKeptPerModelAndAxes() {
+        let key = HeadBiasStore.key(for: "35CA:1301", axes: .viturePro2)
+        let bias = SIMD3<Double>(0.01, -0.02, 0.03)
+        HeadBiasStore.save(bias, key: key, defaults: defaults)
+        let read = HeadBiasStore.load(key: key, defaults: defaults)
+        XCTAssertEqual(read?.x ?? 0, bias.x, accuracy: 1e-9)
+        XCTAssertEqual(read?.y ?? 0, bias.y, accuracy: 1e-9)
+        XCTAssertEqual(read?.z ?? 0, bias.z, accuracy: 1e-9)
+        XCTAssertNil(HeadBiasStore.load(key: HeadBiasStore.key(for: "35CA:1301", axes: .aura), defaults: defaults))
+        HeadBiasStore.clear(key: key, defaults: defaults)
+        XCTAssertNil(HeadBiasStore.load(key: key, defaults: defaults))
+    }
+
+    func testForgettingAModelClearsEverySensorLayoutItKept() {
+        let auto = HeadBiasStore.key(for: "35CA:1301", axes: .viturePro2)
+        let custom = HeadBiasStore.key(for: "35CA:1301", axes: .one)
+        let other = HeadBiasStore.key(for: "3318:0439", axes: .aura)
+        HeadBiasStore.save(SIMD3(0.01, 0, 0), key: auto, defaults: defaults)
+        HeadBiasStore.save(SIMD3(0, 0.02, 0), key: custom, defaults: defaults)
+        HeadBiasStore.save(SIMD3(0, 0, 0.03), key: other, defaults: defaults)
+        XCTAssertEqual(HeadBiasStore.load(key: auto, defaults: defaults)?.x ?? 0, 0.01, accuracy: 1e-9)
+        XCTAssertEqual(HeadBiasStore.load(key: custom, defaults: defaults)?.y ?? 0, 0.02, accuracy: 1e-9,
+                       "each axes map keeps its own bias")
+        HeadBiasStore.clear(model: "35CA:1301", defaults: defaults)
+        XCTAssertNil(HeadBiasStore.load(key: auto, defaults: defaults))
+        XCTAssertNil(HeadBiasStore.load(key: custom, defaults: defaults))
+        XCTAssertNotNil(HeadBiasStore.load(key: other, defaults: defaults), "another model keeps its bias")
+    }
+
+    func testAnUnusableValueIsNotRead() {
+        let key = HeadBiasStore.key(for: "3318:0439", axes: .aura)
+        defaults.set([0.5, 0, 0], forKey: "head_gyro_bias_v1." + key)
+        XCTAssertNil(HeadBiasStore.load(key: key, defaults: defaults), "a bias over the limit is refused")
+        defaults.set([.nan, 0, 0], forKey: "head_gyro_bias_v1." + key)
+        XCTAssertNil(HeadBiasStore.load(key: key, defaults: defaults), "a value that is not a number is refused")
     }
 }
 

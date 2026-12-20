@@ -2054,6 +2054,23 @@
         }
       }
     },
+    "Drift learning": {
+      "comment": "Settings > Head tracking: drift learning reset row.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drift learning"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apprentissage de la dérive"
+          }
+        }
+      }
+    },
     "Each eye gets its own picture, so screens sit at real depth.": {
       "comment": "Tour: 3D explanation.",
       "localizations": {
@@ -2390,6 +2407,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oublier les téléphones"
+          }
+        }
+      }
+    },
+    "Forget the drift learnt for these glasses and learn it again.": {
+      "comment": "Settings > Head tracking: what forgetting the learnt drift does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget the drift learnt for these glasses and learn it again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oubliez la dérive apprise pour ces lunettes et apprenez-la à nouveau."
+          }
+        }
+      }
+    },
+    "Forget the learnt drift": {
+      "comment": "Settings > Head tracking: forgets the learnt drift.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget the learnt drift"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oublier la dérive apprise"
           }
         }
       }

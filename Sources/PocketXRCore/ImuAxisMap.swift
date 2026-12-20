@@ -172,6 +172,9 @@ public struct ImuAxisMap: Codable, Equatable, Sendable {
     /// The exact sources, for the log and the glasses report.
     public var detail: String { "right <- \(x.text), up <- \(y.text), back <- \(z.text)" }
 
+    /// The three sources in one compact word, for the keys that keep a learnt bias per sensor layout ("x|z|-y").
+    public var key: String { "\(x.text)|\(y.text)|\(z.text)" }
+
     /// The Aura's sensor already reads x right, y up, z back.
     public static let aura = ImuAxisMap(x: Source(.x), y: Source(.y), z: Source(.z))
     /// The One family's and the VITURE Beast's sensor reads x right, y down, z front.

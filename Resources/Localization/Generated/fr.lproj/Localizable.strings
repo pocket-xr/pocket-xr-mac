@@ -238,6 +238,8 @@
 	<string>Lissage de l'affichage</string>
 	<key>Drift</key>
 	<string>Dérive</string>
+	<key>Drift learning</key>
+	<string>Apprentissage de la dérive</string>
 	<key>Each eye gets its own picture, so screens sit at real depth.</key>
 	<string>Chaque œil reçoit sa propre image, pour que les écrans soient à une vraie profondeur.</string>
 	<key>Each eye gets its own picture, so the screens sit at a depth.</key>
@@ -278,6 +280,10 @@
 	<string>Pour lire et travailler : les lunettes maintiennent elles-mêmes l'image parfaitement immobile. Fonctionne avec l'Aura ; la série One n'a pas encore été essayée sur un Mac.</string>
 	<key>Forget phones</key>
 	<string>Oublier les téléphones</string>
+	<key>Forget the drift learnt for these glasses and learn it again.</key>
+	<string>Oubliez la dérive apprise pour ces lunettes et apprenez-la à nouveau.</string>
+	<key>Forget the learnt drift</key>
+	<string>Oublier la dérive apprise</string>
 	<key>Four across</key>
 	<string>Quatre côte à côte</string>
 	<key>Frames a second</key>
