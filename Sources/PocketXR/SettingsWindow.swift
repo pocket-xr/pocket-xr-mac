@@ -90,25 +90,29 @@ final class SettingsWindowController {
         window?.isVisible ?? false
     }
 
-    /// Makes the window on first use and brings it to the front. Pocket XR is a menu bar app, so it has to step
-    /// forward itself.
-    func show(pane: SettingsPane = .space) {
+    /// Makes the window on first use, on the screen the user is working on, and brings it to the front. Pocket XR is
+    /// a menu bar app, so it has to step forward itself. A window already on that screen keeps the place the user gave
+    /// it; one opened from another screen's menu bar moves there.
+    func show(pane: SettingsPane = .space, on screen: NSScreen? = nil) {
         navigation.pane = pane
+        let wanted: NSScreen? = screen.flatMap { $0.canShowWindow ? $0 : nil }
         let w: NSWindow
         if let existing = window {
             w = existing
         } else {
-            w = makeWindow()
+            w = makeWindow(on: wanted)
             window = w
         }
+        w.place(on: wanted)
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
-        w.keepOnOwnScreen("settings")
+        w.keepOnWindowScreen("settings")
+        plog("settings: shown on \(w.screen?.localizedName ?? "no screen")")
     }
 
-    func keepOnOwnScreen() { window?.keepOnOwnScreen("settings") }
+    func keepOnWindowScreen() { window?.keepOnWindowScreen("settings") }
 
-    private func makeWindow() -> NSWindow {
+    private func makeWindow(on screen: NSScreen?) -> NSWindow {
         let rect = NSRect(origin: .zero, size: Self.defaultSize)
         let style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         let w = NSWindow(contentRect: rect, styleMask: style, backing: .buffered, defer: false)
@@ -132,7 +136,9 @@ final class SettingsWindowController {
         host.sizingOptions = []
         w.contentView = host
         w.setContentSize(Self.defaultSize)
-        w.centre(on: NSScreen.own)
+        // The saved frame, when there is one, wins over this first placing; show(on:) still moves the window when
+        // the user opens it from another screen's menu bar.
+        w.centre(on: screen ?? NSScreen.underPointer ?? NSScreen.own)
         w.setFrameAutosaveName("PocketXRSettingsWindow")
         return w
     }

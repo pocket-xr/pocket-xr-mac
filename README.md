@@ -139,9 +139,10 @@ Pocket XR lives in the menu bar, under the glasses icon. A two minute tour opens
   saved to and restored from a file, open at login.
 - **Tour of Pocket XR**, **Send logs to Mike** and **Quit and put the glasses back**.
 
-A **control panel** on the Mac's own screen holds all of it in one place: a map of the displays (click a screen to
-send the pointer there), a pad to drag the screens and pinch or scroll to resize them, saved arrangements, and one
-screen more or fewer. Holding Control and Option, moving the pointer carries the screens and scrolling resizes them.
+A **control panel** on the screen you are working on holds all of it in one place: a map of the displays (click a
+screen to send the pointer there), a pad to drag the screens and pinch or scroll to resize them, saved arrangements,
+and one screen more or fewer. Holding Control and Option, moving the pointer carries the screens and scrolling
+resizes them.
 
 - **Launcher** (Control-Option-Space): your Mac's apps on a floating screen, with pinned apps and search as you type.
 - **Pocket mode** (Control-Option-K): the Mac's own screens go black and the pointer stays on the floating screens.
