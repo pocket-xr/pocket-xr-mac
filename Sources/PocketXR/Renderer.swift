@@ -29,6 +29,8 @@ struct RenderOptions {
     /// Depth between windows (WindowDepth): 0 for off, else how much, 0.1 to 1. Drawn only with two eyes' pictures,
     /// and only for the screens the renderer has been given the windows of (Renderer.layers).
     var windowDepth = 0.0
+    /// The most samples a side the panel shader takes (ScreenSampling): 1 for the low performance setting, 3 otherwise.
+    var maxTaps = 3
 }
 
 /// One screen's windows for Depth between windows: [windows] front first, as WindowDepth.layers gives them; the level
@@ -86,6 +88,8 @@ final class Renderer {
         /// the first and the last of the windows it draws (both WindowDepth.maxLayers for the desktop behind them
         /// all); and how far under a window in front this level can show, as a part of the screen's width.
         var layer: SIMD4<Float> = .zero
+        /// The most samples a side the picture takes (ScreenSampling). The low performance setting sends 1.
+        var maxTaps: Float = 3
     }
 
     /// Each panel's windows, by panel, for Depth between windows: drawn only in 3D and with RenderOptions.windowDepth
@@ -220,6 +224,7 @@ final class Renderer {
                     hasTexture: texture == nil ? 0 : 1,
                     brightness: Float(options.brightness)
                 )
+                u.maxTaps = Float(options.maxTaps)
                 let pointerHere = options.pointer?.panel == index && options.pointerTexture != nil
                 if pointerHere, let spot = options.pointer {
                     u.pointer = spot.rect
@@ -337,7 +342,8 @@ final class Renderer {
 
     struct PanelVertexIn { packed_float3 position; packed_float2 uv; };
     struct PanelUniforms { float4x4 mvp; float4 tint; float4 glow; float2 size; float hasTexture; float brightness;
-                           float4 pointer; float hasPointer; float4 locator; float4 locatorColor; float4 layer; };
+                           float4 pointer; float hasPointer; float4 locator; float4 locatorColor; float4 layer;
+                           float maxTaps; };
     struct PanelOut { float4 position [[position]]; float2 uv; };
 
     // The mesh is already in head-centred space; the picture's top left is uv (0, 0).
@@ -357,13 +363,14 @@ final class Renderer {
 
     // The screen's picture for one glasses pixel. Drawn larger than its pixels, one bilinear sample, as before. Drawn
     // smaller (a 1920 pixel screen across fewer glasses pixels: smaller screens, Steady mode under 100 %, HiDPI), one
-    // sample skipped most of its pixels and text broke up; now n x n samples spread over the glasses pixel's footprint,
-    // n about the screen pixels it spans, 2 to 4 (ScreenSampling.taps). dx and dy are the uv change across one pixel.
-    static float3 screenColour(texture2d<float> tex, sampler s, float2 uv, float2 dx, float2 dy) {
+    // sample skipped most of its pixels and text broke up; now up to maxTaps x maxTaps samples spread over the glasses
+    // pixel's footprint (ScreenSampling.taps). dx and dy are the uv change across one pixel. Three a side (nine in all)
+    // is the usual most; the low performance setting takes one a side.
+    static float3 screenColour(texture2d<float> tex, sampler s, float2 uv, float2 dx, float2 dy, float maxTaps) {
         float2 texels = float2(tex.get_width(), tex.get_height());
         float foot = max(length(dx * texels), length(dy * texels));
         if (!(foot > 1.0)) return tex.sample(s, uv, level(0)).rgb;
-        int n = int(clamp(ceil(foot), 2.0, 4.0));
+        int n = int(clamp(ceil(foot), 1.0, max(1.0, maxTaps)));
         float3 sum = float3(0.0);
         for (int j = 0; j < n; j++) {
             for (int i = 0; i < n; i++) {
@@ -385,7 +392,7 @@ final class Renderer {
         float edge = max(fwidth(d), 0.75);
         float alpha = 1.0 - smoothstep(-edge, edge, d);
         float2 duvx = dfdx(uv), duvy = dfdy(uv);
-        float3 colour = u.hasTexture < 0.5 ? u.tint.rgb : screenColour(tex, s, at, duvx, duvy) * u.brightness * light;
+        float3 colour = u.hasTexture < 0.5 ? u.tint.rgb : screenColour(tex, s, at, duvx, duvy, u.maxTaps) * u.brightness * light;
         // Quick pointer: its picture (alpha premultiplied) over the screen's.
         if (u.hasPointer > 0.5 && !carried) {
             float2 pp = (uv - u.pointer.xy) / max(u.pointer.zw, float2(1e-6));

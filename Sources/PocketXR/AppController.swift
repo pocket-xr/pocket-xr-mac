@@ -739,6 +739,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         o.mono = state.steady
         o.focused = pointerScreen
         o.windowDepth = s.windowDepth ? s.windowDepthAmount : 0
+        o.maxTaps = s.lowPerformance ? ScreenSampling.mostTapsLowPerformance : ScreenSampling.mostTaps
         renderOptions = o
     }
 

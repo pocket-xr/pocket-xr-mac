@@ -276,6 +276,8 @@
 	<string>Pour lire et travailler : les lunettes maintiennent elles-mêmes l'image parfaitement immobile. %@ l'active et le désactive.</string>
 	<key>For reading and working: the glasses hold the picture completely still themselves. Works with the Aura; the One series is not tried on a Mac yet.</key>
 	<string>Pour lire et travailler : les lunettes maintiennent elles-mêmes l'image parfaitement immobile. Fonctionne avec l'Aura ; la série One n'a pas encore été essayée sur un Mac.</string>
+	<key>For smaller Macs: less work, but on screens shown small, text and small details can look jagged or shimmer.</key>
+	<string>Pour les Mac plus modestes : l'image demande moins de travail, mais sur les écrans affichés en petit, le texte et les petits détails peuvent devenir crénelés ou scintiller.</string>
 	<key>Forget phones</key>
 	<string>Oublier les téléphones</string>
 	<key>Four across</key>
@@ -462,6 +464,8 @@
 	<string>Regarde là où vous regardez, pour que votre main vise comme un rayon.</string>
 	<key>Lost them, or sitting somewhere new? Recentre brings them back in front of you: press %@, or pick Recentre in the menu.</key>
 	<string>Perdus, ou assis ailleurs ? Recentrer les ramène devant vous : appuyez sur %@, ou choisissez Recentrer dans le menu.</string>
+	<key>Low performance</key>
+	<string>Basse performance</string>
 	<key>Main + five stacked</key>
 	<string>Principal + cinq empilés</string>
 	<key>Main + four stacked</key>
@@ -626,6 +630,8 @@
 	<string>Paume vers votre visage</string>
 	<key>Palm to your face (back of the hand to the camera)</key>
 	<string>Paume vers votre visage (dos de la main vers la caméra)</string>
+	<key>Performance</key>
+	<string>Performance</string>
 	<key>Permission</key>
 	<string>Autorisation</string>
 	<key>Permissions</key>

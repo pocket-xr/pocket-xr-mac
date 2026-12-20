@@ -8,16 +8,21 @@ import Foundation
 /// its own pixels (a 1920 pixel screen across fewer than 1920 glasses pixels) used to be read with one bilinear sample:
 /// most screen pixels were skipped, so text broke up. Now the samples cover the whole glasses pixel. The Metal shader
 /// in Renderer works this out itself, the same way; this is the rule written down where the checks can reach it.
+///
+/// Three samples a side (nine in all) are the most by default: 16:9 HiDPI at 120 Hz keeps text and small details
+/// smooth with 3 x 3. The low performance setting takes one a side (one sample), for a lighter GPU load on modest
+/// Macs; text and small details then look jagged or shimmer on screens drawn smaller than their pixels.
 public enum ScreenSampling {
-    /// The most samples a side (16 in all), for a screen drawn at a quarter of its size or smaller.
-    public static let mostTaps = 4
+    /// The most samples a side by default (nine in all).
+    public static let mostTaps = 3
+    /// The samples a side in the low performance setting (one in all).
+    public static let mostTapsLowPerformance = 1
 
     /// [texelsPerPixel]: how many screen pixels one glasses pixel spans, along its longer side. At or below 1 (the
-    /// screen drawn at its size or larger) one sample, as before; above it, one sample for each screen pixel or so,
-    /// at least 2 and at most [mostTaps].
-    public static func taps(texelsPerPixel: Double) -> Int {
+    /// screen drawn at its size or larger) one sample, as before; above it, one to [cap] a side.
+    public static func taps(texelsPerPixel: Double, cap: Int = mostTaps) -> Int {
         guard texelsPerPixel.isFinite, texelsPerPixel > 1 else { return 1 }
-        return min(max(Int(texelsPerPixel.rounded(.up)), 2), mostTaps)
+        return min(max(Int(texelsPerPixel.rounded(.up)), 1), cap)
     }
 }
 
