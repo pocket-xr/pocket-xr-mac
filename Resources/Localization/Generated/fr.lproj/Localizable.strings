@@ -40,6 +40,16 @@
 	<string>1 main</string>
 	<key>2 hands</key>
 	<string>2 mains</string>
+	<key>2D mode</key>
+	<string>Mode 2D</string>
+	<key>2D mode draws each screen as a flat picture at its own pixels. Head tracking works as in the Space. Size is the screen's own resolution times this scale.</key>
+	<string>Le mode 2D dessine chaque écran comme une image plate à ses propres pixels. Le suivi de tête fonctionne comme dans l'Espace. La taille correspond à la résolution propre de l'écran multipliée par cette échelle.</string>
+	<key>2D mode draws one picture for both eyes.</key>
+	<string>Le mode 2D dessine une seule image pour les deux yeux.</string>
+	<key>2D mode uses the screen's own resolution times the 2D scale. Size, Distance and Curve are not used while it is on.</key>
+	<string>Le mode 2D utilise la résolution propre de l'écran multipliée par l'échelle 2D. Taille, Distance et Courbure ne sont pas utilisées tant qu'il est actif.</string>
+	<key>2D scale</key>
+	<string>Échelle 2D</string>
 	<key>3D</key>
 	<string>3D</string>
 	<key>3D and Steady mode</key>
@@ -236,6 +246,8 @@
 	<string>Fait glisser. Gardez le pincement et tournez la tête ; relâchez pour déposer.</string>
 	<key>Draw smoothing</key>
 	<string>Lissage de l'affichage</string>
+	<key>Draws each screen as a flat 2D picture at its own pixels. Body Anchor, Smooth Follow and Head scroll work as in the Space. No 3D, curve, glow or edge fade. The screens keep the format and resolution they already have.</key>
+	<string>Dessine chaque écran comme une image 2D plate à ses propres pixels. L'Ancrage au corps, le Suivi fluide et le défilement par la tête fonctionnent comme dans l'Espace. Sans 3D, courbure, halo ni fondu des bords. Les écrans gardent le format et la résolution qu'ils ont déjà.</string>
 	<key>Drift</key>
 	<string>Dérive</string>
 	<key>Each eye gets its own picture, so screens sit at real depth.</key>
@@ -542,10 +554,22 @@
 	<string>Pas encore autorisé. Pocket XR en a besoin pour afficher vos écrans dans les lunettes.</string>
 	<key>Not calibrated. The aim uses an estimate of where the camera points.</key>
 	<string>Non calibré. La visée utilise une estimation de la direction de la caméra.</string>
+	<key>Not in 2D mode: both eyes see the same flat picture.</key>
+	<string>Pas en mode 2D : les deux yeux voient la même image plate.</string>
+	<key>Not in 2D mode: no glow or edge fade. Brightness still applies.</key>
+	<string>Pas en mode 2D : ni halo ni fondu des bords. La luminosité s'applique toujours.</string>
+	<key>Not in 2D mode: one flat picture for both eyes. 3D comes back when 2D mode is off.</key>
+	<string>Pas en mode 2D : une seule image plate pour les deux yeux. La 3D revient lorsque le mode 2D est désactivé.</string>
+	<key>Not in 2D mode: the picture ends where its own pixels end, with no fade.</key>
+	<string>Pas en mode 2D : l'image s'arrête où ses propres pixels s'arrêtent, sans fondu.</string>
+	<key>Not in 2D mode: the picture is flat, with no depth between windows.</key>
+	<string>Pas en mode 2D : l'image est plate, sans profondeur entre les fenêtres.</string>
 	<key>Not in Steady mode.</key>
 	<string>Pas en mode Steady.</string>
 	<key>Not in Steady mode: both eyes see the same flat picture there, so eye distance comes back when Steady mode is off.</key>
 	<string>Pas en mode Steady : les deux yeux voient la même image plate, donc l'écart des yeux revient quand le mode Steady est désactivé.</string>
+	<key>Not in Steady mode: leave Steady mode first, then 2D mode can draw its own picture.</key>
+	<string>Pas en mode Steady : quittez d'abord le mode Steady, puis le mode 2D pourra dessiner sa propre image.</string>
 	<key>Not in Steady mode: the glasses hold one flat picture there, so 3D comes back when Steady mode is off.</key>
 	<string>Pas en mode Steady : les lunettes y maintiennent une image plate, donc la 3D revient quand le mode Steady est désactivé.</string>
 	<key>Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.</key>
@@ -564,6 +588,8 @@
 	<string>Pas encore essayé avec une manette sur un Mac. Elle déplace, redimensionne et recentre vos écrans ; elle ne clique pas à votre place.</string>
 	<key>Not tried yet</key>
 	<string>Pas encore essayé</string>
+	<key>Not used in 2D mode: the screens sit side by side in a row, each at its own width, so they never overlap.</key>
+	<string>Pas utilisé en mode 2D : les écrans sont côte à côte dans une rangée, chacun à sa propre largeur, pour qu'ils ne se recouvrent jamais.</string>
 	<key>Not used in Steady mode: the screens sit in a row on the glasses' flat picture.</key>
 	<string>Non utilisé en mode Steady : les écrans s'alignent en rangée sur l'image plate des lunettes.</string>
 	<key>Nothing is called “%@”.</key>
@@ -818,6 +844,10 @@
 	<string>Enregistre dans un fichier ce que Pocket XR sait de vos lunettes, à envoyer en cas de problème.</string>
 	<key>Save…</key>
 	<string>Enregistrer…</string>
+	<key>Scale</key>
+	<string>Échelle</string>
+	<key>Screen</key>
+	<string>Écran</string>
 	<key>Screen %lld</key>
 	<string>Écran %lld</string>
 	<key>Screen 1 is this Mac's own screen</key>
@@ -1024,6 +1054,8 @@
 	<string>Le pointeur se déplace sur l'écran que vous regardez, comme sur un pavé tactile dans l'air.</string>
 	<key>The same head tracking as the Aura. The 1S reported working on an M4 Pro Mac; the others not tried on a Mac yet.</key>
 	<string>Le même suivi de la tête que l'Aura. La 1S a été signalée comme fonctionnelle sur un Mac M4 Pro ; les autres n'ont pas encore été essayées sur un Mac.</string>
+	<key>The screen's format and resolution come from the Screens card above.</key>
+	<string>Le format et la résolution de l'écran viennent de la carte Écrans ci-dessus.</string>
 	<key>The screens hold their place as you turn your head.</key>
 	<string>Les écrans restent en place quand vous tournez la tête.</string>
 	<key>The shape of each floating screen: 16:9 (1920 x 1080), 16:10 (1920 x 1200), 24:9 (2880 x 1080) or 32:9 (3840 x 1080). A wider ratio shows more desktop at the same Size, with smaller text; raise Text size or Size to read it. Sharper text doubles the pixels. Takes effect when Pocket XR opens again. Readability keeps its own 16:9 shape.</key>
@@ -1318,6 +1350,8 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>x à droite, y vers le bas, z vers l'avant</string>
 	<key>x right, y up, z back</key>
 	<string>x à droite, y vers le haut, z vers l'arrière</string>
+	<key>×1.00 is the screen's own logical resolution: a 1920 x 1080 screen fills 1920 x 1080 of the glasses one to one. HiDPI is resampled to this size, so ×1.00 keeps its full height with the 2x buffer; ×2.00 uses the 2x buffer at its own size. Below 1.00 the screen is smaller; above it the screen is larger than the glasses, and turning the head shows its edges. Text size still changes the screen's logical size: at 125%, use ×1.25 to fill as before.</key>
+	<string>×1,00 correspond à la résolution logique propre de l'écran : un écran 1920 x 1080 remplit 1920 x 1080 des lunettes, pixel pour pixel. Le HiDPI est rééchantillonné à cette taille : ×1,00 conserve sa hauteur pleine avec le tampon 2x ; ×2,00 utilise le tampon 2x à sa taille réelle. En dessous de 1,00, l'écran est plus petit ; au-dessus, il est plus grand que les lunettes et tourner la tête montre ses bords. La taille du texte change toujours la taille logique de l'écran : à 125 %, utilisez ×1,25 pour remplir comme avant.</string>
 	<key>• Accessibility, for your phone's mouse and keys: %@</key>
 	<string>• Accessibilité, pour la souris et le clavier de votre téléphone : %@</string>
 	<key>• Screen &amp; System Audio Recording, for the picture and sound: %@</key>

@@ -32,6 +32,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
 
     private let device: MTLDevice
     private var renderer: Renderer?
+    /// 2D mode: the 2D rectangle renderer. Made with the 3D one; only used while 2D mode is on.
+    private var flatRenderer: FlatRenderer?
     private var window: GlassesWindow?
     private var displays: VirtualDisplays?
     private var captures = [DisplayCapture]()
@@ -107,6 +109,18 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private var trackingOptions = TrackingOptions(SpaceSettings())
     private var renderOptions = RenderOptions()
     private var framePeriod = 1.0 / 60
+    /// 2D mode's last drawn state: the layout's generation, the screens' frame counts, the head's yaw and pitch,
+    /// the Still lock and Head scroll. The display link asks shouldDraw before taking a drawable, so a still head
+    /// and a still picture draw nothing at all.
+    private var flatLayoutGeneration = 0
+    private var flatLastLayoutGeneration = -1
+    private var flatCaptureGenerations = [Int]()
+    private var flatLastLook = (yaw: 0.0, pitch: 0.0)
+    private var flatLastScroll = 0.0
+    private var flatLastHeld = false
+    private var flatLook = (yaw: 0.0, pitch: 0.0)
+    private var flatScroll = 0.0
+    private var flatHeld = true
     /// The screen count, shape and text sharpness the virtual displays were made with.
     private var madeScreens = 0
     private var madeSharper = false
@@ -183,7 +197,13 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             resize: { [weak self] by in
                 guard let self else { return }
                 var s = self.store.s
-                if self.state.steady { s.steadyZoom += by / 40 } else { s.widthDeg += by }
+                if self.state.steady {
+                    s.steadyZoom += by / 40
+                } else if s.flatView {
+                    s.flatScale += by / 40
+                } else {
+                    s.widthDeg += by
+                }
                 self.store.s = s.clamped
             })
         if Tour.opensByItself(tourSeen: store.s.tourSeen) {
@@ -279,8 +299,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         plog("glasses display: \"\(screen.localizedName)\" \(wide)x\(high), \(screen.maximumFramesPerSecond) Hz, at \(Int(screen.frame.minX)),\(Int(screen.frame.minY))" + (CGDisplayIsInMirrorSet(screen.displayID ?? 0) != 0 ? ", in a mirror set" : ""))
         ensureDisplays(glassesID: screen.displayID)
         if renderer == nil { renderer = Renderer(device: device, pixelFormat: .bgra8Unorm) }
+        if flatRenderer == nil { flatRenderer = FlatRenderer(device: device, pixelFormat: .bgra8Unorm) }
         let w = GlassesWindow(screen: screen, device: device)
         w.glassesView.onFrame = { [weak self] drawable in self?.frame(drawable) }
+        w.glassesView.shouldDraw = { [weak self] in self?.shouldDraw() ?? true }
         w.orderFrontRegardless()
         window = w
         captures.forEach { $0.leaveOut(windowNumber: w.windowNumber) }
@@ -404,7 +426,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             // to Steady mode was too much for the Aura (16 Nov 2026: it answered 5001 three times, then dropped off
             // USB altogether).
             let pending: SteadyPending = steadyPending
-            s.want3D = { Self.savedSettings().want3D && !pending.value }
+            s.want3D = {
+                let saved = Self.savedSettings()
+                return saved.want3D && !saved.flatView && !pending.value
+            }
             s.steadySixDof = { Self.savedSettings().steadySixDof }
             s.start()
             settings = s
@@ -587,6 +612,12 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     // MARK: settings
 
     private func settingsChanged(from old: SpaceSettings, to new: SpaceSettings) {
+        // Turning 2D mode on while Smooth Follow is the chosen tracking mode starts it on Body Anchor. After that the
+        // tracking mode is selectable in 2D mode as in the Space, and stays through a change of screen ratio.
+        if !old.flatView && new.flatView && new.trackingMode == .smoothFollow {
+            plog("2D mode: Smooth Follow switched to Body Anchor when 2D mode was turned on")
+            store.s.trackingMode = .bodyAnchor
+        }
         // Screens moved by hand belong to the layout they were moved in: another layout starts tidy. (A saved
         // arrangement brings its own moves with its layout, and those are kept.)
         if old.layout != new.layout, new.screensMoved, old.screenYawDeg == new.screenYawDeg, old.screenPitchDeg == new.screenPitchDeg {
@@ -607,6 +638,20 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             if new.want3D { state.stereoNote = nil }
             modeAskedAt = ProcessInfo.processInfo.systemUptime
             settings?.apply()
+        }
+        if old.flatView != new.flatView {
+            plog("2D mode: \(new.flatView ? "on" : "off")")
+            if new.flatView {
+                state.stereoNote = nil
+                // 2D mode draws one flat picture; Steady mode's canvas is another view, so it goes first.
+                if state.steady || steadyPending.value {
+                    steadyPending.value = false
+                    if state.steady { settings?.setSteady(false) }
+                }
+            }
+            settings?.apply()
+            if let screen = NSScreen.glasses { matchStereoMode(screen, why: "2D mode") }
+            updateMenu()
         }
         if displays != nil {
             let size = new.screenSize
@@ -672,9 +717,41 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         updateMenu()
     }
 
+    /// The glasses' picture in pixels, the size the 2D mode view maps its rectangles onto. Side by side (3D) is not
+    /// a Flat picture: Flat asks for 2D and uses the 1920 x 1080 reference until the display has changed.
+    private var glassesViewportPixels: (width: Int, height: Int) {
+        guard let screen = NSScreen.glasses else { return (1920, 1080) }
+        let w = Int((screen.frame.width * screen.backingScaleFactor).rounded())
+        let h = Int((screen.frame.height * screen.backingScaleFactor).rounded())
+        guard w > 0, h > 0, !GlassesOptics.isSideBySide(width: w, height: h) else { return (1920, 1080) }
+        return (w, h)
+    }
+
+    /// The 2D mode view's pixels a degree and the glasses' picture size, from the glasses' vertical field. One
+    /// function for the layout's effective width and the rectangles' positions, so they cannot disagree.
+    private func flatMetrics(fovYDeg: Double) -> (ppdX: Double, ppdY: Double, viewport: (width: Int, height: Int)) {
+        let v = glassesViewportPixels
+        let ppd = FlatLayout.pixelsPerDegree(fovYDeg: fovYDeg, viewportWidth: v.width, viewportHeight: v.height)
+        return (ppd.x, ppd.y, v)
+    }
+
+    /// A screen's logical size, in points: what macOS presents for it, before HiDPI. The floating screens come first,
+    /// the Mac's own screen last (2D mode uses the same order as panels).
+    private func flatLogicalSize(for index: Int) -> (width: Int, height: Int) {
+        if let displays, index >= 0, index < displays.screens.count {
+            return displays.size(of: displays.screens[index])
+        }
+        if let id = ownCaptureID {
+            let b = CGDisplayBounds(id)
+            if b.width >= 1, b.height >= 1 { return (Int(b.width), Int(b.height)) }
+        }
+        return store.s.screenSize
+    }
+
     /// Works out the screens' places and how a frame is drawn, from the settings and the glasses.
     private func recompute() {
         let s = store.s
+        flatLayoutGeneration &+= 1
         trackingOptions = TrackingOptions(s)
         // The shape macOS really gave each display (0.5.24), else the settings' while there are none.
         let floating: [Double] = displays.map { d in
@@ -687,6 +764,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         let own = ownAspect
         let aspects = OwnScreenPanel.aspects(floating: floating, own: own)
         var fov = GlassesOptics.fovYDeg(glasses: glasses)
+        // 2D mode is a picture of its own: while the glasses hold a Steady canvas, Steady has the view.
+        let flat = s.flatView && !state.steady
         if state.steady {
             // The glasses hold one flat picture themselves, the whole display as one wide canvas (seen on the Aura,
             // 16 Nov 2026: 3840x1080 in Ultrawide, and a left and right eye picture showed every screen twice). The
@@ -700,6 +779,49 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             let each = max(2, (hfov * 0.96 - gap * (n - 1)) / n * s.steadyZoom)
             placements = OwnScreenPanel.ownLast(
                 SpaceLayout.row(aspects: aspects, widthDeg: each, distance: SpaceLayout.defaultDistance, gapDeg: gap), hasOwn: own != nil)
+        } else if flat {
+            // 2D mode lays the screens side by side in a row, each at its own angular width (its own logical pixels
+            // at the 2D scale) with a clear gap between neighbours. The Mac's own screen has a different shape and
+            // width from the floating screens; using one width for every screen let the larger one overlap the other.
+            // SpaceLayout's 3D layouts (main + side, stacked, theater) are for the Space, not for this picture.
+            let metrics = flatMetrics(fovYDeg: fov)
+            let floatingSizes: [(width: Int, height: Int)] = displays.map { d in
+                d.screens.map { d.size(of: $0) }
+            } ?? []
+            var layoutSizes: [(width: Int, height: Int)] = []
+            if own != nil {
+                // The Mac's own screen comes first in the layout, on the left; its logical size is its bounds in
+                // points, before the 2x of a Retina display.
+                if let id = ownCaptureID {
+                    let b = CGDisplayBounds(id)
+                    layoutSizes.append(b.width >= 1 && b.height >= 1 ? (Int(b.width), Int(b.height)) : s.screenSize)
+                } else {
+                    layoutSizes.append(s.screenSize)
+                }
+            }
+            layoutSizes += floatingSizes.isEmpty ? Array(repeating: s.screenSize, count: max(s.screens, 1)) : floatingSizes
+            let layoutWidths = layoutSizes.map {
+                FlatLayout.widthDeg(logicalWidth: $0.width, scale: s.flatScale, ppdX: metrics.ppdX)
+            }
+            let layoutAspects = layoutSizes.map { Double($0.width) / Double(max($0.height, 1)) }
+            placements = OwnScreenPanel.ownLast(
+                FlatLayout.row(widthsDeg: layoutWidths, aspects: layoutAspects, distance: s.distance),
+                hasOwn: own != nil)
+            // Moved by hand: the whole Space turned about the head.
+            for i in placements.indices {
+                placements[i].yawDeg += s.offsetYawDeg + (i < s.screenYawDeg.count ? s.screenYawDeg[i] : 0)
+                placements[i].pitchDeg += s.offsetPitchDeg + (i < s.screenPitchDeg.count ? s.screenPitchDeg[i] : 0)
+            }
+            // The placements are floating screens first, the Mac's own last: give each the width and shape it is
+            // drawn at, so the pointer, the map and Recentre agree with the picture.
+            let finalSizes: [(width: Int, height: Int)] = own != nil && layoutSizes.count > 1
+                ? Array(layoutSizes.dropFirst()) + [layoutSizes[0]] : layoutSizes
+            for i in placements.indices where i < finalSizes.count {
+                let size = finalSizes[i]
+                placements[i].widthDeg = FlatLayout.widthDeg(logicalWidth: size.width, scale: s.flatScale, ppdX: metrics.ppdX)
+                placements[i].aspect = Double(size.width) / Double(max(size.height, 1))
+                placements[i].curve = 0
+            }
         } else {
             placements = OwnScreenPanel.ownLast(
                 SpaceLayout.arrange(layout: s.layout, aspects: aspects, widthDeg: s.widthDeg, distance: s.distance, curve: s.curve),
@@ -733,24 +855,72 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         o.fovYDeg = fov
         o.ipd = s.ipdMm / 1000
         o.brightness = s.brightness
-        o.glow = s.glow
+        o.glow = flat ? 0 : s.glow
         o.glowColor = s.glowColor.color
-        o.edgeFade = state.steady ? .off : s.edgeFade
-        o.mono = state.steady
-        o.focused = pointerScreen
-        o.windowDepth = s.windowDepth ? s.windowDepthAmount : 0
+        o.edgeFade = (state.steady || flat) ? .off : s.edgeFade
+        o.mono = state.steady || flat
+        o.focused = flat ? nil : pointerScreen
+        o.windowDepth = flat ? 0 : (s.windowDepth ? s.windowDepthAmount : 0)
+        o.flat = flat
+        o.flatScale = FlatLayout.clampedScale(s.flatScale)
         renderOptions = o
     }
 
     // MARK: drawing
+
+    /// Whether the display link should take a drawable and draw this refresh. Every other mode draws each refresh;
+    /// 2D mode draws only when the layout, a screen's picture, the head's look, the Still lock or Head scroll has
+    /// changed. The head pose is still run on every refresh, so the head is ready the moment it moves.
+    private func shouldDraw() -> Bool {
+        guard renderOptions.flat, !state.steady else { return true }
+        var changed = false
+        if flatLayoutGeneration != flatLastLayoutGeneration {
+            flatLastLayoutGeneration = flatLayoutGeneration
+            changed = true
+        }
+        var generations = captures.map { $0.generation }
+        if let ownCapture { generations.append(ownCapture.generation) }
+        if generations != flatCaptureGenerations {
+            flatCaptureGenerations = generations
+            changed = true
+        }
+        if let pose = headPose {
+            _ = pose.drawPose(now: ProcessInfo.processInfo.systemUptime, framePeriod: framePeriod, options: trackingOptions)
+            let look = pose.yawPitchDeg
+            let scroll = pose.scrollYawDeg
+            // With head tracking off the Still lock is not what holds the picture: the pose is always straight
+            // ahead, so it is always drawn at whole pixels.
+            let held = !store.s.headTracking || pose.held
+            if abs(look.yaw - flatLastLook.yaw) > 0.005 || abs(look.pitch - flatLastLook.pitch) > 0.005
+                || abs(scroll - flatLastScroll) > 0.001 || held != flatLastHeld {
+                flatLastLook = look
+                flatLastScroll = scroll
+                flatLastHeld = held
+                changed = true
+            }
+            flatLook = look
+            flatScroll = scroll
+            flatHeld = held
+        } else {
+            flatLook = (yaw: 0, pitch: 0)
+            flatScroll = 0
+            flatHeld = true
+        }
+        return changed
+    }
 
     private func frame(_ drawable: CAMetalDrawable) {
         guard let renderer, displays != nil else { return }
         framesDrawn += 1
         var head = Quat.identity
         var shown = placements
-        // In Steady mode the glasses hold the picture, so the app draws it fixed to the display.
-        if !state.steady, let pose = headPose {
+        // 2D mode's head pose was run in shouldDraw, the moment before: reuse its look and scroll rather than
+        // running the pose twice for one frame.
+        if renderOptions.flat {
+            if flatScroll != 0 {
+                for i in shown.indices { shown[i].yawDeg += flatScroll }
+            }
+        } else if !state.steady, let pose = headPose {
             head = pose.drawPose(now: ProcessInfo.processInfo.systemUptime, framePeriod: framePeriod, options: trackingOptions)
             let scroll = pose.scrollYawDeg
             if scroll != 0 {
@@ -784,6 +954,43 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             panels.append((p, c.texture))
         }
         let w = drawable.texture.width, h = drawable.texture.height
+        if renderOptions.flat, let flatRenderer {
+            if GlassesOptics.isSideBySide(width: w, height: h) {
+                // 2D mode is one picture for both eyes. The glasses are still side by side: the display mode is
+                // being changed. Black until it is 2D, rather than one flat picture split between the eyes.
+                flatRenderer.draw(drawable: drawable, sprites: [])
+                let shape = "\(w)x\(h) flat 2D waiting for the glasses to leave side by side"
+                if shape != drawnShape {
+                    drawnShape = shape
+                    plog("drawing: \(shape)")
+                }
+                return
+            }
+            let ppd = FlatLayout.pixelsPerDegree(fovYDeg: renderOptions.fovYDeg, viewportWidth: w, viewportHeight: h)
+            // shouldDraw ran the pose for this refresh and kept its look and Still lock.
+            let look = flatLook
+            let held = flatHeld
+            var sprites = [FlatSprite]()
+            sprites.reserveCapacity(panels.count)
+            for (i, panel) in panels.enumerated() {
+                guard let texture = panel.1 else { continue }
+                let logical = flatLogicalSize(for: i)
+                let rect = FlatLayout.rect(placementYawDeg: panel.0.yawDeg, placementPitchDeg: panel.0.pitchDeg,
+                                           headYawDeg: look.yaw, headPitchDeg: look.pitch,
+                                           logical: logical, scale: renderOptions.flatScale,
+                                           ppd: ppd, viewport: (w, h))
+                sprites.append(FlatSprite(texture: texture,
+                                          rect: SIMD4<Float>(Float(rect.x), Float(rect.y), Float(rect.z), Float(rect.w)),
+                                          brightness: Float(renderOptions.brightness), snap: held))
+            }
+            flatRenderer.draw(drawable: drawable, sprites: sprites)
+            let shape = "\(w)x\(h) flat 2D, \(sprites.count) screen(s), scale \(String(format: "%.2f", renderOptions.flatScale))"
+            if shape != drawnShape {
+                drawnShape = shape
+                plog("drawing: \(shape)")
+            }
+            return
+        }
         let sbs = !renderOptions.mono && GlassesOptics.isSideBySide(width: w, height: h)
         let shape = "\(w)x\(h) \(sbs ? "side by side, one picture for each eye" : "one picture for both eyes")"
         if shape != drawnShape {
@@ -826,6 +1033,23 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         if line != loggedModes {
             loggedModes = line
             plog(line)
+        }
+        if store.s.flatView {
+            // 2D mode draws one 1920 x 1080 picture. A side by side display would split it between the eyes; ask
+            // for a plain 2D mode instead, once.
+            guard let current, current.sideBySide, let i = StereoMode.pick2D(modes) else { return }
+            let target = modes[i].text
+            let now = ProcessInfo.processInfo.systemUptime
+            if let asked = stereoModeAsked, asked.mode == target, now - asked.at < 15 { return }
+            stereoModeAsked = (target, now)
+            var config: CGDisplayConfigRef?
+            var r = CGBeginDisplayConfiguration(&config)
+            if r == .success {
+                CGConfigureDisplayWithDisplayMode(config, id, list[i], nil)
+                r = CGCompleteDisplayConfiguration(config, .forAppOnly)
+            }
+            plog("flat 2D: the glasses are side by side; switching the display to \(target): \(r == .success ? "done" : "refused (\(r.rawValue))")")
+            return
         }
         let need = StereoMode.need(glassesStereo: settingsState.stereo, want3D: store.s.want3D, current: current, modes: modes)
         switch need {
@@ -1097,6 +1321,16 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             store.s = s.clamped
             return
         }
+        if s.flatView {
+            // 2D mode's only size is its scale; there is no distance or curve to change.
+            switch a {
+            case .bigger, .nearer: s.flatScale += 0.1
+            case .smaller, .further: s.flatScale -= 0.1
+            case .moreCurve, .lessCurve, .nextLayout: return
+            }
+            store.s = s.clamped
+            return
+        }
         switch a {
         case .bigger: s.widthDeg += 5
         case .smaller: s.widthDeg -= 5
@@ -1129,7 +1363,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         if n == 2 {
             recentre()
         } else if n == 3 {
-            if state.steadyAvailable && state.linkOpen {
+            if state.steadyAvailable && state.linkOpen && !store.s.flatView {
                 setSteady(!state.steady)
             } else {
                 var s = store.s
@@ -1143,6 +1377,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
 
     func setSteady(_ on: Bool) {
         guard let settings, state.steadyAvailable else { return }
+        // 2D mode and Steady mode are two different flat pictures: 2D mode has the view while it is on.
+        if on, store.s.flatView { return }
         plog("Steady mode: asked \(on ? "on" : "off")")
         modeAskedAt = ProcessInfo.processInfo.systemUptime
         // A choice made while Steady mode was waiting to come back on replaces that.
@@ -1623,8 +1859,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         menu.addItem(item(String(localized: "Hand tracking", comment: "Menu: hand tracking.") + shortcutHint("hands"), #selector(menuHands), on: state.handsRunning))
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Recentre", comment: "Menu: recentre the screens.") + shortcutHint("recentre"), #selector(menuRecentre)))
-        menu.addItem(item(String(localized: "Steady mode", comment: "Menu: Steady mode.") + shortcutHint("steady"), #selector(menuSteady), on: state.steady, enabled: state.steadyAvailable && state.linkOpen))
-        menu.addItem(item(String(localized: "3D side by side", comment: "Menu: 3D side by side.") + shortcutHint("depth"), #selector(menu3D), on: s.want3D))
+        menu.addItem(item(String(localized: "Steady mode", comment: "Menu: Steady mode.") + shortcutHint("steady"), #selector(menuSteady), on: state.steady, enabled: state.steadyAvailable && state.linkOpen && !s.flatView))
+        menu.addItem(item(String(localized: "3D side by side", comment: "Menu: 3D side by side.") + shortcutHint("depth"), #selector(menu3D), on: s.want3D && !s.flatView, enabled: !s.flatView))
+        menu.addItem(item(String(localized: "2D mode", comment: "Menu: flat 2D view."), #selector(menuFlat), on: s.flatView, enabled: state.virtualScreens > 0))
         menu.addItem(.separator())
 
         let layout = NSMenuItem(title: String(localized: "Layout", comment: "Menu: layout submenu."), action: nil, keyEquivalent: "")
@@ -1636,6 +1873,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             layoutMenu.addItem(i)
         }
         layout.submenu = layoutMenu
+        layout.isEnabled = !s.flatView
         menu.addItem(layout)
         menu.addItem(item(String(localized: "Bigger", comment: "Menu: bigger screens.") + shortcutHint("bigger"), #selector(menuBigger)))
         menu.addItem(item(String(localized: "Smaller", comment: "Menu: smaller screens.") + shortcutHint("smaller"), #selector(menuSmaller)))
@@ -1697,6 +1935,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     }
     @objc private func menuSteady() { setSteady(!state.steady) }
     @objc private func menu3D() { store.s.want3D.toggle() }
+    @objc private func menuFlat() { store.s.flatView.toggle() }
     @objc private func menuBigger() { adjust(.bigger) }
     @objc private func menuSmaller() { adjust(.smaller) }
     @objc private func menuNearer() { adjust(.nearer) }
@@ -1749,12 +1988,14 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
                     parts.append(String(localized: "allow Screen Recording to see your screens", comment: "Menu status: Screen Recording is needed."))
                 } else if state.steady {
                     parts.append(String(localized: "Steady mode", comment: "Menu status: Steady mode is on."))
+                } else if store.s.flatView {
+                    parts.append(String(localized: "2D mode", comment: "Menu status: 2D mode is on."))
                 } else if state.trackingOn {
                     parts.append(String(localized: "head tracking on", comment: "Menu status: head tracking is on."))
                 } else if headPose != nil {
                     parts.append(String(localized: "head tracking starting", comment: "Menu status: head tracking is starting."))
                 }
-                if state.stereo && !state.steady { parts.append("3D") }
+                if state.stereo && !state.steady && !store.s.flatView { parts.append("3D") }
                 parts.append("\(Int(state.fps.rounded())) fps")
             }
             if state.busy { parts.append(String(localized: "changing settings…", comment: "Menu status: the glasses' settings are changing.")) }

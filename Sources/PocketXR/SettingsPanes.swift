@@ -16,8 +16,9 @@ struct SettingsSpacePane: View {
         SettingsPaneScaffold(.space) {
             SettingsSpacePreview(store: store, state: state).settingsArrive(1)
             screensCard.settingsArrive(2)
-            shapeCard.settingsArrive(3)
-            SettingsPresetsCard(store: store).settingsArrive(4)
+            flatCard.settingsArrive(3)
+            shapeCard.settingsArrive(4)
+            SettingsPresetsCard(store: store).settingsArrive(5)
         }
     }
 
@@ -59,9 +60,13 @@ struct SettingsSpacePane: View {
                 ) { layout in
                     SpaceLayoutText.title(layout, count: count)
                 }
+                .disabled(store.s.flatView)
+                .opacity(store.s.flatView ? 0.4 : 1)
             }
             if state.steady {
                 SettingsNote(SettingsPanesText.steadyLayout)
+            } else if store.s.flatView {
+                SettingsNote(String(localized: "Not used in 2D mode: the screens sit side by side in a row, each at its own width, so they never overlap.", comment: "Settings > Space: layout is not used in 2D mode."))
             }
             SettingsDivider()
             SettingsToggleRow(
@@ -126,9 +131,31 @@ struct SettingsSpacePane: View {
         )
     }
 
+    /// 2D mode: one picture for both eyes, each screen its own resolution, a rectangle placed by the head, and no
+    /// 3D, curve, glow or edge fade. Its screen size (the 2D scale) is in Size and shape, with the other sizes.
+    private var flatCard: some View {
+        SettingsCard(String(localized: "2D mode", comment: "Settings > Space: 2D mode card title.")) {
+            SettingsToggleRow(
+                String(localized: "2D mode", comment: "Settings > Space: 2D mode switch."),
+                note: String(localized: "Draws each screen as a flat 2D picture at its own pixels. Body Anchor, Smooth Follow and Head scroll work as in the Space. No 3D, curve, glow or edge fade. The screens keep the format and resolution they already have.", comment: "Settings > Space: what 2D mode does."),
+                isOn: $store.s.flatView,
+                enabled: !state.steady
+            )
+            if state.steady {
+                SettingsNote(String(localized: "Not in Steady mode: leave Steady mode first, then 2D mode can draw its own picture.", comment: "Settings > Space: 2D mode waits for Steady mode to end."))
+            }
+        }
+    }
+
     private var shapeCard: some View {
         SettingsCard(String(localized: "Size and shape", comment: "Settings > Space: size and shape card title.")) {
-            if state.steady { steadyShape } else { shape }
+            if state.steady {
+                steadyShape
+            } else if store.s.flatView {
+                flatShape
+            } else {
+                shape
+            }
             SettingsDivider()
             SettingsRow(
                 String(localized: "Recentre", comment: "Settings > Space: recentre row and button."),
@@ -162,6 +189,30 @@ struct SettingsSpacePane: View {
             step: 0.1,
             valueText: String(format: "%.1f°", store.s.steadyGapDeg)
         )
+    }
+
+    /// 2D mode: the screen's size is its own resolution times the 2D scale, not an angular width or a distance.
+    @ViewBuilder private var flatShape: some View {
+        SettingsNote(String(localized: "2D mode uses the screen's own resolution times the 2D scale. Size, Distance and Curve are not used while it is on.", comment: "Settings > Space: what is used and not used in 2D mode."))
+        SettingsDivider()
+        SettingsSliderRow(
+            String(localized: "2D scale", comment: "Settings > Space: size of a screen in 2D mode."),
+            value: $store.s.flatScale,
+            range: SpaceSettings.flatScaleRange,
+            step: 0.05,
+            valueText: String(format: "×%.2f", store.s.flatScale),
+            enabled: !state.steady
+        )
+        SettingsNote(String(localized: "×1.00 is the screen's own logical resolution: a 1920 x 1080 screen fills 1920 x 1080 of the glasses one to one. HiDPI is resampled to this size, so ×1.00 keeps its full height with the 2x buffer; ×2.00 uses the 2x buffer at its own size. Below 1.00 the screen is smaller; above it the screen is larger than the glasses, and turning the head shows its edges. Text size still changes the screen's logical size: at 125%, use ×1.25 to fill as before.", comment: "Settings > Space: what the 2D scale means."))
+        SettingsDivider()
+        SettingsRow(
+            String(localized: "Screen", comment: "Settings > Space: the screen's size in 2D mode."),
+            note: String(localized: "The screen's format and resolution come from the Screens card above.", comment: "Settings > Space: where a 2D screen's size comes from.")
+        ) {
+            Text("\(store.s.screenSize.width) × \(store.s.screenSize.height)")
+                .font(Font.system(size: 14, weight: .regular).monospacedDigit())
+                .foregroundColor(Color.lookInk2)
+        }
     }
 
     @ViewBuilder private var shape: some View {
@@ -404,6 +455,9 @@ struct SettingsPicturePane: View {
     }
 
     private var depthNote: String {
+        if store.s.flatView {
+            return String(localized: "2D mode draws one picture for both eyes.", comment: "Settings > Picture: 2D mode uses one picture.")
+        }
         if state.glassesName == nil {
             return String(localized: "Each eye gets its own picture, so the screens sit at a depth.", comment: "Settings > Picture: 3D explanation with no glasses.")
         }
@@ -425,12 +479,15 @@ struct SettingsPicturePane: View {
                     SettingsToggle(
                         isOn: $store.s.want3D,
                         label: String(localized: "3D side by side", comment: "Settings > Picture: 3D switch accessibility label."),
-                        enabled: !state.steady
+                        enabled: !state.steady && !store.s.flatView
                     )
                 }
             }
             if state.steady {
                 SettingsNote(SettingsPanesText.steady3D)
+            }
+            if store.s.flatView {
+                SettingsNote(String(localized: "Not in 2D mode: one flat picture for both eyes. 3D comes back when 2D mode is off.", comment: "Settings > Picture: 3D is not used in 2D mode."))
             }
             if let note = state.stereoNote {
                 SettingsNote(note, warn: true)
@@ -442,23 +499,27 @@ struct SettingsPicturePane: View {
                 range: SpaceSettings.ipdRange,
                 step: 0.5,
                 valueText: SettingsFormat.millimetres(store.s.ipdMm),
-                enabled: !state.steady
+                enabled: !state.steady && !store.s.flatView
             )
             if state.steady {
                 SettingsNote(SettingsPanesText.steadyEyes)
+            } else if store.s.flatView {
+                SettingsNote(String(localized: "Not in 2D mode: both eyes see the same flat picture.", comment: "Settings > Picture: eye distance is not used in 2D mode."))
             }
             SettingsDivider()
             SettingsRow(
                 String(localized: "Depth between windows", comment: "Settings > Picture: depth between windows switch."),
-                note: SettingsPanesText.windowDepth
+                note: store.s.flatView
+                    ? String(localized: "Not in 2D mode: the picture is flat, with no depth between windows.", comment: "Settings > Picture: depth between windows is not used in 2D mode.")
+                    : SettingsPanesText.windowDepth
             ) {
                 SettingsToggle(
                     isOn: $store.s.windowDepth,
                     label: String(localized: "Depth between windows", comment: "Settings > Picture: depth between windows accessibility label."),
-                    enabled: !state.steady
+                    enabled: !state.steady && !store.s.flatView
                 )
             }
-            if store.s.windowDepth {
+            if store.s.windowDepth && !store.s.flatView {
                 SettingsDivider()
                 SettingsSliderRow(
                     String(localized: "How much depth", comment: "Settings > Picture: strength of the depth between windows."),
@@ -487,7 +548,8 @@ struct SettingsPicturePane: View {
                 value: $store.s.glow,
                 range: 0.0...1.0,
                 step: 0.05,
-                valueText: SettingsFormat.glow(store.s.glow)
+                valueText: SettingsFormat.glow(store.s.glow),
+                enabled: !store.s.flatView
             )
             SettingsDivider()
             SettingsRow(
@@ -496,10 +558,14 @@ struct SettingsPicturePane: View {
             ) {
                 SettingsGlowSwatches(selection: $store.s.glowColor)
             }
+            .disabled(store.s.flatView)
+            .opacity(store.s.flatView ? 0.4 : 1)
             SettingsDivider()
             SettingsRow(
                 String(localized: "Edge fade", comment: "Settings > Picture: fade at the edges of the view."),
-                note: state.steady ? SettingsPanesText.edgeFadeSteady : SettingsPanesText.edgeFade
+                note: store.s.flatView
+                    ? String(localized: "Not in 2D mode: the picture ends where its own pixels end, with no fade.", comment: "Settings > Picture: edge fade is not used in 2D mode.")
+                    : (state.steady ? SettingsPanesText.edgeFadeSteady : SettingsPanesText.edgeFade)
             ) {
                 SettingsSegmented(
                     selection: $store.s.edgeFade,
@@ -508,8 +574,11 @@ struct SettingsPicturePane: View {
                 ) { fade in
                     fade.localizedTitle
                 }
-                .disabled(state.steady)
-                .opacity(state.steady ? 0.4 : 1)
+                .disabled(state.steady || store.s.flatView)
+                .opacity((state.steady || store.s.flatView) ? 0.4 : 1)
+            }
+            if store.s.flatView {
+                SettingsNote(String(localized: "Not in 2D mode: no glow or edge fade. Brightness still applies.", comment: "Settings > Picture: 2D mode has no glow or edge fade."))
             }
         }
     }

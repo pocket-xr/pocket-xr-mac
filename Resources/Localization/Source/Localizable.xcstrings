@@ -371,6 +371,91 @@
         }
       }
     },
+    "2D mode": {
+      "comment": "Menu, control panel and Settings: the 2D mode view.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2D mode"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode 2D"
+          }
+        }
+      }
+    },
+    "2D mode draws each screen as a flat picture at its own pixels. Head tracking works as in the Space. Size is the screen's own resolution times this scale.": {
+      "comment": "Control panel: explanation while 2D mode is on.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2D mode draws each screen as a flat picture at its own pixels. Head tracking works as in the Space. Size is the screen's own resolution times this scale."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mode 2D dessine chaque écran comme une image plate à ses propres pixels. Le suivi de tête fonctionne comme dans l'Espace. La taille correspond à la résolution propre de l'écran multipliée par cette échelle."
+          }
+        }
+      }
+    },
+    "2D mode draws one picture for both eyes.": {
+      "comment": "Settings > Picture: 2D mode uses one picture.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2D mode draws one picture for both eyes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mode 2D dessine une seule image pour les deux yeux."
+          }
+        }
+      }
+    },
+    "2D mode uses the screen's own resolution times the 2D scale. Size, Distance and Curve are not used while it is on.": {
+      "comment": "Settings > Space: what is used and not used in 2D mode.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2D mode uses the screen's own resolution times the 2D scale. Size, Distance and Curve are not used while it is on."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mode 2D utilise la résolution propre de l'écran multipliée par l'échelle 2D. Taille, Distance et Courbure ne sont pas utilisées tant qu'il est actif."
+          }
+        }
+      }
+    },
+    "2D scale": {
+      "comment": "Settings > Space: size of a screen in 2D mode.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2D scale"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échelle 2D"
+          }
+        }
+      }
+    },
     "3D": {
       "comment": "Settings > Picture: 3D card title.",
       "localizations": {
@@ -2033,6 +2118,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lissage de l'affichage"
+          }
+        }
+      }
+    },
+    "Draws each screen as a flat 2D picture at its own pixels. Body Anchor, Smooth Follow and Head scroll work as in the Space. No 3D, curve, glow or edge fade. The screens keep the format and resolution they already have.": {
+      "comment": "Settings > Space: what 2D mode does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draws each screen as a flat 2D picture at its own pixels. Body Anchor, Smooth Follow and Head scroll work as in the Space. No 3D, curve, glow or edge fade. The screens keep the format and resolution they already have."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dessine chaque écran comme une image 2D plate à ses propres pixels. L'Ancrage au corps, le Suivi fluide et le défilement par la tête fonctionnent comme dans l'Espace. Sans 3D, courbure, halo ni fondu des bords. Les écrans gardent le format et la résolution qu'ils ont déjà."
           }
         }
       }
@@ -4638,6 +4740,91 @@
         }
       }
     },
+    "Not in 2D mode: both eyes see the same flat picture.": {
+      "comment": "Settings > Picture: eye distance is not used in 2D mode.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not in 2D mode: both eyes see the same flat picture."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas en mode 2D : les deux yeux voient la même image plate."
+          }
+        }
+      }
+    },
+    "Not in 2D mode: no glow or edge fade. Brightness still applies.": {
+      "comment": "Settings > Picture: 2D mode has no glow or edge fade.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not in 2D mode: no glow or edge fade. Brightness still applies."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas en mode 2D : ni halo ni fondu des bords. La luminosité s'applique toujours."
+          }
+        }
+      }
+    },
+    "Not in 2D mode: one flat picture for both eyes. 3D comes back when 2D mode is off.": {
+      "comment": "Settings > Picture: 3D is not used in 2D mode.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not in 2D mode: one flat picture for both eyes. 3D comes back when 2D mode is off."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas en mode 2D : une seule image plate pour les deux yeux. La 3D revient lorsque le mode 2D est désactivé."
+          }
+        }
+      }
+    },
+    "Not in 2D mode: the picture ends where its own pixels end, with no fade.": {
+      "comment": "Settings > Picture: edge fade is not used in 2D mode.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not in 2D mode: the picture ends where its own pixels end, with no fade."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas en mode 2D : l'image s'arrête où ses propres pixels s'arrêtent, sans fondu."
+          }
+        }
+      }
+    },
+    "Not in 2D mode: the picture is flat, with no depth between windows.": {
+      "comment": "Settings > Picture: depth between windows is not used in 2D mode.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not in 2D mode: the picture is flat, with no depth between windows."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas en mode 2D : l'image est plate, sans profondeur entre les fenêtres."
+          }
+        }
+      }
+    },
     "Not in Steady mode.": {
       "comment": "Settings: a control is not used in Steady mode.",
       "localizations": {
@@ -4668,6 +4855,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas en mode Steady : les deux yeux voient la même image plate, donc l'écart des yeux revient quand le mode Steady est désactivé."
+          }
+        }
+      }
+    },
+    "Not in Steady mode: leave Steady mode first, then 2D mode can draw its own picture.": {
+      "comment": "Settings > Space: 2D mode waits for Steady mode to end.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not in Steady mode: leave Steady mode first, then 2D mode can draw its own picture."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas en mode Steady : quittez d'abord le mode Steady, puis le mode 2D pourra dessiner sa propre image."
           }
         }
       }
@@ -4821,6 +5025,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas encore essayé"
+          }
+        }
+      }
+    },
+    "Not used in 2D mode: the screens sit side by side in a row, each at its own width, so they never overlap.": {
+      "comment": "Settings > Space: layout is not used in 2D mode.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not used in 2D mode: the screens sit side by side in a row, each at its own width, so they never overlap."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas utilisé en mode 2D : les écrans sont côte à côte dans une rangée, chacun à sa propre largeur, pour qu'ils ne se recouvrent jamais."
           }
         }
       }
@@ -6984,6 +7205,40 @@
         }
       }
     },
+    "Scale": {
+      "comment": "Control panel: Flat 2D scale slider.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scale"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échelle"
+          }
+        }
+      }
+    },
+    "Screen": {
+      "comment": "Settings > Space: the screen's size in Flat 2D.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écran"
+          }
+        }
+      }
+    },
     "Screen %lld": {
       "comment": "Control panel: a floating screen by number.",
       "localizations": {
@@ -8731,6 +8986,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le même suivi de la tête que l'Aura. La 1S a été signalée comme fonctionnelle sur un Mac M4 Pro ; les autres n'ont pas encore été essayées sur un Mac."
+          }
+        }
+      }
+    },
+    "The screen's format and resolution come from the Screens card above.": {
+      "comment": "Settings > Space: where a 2D screen's size comes from.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The screen's format and resolution come from the Screens card above."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le format et la résolution de l'écran viennent de la carte Écrans ci-dessus."
           }
         }
       }
@@ -11243,6 +11515,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "x à droite, y vers le haut, z vers l'arrière"
+          }
+        }
+      }
+    },
+    "×1.00 is the screen's own logical resolution: a 1920 x 1080 screen fills 1920 x 1080 of the glasses one to one. HiDPI is resampled to this size, so ×1.00 keeps its full height with the 2x buffer; ×2.00 uses the 2x buffer at its own size. Below 1.00 the screen is smaller; above it the screen is larger than the glasses, and turning the head shows its edges. Text size still changes the screen's logical size: at 125%, use ×1.25 to fill as before.": {
+      "comment": "Settings > Space: what the 2D scale means.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×1.00 is the screen's own logical resolution: a 1920 x 1080 screen fills 1920 x 1080 of the glasses one to one. HiDPI is resampled to this size, so ×1.00 keeps its full height with the 2x buffer; ×2.00 uses the 2x buffer at its own size. Below 1.00 the screen is smaller; above it the screen is larger than the glasses, and turning the head shows its edges. Text size still changes the screen's logical size: at 125%, use ×1.25 to fill as before."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×1,00 correspond à la résolution logique propre de l'écran : un écran 1920 x 1080 remplit 1920 x 1080 des lunettes, pixel pour pixel. Le HiDPI est rééchantillonné à cette taille : ×1,00 conserve sa hauteur pleine avec le tampon 2x ; ×2,00 utilise le tampon 2x à sa taille réelle. En dessous de 1,00, l'écran est plus petit ; au-dessus, il est plus grand que les lunettes et tourner la tête montre ses bords. La taille du texte change toujours la taille logique de l'écran : à 125 %, utilisez ×1,25 pour remplir comme avant."
           }
         }
       }

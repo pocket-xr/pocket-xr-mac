@@ -40,6 +40,16 @@
 	<string>1 hand</string>
 	<key>2 hands</key>
 	<string>2 hands</string>
+	<key>2D mode</key>
+	<string>2D mode</string>
+	<key>2D mode draws each screen as a flat picture at its own pixels. Head tracking works as in the Space. Size is the screen's own resolution times this scale.</key>
+	<string>2D mode draws each screen as a flat picture at its own pixels. Head tracking works as in the Space. Size is the screen's own resolution times this scale.</string>
+	<key>2D mode draws one picture for both eyes.</key>
+	<string>2D mode draws one picture for both eyes.</string>
+	<key>2D mode uses the screen's own resolution times the 2D scale. Size, Distance and Curve are not used while it is on.</key>
+	<string>2D mode uses the screen's own resolution times the 2D scale. Size, Distance and Curve are not used while it is on.</string>
+	<key>2D scale</key>
+	<string>2D scale</string>
 	<key>3D</key>
 	<string>3D</string>
 	<key>3D and Steady mode</key>
@@ -236,6 +246,8 @@
 	<string>Drags. Keep the pinch and turn your head; let go to drop.</string>
 	<key>Draw smoothing</key>
 	<string>Draw smoothing</string>
+	<key>Draws each screen as a flat 2D picture at its own pixels. Body Anchor, Smooth Follow and Head scroll work as in the Space. No 3D, curve, glow or edge fade. The screens keep the format and resolution they already have.</key>
+	<string>Draws each screen as a flat 2D picture at its own pixels. Body Anchor, Smooth Follow and Head scroll work as in the Space. No 3D, curve, glow or edge fade. The screens keep the format and resolution they already have.</string>
 	<key>Drift</key>
 	<string>Drift</string>
 	<key>Each eye gets its own picture, so screens sit at real depth.</key>
@@ -542,10 +554,22 @@
 	<string>Not allowed yet. Pocket XR needs it to show your screens in the glasses.</string>
 	<key>Not calibrated. The aim uses an estimate of where the camera points.</key>
 	<string>Not calibrated. The aim uses an estimate of where the camera points.</string>
+	<key>Not in 2D mode: both eyes see the same flat picture.</key>
+	<string>Not in 2D mode: both eyes see the same flat picture.</string>
+	<key>Not in 2D mode: no glow or edge fade. Brightness still applies.</key>
+	<string>Not in 2D mode: no glow or edge fade. Brightness still applies.</string>
+	<key>Not in 2D mode: one flat picture for both eyes. 3D comes back when 2D mode is off.</key>
+	<string>Not in 2D mode: one flat picture for both eyes. 3D comes back when 2D mode is off.</string>
+	<key>Not in 2D mode: the picture ends where its own pixels end, with no fade.</key>
+	<string>Not in 2D mode: the picture ends where its own pixels end, with no fade.</string>
+	<key>Not in 2D mode: the picture is flat, with no depth between windows.</key>
+	<string>Not in 2D mode: the picture is flat, with no depth between windows.</string>
 	<key>Not in Steady mode.</key>
 	<string>Not in Steady mode.</string>
 	<key>Not in Steady mode: both eyes see the same flat picture there, so eye distance comes back when Steady mode is off.</key>
 	<string>Not in Steady mode: both eyes see the same flat picture there, so eye distance comes back when Steady mode is off.</string>
+	<key>Not in Steady mode: leave Steady mode first, then 2D mode can draw its own picture.</key>
+	<string>Not in Steady mode: leave Steady mode first, then 2D mode can draw its own picture.</string>
 	<key>Not in Steady mode: the glasses hold one flat picture there, so 3D comes back when Steady mode is off.</key>
 	<string>Not in Steady mode: the glasses hold one flat picture there, so 3D comes back when Steady mode is off.</string>
 	<key>Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.</key>
@@ -564,6 +588,8 @@
 	<string>Not tried with a controller on a Mac yet. It moves, resizes and recentres your screens; it does not click for you.</string>
 	<key>Not tried yet</key>
 	<string>Not tried yet</string>
+	<key>Not used in 2D mode: the screens sit side by side in a row, each at its own width, so they never overlap.</key>
+	<string>Not used in 2D mode: the screens sit side by side in a row, each at its own width, so they never overlap.</string>
 	<key>Not used in Steady mode: the screens sit in a row on the glasses' flat picture.</key>
 	<string>Not used in Steady mode: the screens sit in a row on the glasses' flat picture.</string>
 	<key>Nothing is called “%@”.</key>
@@ -818,6 +844,10 @@
 	<string>Saves what Pocket XR knows about your glasses to a file, to send when something is wrong.</string>
 	<key>Save…</key>
 	<string>Save…</string>
+	<key>Scale</key>
+	<string>Scale</string>
+	<key>Screen</key>
+	<string>Screen</string>
 	<key>Screen %lld</key>
 	<string>Screen %lld</string>
 	<key>Screen 1 is this Mac's own screen</key>
@@ -1024,6 +1054,8 @@
 	<string>The pointer moves over the screen you are looking at, as on a trackpad in the air.</string>
 	<key>The same head tracking as the Aura. The 1S reported working on an M4 Pro Mac; the others not tried on a Mac yet.</key>
 	<string>The same head tracking as the Aura. The 1S reported working on an M4 Pro Mac; the others not tried on a Mac yet.</string>
+	<key>The screen's format and resolution come from the Screens card above.</key>
+	<string>The screen's format and resolution come from the Screens card above.</string>
 	<key>The screens hold their place as you turn your head.</key>
 	<string>The screens hold their place as you turn your head.</string>
 	<key>The shape of each floating screen: 16:9 (1920 x 1080), 16:10 (1920 x 1200), 24:9 (2880 x 1080) or 32:9 (3840 x 1080). A wider ratio shows more desktop at the same Size, with smaller text; raise Text size or Size to read it. Sharper text doubles the pixels. Takes effect when Pocket XR opens again. Readability keeps its own 16:9 shape.</key>
@@ -1318,6 +1350,8 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>x right, y down, z front</string>
 	<key>x right, y up, z back</key>
 	<string>x right, y up, z back</string>
+	<key>×1.00 is the screen's own logical resolution: a 1920 x 1080 screen fills 1920 x 1080 of the glasses one to one. HiDPI is resampled to this size, so ×1.00 keeps its full height with the 2x buffer; ×2.00 uses the 2x buffer at its own size. Below 1.00 the screen is smaller; above it the screen is larger than the glasses, and turning the head shows its edges. Text size still changes the screen's logical size: at 125%, use ×1.25 to fill as before.</key>
+	<string>×1.00 is the screen's own logical resolution: a 1920 x 1080 screen fills 1920 x 1080 of the glasses one to one. HiDPI is resampled to this size, so ×1.00 keeps its full height with the 2x buffer; ×2.00 uses the 2x buffer at its own size. Below 1.00 the screen is smaller; above it the screen is larger than the glasses, and turning the head shows its edges. Text size still changes the screen's logical size: at 125%, use ×1.25 to fill as before.</string>
 	<key>• Accessibility, for your phone's mouse and keys: %@</key>
 	<string>• Accessibility, for your phone's mouse and keys: %@</string>
 	<key>• Screen &amp; System Audio Recording, for the picture and sound: %@</key>

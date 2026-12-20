@@ -30,6 +30,25 @@ enum SettingsRender {
                 written.append(url)
             }
         }
+        // 2D mode: the 2D scale is in Size and shape, 3D and Steady rest, and Smooth Follow is Body Anchor
+        // (settings-space-2d.png, settings-picture-2d.png, settings-tracking-2d.png).
+        let flatStore = SettingsStore(defaults: nil)
+        var flat: SpaceSettings = flatStore.s
+        flat.flatView = true
+        flat.screens = 1
+        flat.screenRatio = .ratio24x9
+        flat.sharperText = true
+        flatStore.s = flat
+        let flatState: AppState = sampleState()
+        flatState.steady = false
+        flatState.stereo = false
+        flatState.statusLine = "XREAL Aura · \(String(localized: "2D mode", comment: "Render sample: 2D mode is on."))"
+        for pane in [SettingsPane.space, .picture, .tracking] {
+            let url: URL = folder.appendingPathComponent("settings-\(pane.rawValue)-2d.png")
+            if render(pane, store: flatStore, state: flatState, actions: actions, to: url) {
+                written.append(url)
+            }
+        }
         // Glasses plugged in before their settings link opens: Steady mode rests with a note
         // (settings-glasses-nolink.png).
         let noLink: AppState = sampleState()

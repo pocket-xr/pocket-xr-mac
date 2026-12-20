@@ -219,6 +219,14 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     /// mirroring would show, so it can be read in the glasses without moving apps over. Off by default. Asked for by a
     /// far-sighted Reddit user with an XREAL Aura on a MacBook Pro (2 Dec 2026). Takes effect at once.
     public var ownScreenInGlasses = false
+    /// 2D mode: each screen a flat rectangle in the glasses' picture, at its own logical pixels and pinned in space
+    /// by its yaw and pitch, with head tracking as usual. No 3D, projection, curve, glow or edge fade. Off by default;
+    /// the 3D view is unchanged when it is off. Takes effect at once (the virtual displays keep their size).
+    public var flatView = false
+    /// 2D mode: a screen's size as a multiple of its logical resolution (FlatLayout.minScale ... maxScale). 1 draws
+    /// a 1920 x 1080 screen across 1920 x 1080 glasses pixels; 0.5 is half, 2 is twice. HiDPI is resampled to this
+    /// logical size, so 1 is its full logical height, not its 2x buffer.
+    public var flatScale = 1.0
 
     // The picture
     /// 3D side by side: each eye its own picture.
@@ -306,6 +314,7 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     public static let widthRange = 15.0...100.0
     public static let distanceRange = 0.5...6.0
     public static let curveRange = 0.0...2.5
+    public static let flatScaleRange = FlatLayout.minScale...FlatLayout.maxScale
     public static let ipdRange = 54.0...74.0
     public static let brightnessRange = 0.3...1.0
     public static let delayRange = 0.0...40.0
@@ -445,6 +454,7 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         s.widthDeg = min(max(s.widthDeg, Self.widthRange.lowerBound), Self.widthRange.upperBound)
         s.distance = min(max(s.distance, Self.distanceRange.lowerBound), Self.distanceRange.upperBound)
         s.curve = min(max(s.curve, Self.curveRange.lowerBound), Self.curveRange.upperBound)
+        s.flatScale = min(max(s.flatScale.isFinite ? s.flatScale : 1, Self.flatScaleRange.lowerBound), Self.flatScaleRange.upperBound)
         s.ipdMm = min(max(s.ipdMm, Self.ipdRange.lowerBound), Self.ipdRange.upperBound)
         s.windowDepthAmount = min(max(s.windowDepthAmount, WindowDepth.amountRange.lowerBound), WindowDepth.amountRange.upperBound)
         s.glow = min(max(s.glow, 0), 1)
@@ -531,6 +541,8 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         readability = try c.decodeIfPresent(Bool.self, forKey: .readability) ?? d.readability
         readabilityBefore = try c.decodeIfPresent(ReadabilityBefore.self, forKey: .readabilityBefore) ?? d.readabilityBefore
         ownScreenInGlasses = try c.decodeIfPresent(Bool.self, forKey: .ownScreenInGlasses) ?? d.ownScreenInGlasses
+        flatView = try c.decodeIfPresent(Bool.self, forKey: .flatView) ?? d.flatView
+        flatScale = try c.decodeIfPresent(Double.self, forKey: .flatScale) ?? d.flatScale
         screenYawDeg = try c.decodeIfPresent([Double].self, forKey: .screenYawDeg) ?? d.screenYawDeg
         screenPitchDeg = try c.decodeIfPresent([Double].self, forKey: .screenPitchDeg) ?? d.screenPitchDeg
     }
