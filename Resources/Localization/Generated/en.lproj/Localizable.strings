@@ -1268,6 +1268,8 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>head tracking starting</string>
 	<key>key %lld</key>
 	<string>key %lld</string>
+	<key>key.space</key>
+	<string>Space</string>
 	<key>launcher.controlPanel</key>
 	<string>launcher.controlPanel</string>
 	<key>launcher.otherComputer</key>

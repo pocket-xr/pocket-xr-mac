@@ -15,6 +15,12 @@
             "state" : "translated",
             "value" : "Pocket XR"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pocket XR"
+          }
         }
       }
     },
@@ -31,6 +37,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pocket XR observe vos mains à travers la caméra de vos lunettes, pour déplacer le pointeur et cliquer quand vous pincez. L’image reste sur votre Mac."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pocket XR 會透過眼鏡的攝影機觀察你的手，用來移動指標，並在你捏合時點按。畫面只會留在你的 Mac 上。"
           }
         }
       }
@@ -49,6 +61,12 @@
             "state" : "translated",
             "value" : "Pocket XR est un logiciel libre placé sous licence GNU GPL 3.0."
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pocket XR 是採用 GNU GPL 3.0 授權的自由軟體。"
+          }
         }
       }
     },
@@ -65,6 +83,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pocket XR lit le suivi de tête de vos lunettes par leur câble USB, que macOS considère comme un réseau local, et trouve votre PC pour les écrans PC."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pocket XR 會透過眼鏡的 USB 連接線讀取頭部追蹤資料（macOS 將它視為區域網路），並尋找你的電腦來顯示電腦螢幕。"
           }
         }
       }

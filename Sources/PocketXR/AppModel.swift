@@ -258,7 +258,7 @@ struct Shortcut: Identifiable {
         Shortcut(id: "layout", title: String(localized: "Next layout", comment: "Keyboard shortcut title."), keys: "⌃⌥L", keyCode: 37),
         Shortcut(id: "depth", title: String(localized: "3D on or off", comment: "Keyboard shortcut title."), keys: "⌃⌥D", keyCode: 2),
         Shortcut(id: "pointer", title: String(localized: "Pointer to the screen I look at", comment: "Keyboard shortcut title."), keys: "⌃⌥P", keyCode: 35),
-        Shortcut(id: "launcher", title: String(localized: "Launcher", comment: "Keyboard shortcut title."), keys: "⌃⌥" + String(localized: "Space", comment: "The Space key's name in a shortcut."), keyCode: 49),
+        Shortcut(id: "launcher", title: String(localized: "Launcher", comment: "Keyboard shortcut title."), keys: "⌃⌥" + String(localized: L10n.keySpace), keyCode: 49),
         Shortcut(id: "pocket", title: String(localized: "Pocket mode", comment: "Keyboard shortcut title."), keys: "⌃⌥K", keyCode: 40),
         Shortcut(id: "hands", title: String(localized: "Hand tracking", comment: "Keyboard shortcut title."), keys: "⌃⌥H", keyCode: 4),
     ]
@@ -307,7 +307,7 @@ enum ShortcutChoices {
 enum ShortcutKeyName {
     static func name(keyCode: UInt16, characters: String?) -> String {
         switch keyCode {
-        case 49: return String(localized: "Space", comment: "The Space key's name in a shortcut.")
+        case 49: return String(localized: L10n.keySpace)
         case 36: return "↩"
         case 48: return "⇥"
         case 51: return "⌫"

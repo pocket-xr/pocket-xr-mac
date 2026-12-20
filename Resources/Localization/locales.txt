@@ -2,3 +2,4 @@
 # docs/LOCALIZATION.md. English is the source language.
 en
 fr
+zh-Hant
