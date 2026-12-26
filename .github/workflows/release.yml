@@ -1,0 +1,180 @@
+# Builds, signs, notarises and drafts a release of Pocket XR for Mac, without anyone needing a Mac.
+#
+# Started by hand on main. "Build" has no keys. "Sign and notarise" uses the release environment, whose secrets
+# (scripts/release/setup-windows.ps1 puts them there) reach only a run from main that a reviewer has approved. It ends
+# with a draft release: nobody sees it until someone presses Publish release.
+#
+# A pull request that changes any of this gets the build, and the signing steps with a stand-in certificate. No pull
+# request ever gets a key.
+name: Release
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - scripts/release/**
+      - scripts/make-app.sh
+      - scripts/build-direct.sh
+      - scripts/sign-app.sh
+      - scripts/notarise.sh
+      - Resources/PocketXR.entitlements
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  build:
+    name: Build
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      # The same macOS SDK (15.2) as the releases up to 0.5.25: a newer one can change how the app looks and behaves.
+      DEVELOPER_DIR: /Applications/Xcode_16.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: scripts/core-check.sh
+      - run: bash scripts/make-app.sh direct-universal
+      - run: bash scripts/release/check-app.sh
+      - run: ditto -c -k --keepParent "build/Pocket XR.app" unsigned.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned
+          path: unsigned.zip
+          retention-days: 3
+
+  stand-in-certificate:
+    name: Certificate steps on Windows
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Windows PowerShell 5.1, what the setup line uses.
+      - shell: powershell
+        run: scripts\release\setup-windows-test.ps1 -Out "$env:RUNNER_TEMP\stand-in"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stand-in
+          path: ${{ runner.temp }}/stand-in
+          retention-days: 1
+
+  try-signing:
+    name: Signing steps with a stand-in certificate
+    if: github.event_name == 'pull_request'
+    needs: [build, stand-in-certificate]
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: in
+      - run: ditto -x -k in/unsigned/unsigned.zip build
+      - name: Import the stand-in certificate
+        run: |
+          sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain in/stand-in/ca.pem
+          P12_BASE64="$(cat in/stand-in/p12.txt)" P12_PASSWORD="$(tr -d '\r\n' < in/stand-in/password.txt)" \
+            bash scripts/release/keychain.sh
+      - run: bash scripts/sign-app.sh --devid
+      - run: bash scripts/release/check-app.sh
+      - name: The hardened runtime, the camera entitlement and Apple's timestamp are there
+        run: |
+          codesign -dvv --entitlements - "build/Pocket XR.app" > signed.txt 2>&1
+          cat signed.txt
+          grep -q 'flags=.*runtime' signed.txt
+          grep -q 'com.apple.security.device.camera' signed.txt
+          grep -q '^Timestamp=' signed.txt
+          grep -q 'Authority=Developer ID Application: Stand-in' signed.txt
+
+  sign:
+    name: Sign and notarise
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 90
+    environment: release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check that this version is not out already
+        run: |
+          VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          if [ "$(gh release view "v$VERSION" --json isDraft --jq .isDraft 2>/dev/null)" = "false" ]; then
+            echo "v$VERSION is already published." >&2
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned
+      - run: ditto -x -k unsigned.zip build
+      - name: Import the certificate
+        env:
+          P12_BASE64: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+        run: bash scripts/release/keychain.sh
+      - run: bash scripts/sign-app.sh --devid
+      - name: Notarise
+        env:
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+        run: |
+          : "${NOTARY_KEY_ID:?missing}" "${NOTARY_ISSUER_ID:?missing}" "${NOTARY_KEY_P8:?missing}"
+          umask 077
+          mkdir -p "$HOME/pocket-xr-signing"
+          printf '%s\n' "$NOTARY_KEY_P8" | tr -d '\r' > "$RUNNER_TEMP/notary.p8"
+          printf 'KEY_PATH=%q\nKEY_ID=%q\nISSUER=%q\n' "$RUNNER_TEMP/notary.p8" "$NOTARY_KEY_ID" "$NOTARY_ISSUER_ID" \
+            > "$HOME/pocket-xr-signing/notary.env"
+          bash scripts/notarise.sh
+      - name: Remove the keys
+        if: always()
+        run: |
+          rm -rf "$HOME/pocket-xr-signing" "$RUNNER_TEMP/notary.p8"
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+      - name: Check the zip people will download
+        run: |
+          mkdir check && ditto -x -k "build/PocketXR-Mac-$VERSION.zip" check
+          xcrun stapler validate "check/Pocket XR.app"
+          spctl --assess --type execute --verbose=2 "check/Pocket XR.app"
+          # macOS must see the same app as the release before it, or it forgets the permissions people gave it.
+          mkdir before && gh release download --pattern 'PocketXR-Mac-*.zip' --dir before
+          ditto -x -k before/PocketXR-Mac-*.zip before
+          codesign -d -r- "before/Pocket XR.app" 2>/dev/null | sed -n 's/^#* *designated => //p' > before.txt
+          test -s before.txt
+          codesign --verify --strict -R="$(cat before.txt)" "check/Pocket XR.app"
+          shasum -a 256 "build/PocketXR-Mac-$VERSION.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PocketXR-Mac
+          path: build/PocketXR-Mac-*.zip
+          retention-days: 14
+      - name: Draft the release
+        run: |
+          ZIP="build/PocketXR-Mac-$VERSION.zip"
+          NOTES="$RUNNER_TEMP/notes.md"
+          tail -n +2 "docs/release-notes-$VERSION.md" > "$NOTES"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release edit "v$VERSION" --draft --target "$GITHUB_SHA" --notes-file "$NOTES"
+            gh release upload "v$VERSION" "$ZIP" --clobber
+          else
+            gh release create "v$VERSION" "$ZIP" --draft --target "$GITHUB_SHA" \
+              --title "Pocket XR for Mac $VERSION" --notes-file "$NOTES"
+          fi
+          echo "Draft of v$VERSION is ready to look at and publish." >> "$GITHUB_STEP_SUMMARY"
