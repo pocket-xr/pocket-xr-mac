@@ -8242,6 +8242,23 @@
         }
       }
     },
+    "Text size has no effect while Readability is on. Turn Readability off to use it.": {
+      "comment": "Settings > Space: under Text size, while Readability is on.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text size has no effect while Readability is on. Turn Readability off to use it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La taille du texte n'a pas d'effet tant que la lisibilité est activée. Désactivez la lisibilité pour l'utiliser."
+          }
+        }
+      }
+    },
     "That is not a Pocket XR settings file.": {
       "comment": "Alert: the chosen file is not a settings file.",
       "localizations": {
@@ -8272,6 +8289,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voilà la visite. Voici ce qu'il reste à faire :"
+          }
+        }
+      }
+    },
+    "The VITURE Luma Ultra is not read over USB HID, so this switch does nothing for it. Its head tracking needs VITURE's own software.": {
+      "comment": "Settings > Glasses: under the USB HID head tracking switch, with the Luma Ultra plugged in.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The VITURE Luma Ultra is not read over USB HID, so this switch does nothing for it. Its head tracking needs VITURE's own software."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La VITURE Luma Ultra n'est pas lue en USB HID : cet interrupteur n'a pas d'effet sur elle. Son suivi de la tête a besoin du logiciel de VITURE."
           }
         }
       }

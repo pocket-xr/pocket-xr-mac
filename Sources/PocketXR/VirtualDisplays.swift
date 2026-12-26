@@ -31,10 +31,15 @@ final class VirtualDisplays {
     private var arrangeLater: DispatchWorkItem?
     /// How long new displays are left before they are arranged.
     private static let settleS = 3.0
+    private let hz: Int
+    /// The displays whose mode has been looked at once (see [modeChanges]). A size picked later in System Settings is
+    /// the user's own and is left alone.
+    private var modeChecked = Set<CGDirectDisplayID>()
     private let queue = DispatchQueue(label: "Pocket XR virtual displays")
 
     /// Makes [count] displays of [width]x[height]. Logs and returns fewer if macOS refuses.
     init(count: Int, width: Int = 1920, height: Int = 1080, hiDPI: Bool = false, hz: Int = 60) {
+        self.hz = hz
         for i in 0..<count {
             let d = CGVirtualDisplayDescriptor()
             d.queue = queue
@@ -98,10 +103,45 @@ final class VirtualDisplays {
         return (m.pixelWidth, m.pixelHeight)
     }
 
+    /// The displays that opened in another mode than the one asked for, each with the mode to put it in
+    /// ([ScreenModePick]). Each display is looked at once, when its mode can first be read. Logs what it finds.
+    private func modeChanges() -> [CGDirectDisplayID: CGDisplayMode] {
+        var out = [CGDirectDisplayID: CGDisplayMode]()
+        // Without this option macOS leaves out the HiDPI modes.
+        let options = [kCGDisplayShowDuplicateLowResolutionModes: kCFBooleanTrue] as CFDictionary
+        for s in screens where !modeChecked.contains(s.id) {
+            guard let now = realMode(s) else { continue }
+            modeChecked.insert(s.id)
+            let modes = ((CGDisplayCopyAllDisplayModes(s.id, options) as? [CGDisplayMode]) ?? [])
+                .filter { $0.isUsableForDesktopGUI() }
+            let offers = modes.map(Self.offer)
+            let asked = "\(s.width)x\(s.height)\(s.hiDPIAsked ? " HiDPI" : "")"
+            let has = Self.offer(now).words
+            switch ScreenModePick.choose(now: Self.offer(now), width: s.width, height: s.height, hiDPI: s.hiDPIAsked,
+                                         hz: hz, offers: offers) {
+            case .keep:
+                plog("virtual display \(s.id): asked \(asked), macOS opened it at \(has)")
+            case .change(let i):
+                out[s.id] = modes[i]
+                plog("virtual display \(s.id): asked \(asked), macOS opened it at \(has); changing it to \(offers[i].words)")
+            case .missing:
+                plog("virtual display \(s.id): asked \(asked), macOS opened it at \(has) and lists no such size: \(ScreenModePick.words(offers))")
+            }
+        }
+        return out
+    }
+
+    private static func offer(_ m: CGDisplayMode) -> ScreenModeOffer {
+        ScreenModeOffer(width: m.width, height: m.height, pixelWidth: m.pixelWidth, pixelHeight: m.pixelHeight, hz: m.refreshRate)
+    }
+
     /// Puts the virtual displays to the right of the Mac's own screen, laid out as the screens look in the glasses
     /// ([panels], see DisplayGrid): side by side there is left and right here, stacked there is above and below
     /// here, so the pointer crosses between them the way the eye expects. The glasses' own display goes corner to
     /// corner with the far end, out of the pointer's way. Does nothing when the displays are already there.
+    ///
+    /// The first time, a display macOS opened at another size than the one asked for is put right in the same change
+    /// ([modeChanges]), so the screens blink once and not twice.
     func arrange(glasses: CGDirectDisplayID?, panels: [PanelPlacement]) {
         guard !screens.isEmpty else { return }
         // 0.5.24 (Mike, 11 Dec 2026: 5-6 blinks on a plug-in): arranged in their first moments, macOS had not placed
@@ -136,7 +176,8 @@ final class VirtualDisplays {
         let ownWidth = Int(CGDisplayBounds(own).width)
 
         // The sizes macOS really made (0.5.24, issue #33), else the asked ones while a mode is not ready.
-        let sizes = screens.map { size(of: $0) }
+        let changes = modeChanges()
+        let sizes = screens.map { s in changes[s.id].map { (width: $0.width, height: $0.height) } ?? size(of: s) }
         let grid = DisplayGrid.origins(panels: panels, sizes: sizes)
         var wanted: [(id: CGDirectDisplayID, x: Int, y: Int)] = [(id: own, x: 0, y: 0)]
         var right = ownWidth, bottom = 0
@@ -153,13 +194,18 @@ final class VirtualDisplays {
             let b = CGDisplayBounds(w.id)
             return Int(b.minX) == w.x && Int(b.minY) == w.y
         }
-        if there { return }
+        if there && changes.isEmpty { return }
         // A new display can take a moment before macOS lets it be moved.
         Thread.sleep(forTimeInterval: 0.5)
         var configRef: CGDisplayConfigRef?
         guard CGBeginDisplayConfiguration(&configRef) == .success, let config = configRef else {
             plog("virtual displays: could not start arranging")
+            modeChecked.subtract(changes.keys)
             return
+        }
+        for (id, mode) in changes {
+            let rc = CGConfigureDisplayWithDisplayMode(config, id, mode, nil)
+            if rc != .success { plog("virtual display \(id): its size could not be changed (error \(rc.rawValue))") }
         }
         // The Mac's screen at 0,0 is also the main display again: the menu bar and new windows stay on it.
         for w in wanted { CGConfigureDisplayOrigin(config, w.id, Int32(w.x), Int32(w.y)) }
@@ -171,5 +217,7 @@ final class VirtualDisplays {
             return "\(Int(b.minX)),\(Int(b.minY)) \(Int(b.width))x\(Int(b.height))"
         }
         plog("virtual displays: arranged beside the Mac's screen (\(rc == .success ? "done" : "error \(rc.rawValue)")): \(places.joined(separator: " | "))")
+        // The whole change was refused: the places are asked for again without the new sizes, which are not tried twice.
+        if rc != .success && !changes.isEmpty { arrange(glasses: glasses, panels: panels) }
     }
 }

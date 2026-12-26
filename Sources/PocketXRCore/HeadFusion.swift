@@ -64,6 +64,8 @@ public final class HeadFusion: @unchecked Sendable {
     private var newest: HeadSample?
     private var sink: ((HeadSample) -> Void)?
     private var stepCounts = FusionSteps()
+    private var poseRate = PoseRate()
+    private var lastPoseAt: Double?
 
     /// Recentres made so far (the first sample's and the one when the bias is first known count too).
     public private(set) var recentres = 0
@@ -116,6 +118,32 @@ public final class HeadFusion: @unchecked Sendable {
         lock.unlock()
         // Outside the lock, so the receiver may call back into the fusion.
         if let made = out, let receiver = to { receiver(made) }
+    }
+
+    /// One orientation (world from head) from a source that works it out itself (PoseReader), in place of [report]:
+    /// there is nothing to fuse, and only the recentre is applied. After a silence longer than the pose chain holds the
+    /// view, the sender may have started again with another forward, so the heading is taken anew.
+    public func pose(_ orientation: Quat, arrived: Double = ProcessInfo.processInfo.systemUptime) {
+        guard HeadMath.isFinite(orientation) else { return }
+        lock.lock()
+        count += 1
+        stepCounts.used += 1
+        biasReady = true // no gyro bias of ours to learn
+        q = orientation.normalized
+        lastGyro = poseRate.update(q, at: arrived)
+        if let last = lastPoseAt, arrived - last > HeadHold.holdS { wantRecentre = true }
+        lastPoseAt = arrived
+        if wantRecentre {
+            applyRecentre()
+            wantRecentre = false
+        }
+        let made = HeadSample(
+            orientation: (ref.conjugate * q).normalized, rate: lastGyro, hostTime: arrived, recentres: recentres
+        )
+        newest = made
+        let to = sink
+        lock.unlock()
+        to?(made)
     }
 
     /// The fusion's step for one sample (the lock is held). True when the orientation moved on with it.
