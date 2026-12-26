@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   mac:
-    runs-on: macos-15
+    runs-on: ${{ matrix.os || 'macos-15' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -28,7 +28,9 @@ jobs:
             run: swift build -c release --arch arm64
           - name: Build, Intel
             run: swift build -c release --arch x86_64
+          # scripts/localize.sh needs a newer xcstringstool than macos-15's own Xcode has.
           - name: Localizations
+            os: macos-26
             run: scripts/localize-check.sh
     name: ${{ matrix.name }}
     steps:
