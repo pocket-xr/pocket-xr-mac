@@ -24,9 +24,12 @@ jobs:
         include:
           - name: Core checks
             run: scripts/core-check.sh
+          # On two kinds of machine, so a queue for one does not hold up both builds.
           - name: Build, Apple Silicon
+            os: macos-26
             run: swift build -c release --arch arm64
           - name: Build, Intel
+            os: macos-15-intel
             run: swift build -c release --arch x86_64
           # scripts/localize.sh needs a newer xcstringstool than macos-15's own Xcode has.
           - name: Localizations
