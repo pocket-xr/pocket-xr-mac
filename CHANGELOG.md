@@ -2,7 +2,10 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
-## Unreleased
+## 0.5.26
+
+Details: [docs/release-notes-0.5.26.md](docs/release-notes-0.5.26.md). A tester's report (PR 74), and a pull request
+from aaaldo.
 
 - **Screens at the size they were asked for.** macOS could open a floating screen at all of its pixels with no
   doubling, so text was half the size meant. Seen in a tester's log (MacBook Air M1, macOS 27, VITURE Luma Ultra):
@@ -12,6 +15,8 @@ Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
   is left alone. Not yet tried on a Mac that shows the fault.
 - **Text size says when it does nothing.** Readability uses its own size, so a note now says so under Text size while
   Readability is on.
+- **Screen ratio** setting: 16:9, 16:10, 24:9 or 32:9 floating screens. Takes effect when Pocket XR opens again.
+  From aaaldo (PR 49). Not tried with glasses for this release.
 - **VITURE Luma Ultra: no longer looked for over USB HID.** The same log shows macOS lists no HID device for it, so
   the USB HID switch could never work. Its pose is worked out by VITURE's own software on the computer. With a Luma
   Ultra plugged in, Pocket XR now listens on 127.0.0.1:4242 for that pose (OpenTrack's UDP packet, as XR Linux Driver
