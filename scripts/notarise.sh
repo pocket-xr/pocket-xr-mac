@@ -30,7 +30,16 @@ if [ -f "$ENV" ]; then
 else
   AUTH=(--keychain-profile pocket-xr)
 fi
-xcrun notarytool submit "$ZIP" "${AUTH[@]}" --wait
+RESULT="$(xcrun notarytool submit "$ZIP" "${AUTH[@]}" --wait 2>&1 | tee /dev/stderr)" || true
+case "$RESULT" in
+  *"status: Accepted"*) ;;
+  *)
+    # Apple's reasons, when it took the app but refused it.
+    ID="$(printf '%s\n' "$RESULT" | sed -n 's/^ *id: *//p' | head -1)"
+    if [ -n "$ID" ]; then xcrun notarytool log "$ID" "${AUTH[@]}" || true; fi
+    echo "Apple did not accept the app for notarisation." >&2
+    exit 1 ;;
+esac
 xcrun stapler staple "$APP"
 rm -f "$ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
