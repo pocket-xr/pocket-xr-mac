@@ -7,7 +7,12 @@ $ErrorActionPreference = 'Stop'
 $work = Join-Path $env:RUNNER_TEMP 'setup-windows-test'
 New-Item -ItemType Directory -Force $work, $Out | Out-Null
 $openssl = Join-Path $env:ProgramFiles 'Git\usr\bin\openssl.exe'
-function Invoke-OpenSsl { & $openssl @args 2>&1 | Out-Null; if ($LASTEXITCODE -ne 0) { throw "openssl $($args[0]) failed" } }
+function Invoke-OpenSsl {
+    # Its progress dots go to the error stream, which Windows PowerShell would take for a failure.
+    $ErrorActionPreference = 'Continue'
+    & $openssl @args 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "openssl $($args[0]) failed" }
+}
 
 $rsa = Get-SigningKey $work
 $request = Join-Path $work 'request.certSigningRequest'
