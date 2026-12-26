@@ -41,6 +41,9 @@ public struct Glasses: Equatable, Sendable {
 
     public static func isBeastProduct(_ product: Int) -> Bool { beastProducts.contains(product) }
     public static let vitureMicrophone = 0x1102
+    /// The VITURE Luma Ultra's USB product ids (0x1104 from testers on Android, Windows and a Mac; 0x1101 as Pocket XR
+    /// on Android lists it).
+    public static let lumaUltra: Set<Int> = [0x1101, 0x1104]
     /// The Air family models whose HID motion stream Pocket XR reads. The XBX A01 and A01+ (XREAL's USB id, the Air's
     /// protocol on HID interface 1, as wheaney's nrealAirLinuxDriver hid_ids.c lists them) were added from a tester's
     /// report (November 2026); untested by the project.
@@ -116,8 +119,19 @@ public struct Glasses: Equatable, Sendable {
     public var appAnchor: Bool { family == .aura }
 
     /// Head tracking over USB HID: the Air family models whose stream is known (the Air, Air 2, Air 2 Pro, Air 2 Ultra,
-    /// XBX A01 and A01+), and VITURE glasses (experimental). The Air family has not been run on a Mac by the project.
-    public var hidImu: Bool { (family == .air && Self.airImu[product] != nil) || family == .viture }
+    /// XBX A01 and A01+), and VITURE glasses (experimental) other than the Luma Ultra ([posedByMaker]). The Air family
+    /// has not been run on a Mac by the project.
+    public var hidImu: Bool { (family == .air && Self.airImu[product] != nil) || (family == .viture && !posedByMaker) }
+
+    /// Glasses with no motion stream of their own to read: the Luma Ultra. macOS lists no HID device for it (a tester's
+    /// log, December 2026), and VITURE's own software works its pose out on the computer from its cameras and sensors.
+    /// Pocket XR takes that pose from a program on this Mac that runs VITURE's software (PoseReader).
+    public var posedByMaker: Bool { family == .viture && Self.lumaUltra.contains(product) }
+
+    /// [posedByMaker] for a model's settings key ([key]).
+    public static func posedByMaker(key: String?) -> Bool {
+        lumaUltra.contains { key == Glasses(name: "", family: .viture, vendor: viture, product: $0).key }
+    }
 
     /// Finds the glasses among [devices], in the Deck's order: the Aura, the One family, the Air family, VITURE, then any
     /// other XREAL device with a network interface (taken as One family, as Pocket XR does).

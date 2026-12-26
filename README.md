@@ -185,7 +185,7 @@ screen in 3D, each level checked against where it should be for each eye):
 | XREAL Air | A user's report (MacBook Air): head tracking ran, and screens showed once Pocket XR found the display macOS names "Air" (0.5.3); Smooth Follow half screens fixed in 0.5.5 | From the glasses' own menu |
 | XREAL Air 2, Air 2 Pro, Air 2 Ultra, other VITURE models | Experimental switch in Settings, not tried on a Mac | From the glasses' own menu |
 | VITURE Pro 2 | Works on a Mac: 3D, and head tracking with the experimental USB HID switch | From the glasses' own menu |
-| VITURE Luma Ultra | A user's report ([#21](https://github.com/pocket-xr/pocket-xr-mac/issues/21), 0.5.11): two screens shown; head tracking not tried (the switch was off). Hand tracking worked with the USB camera setting, mirrored | From the glasses' own menu |
+| VITURE Luma Ultra | A user's report ([#21](https://github.com/pocket-xr/pocket-xr-mac/issues/21), 0.5.11): two screens shown; head tracking not tried (the switch was off). Hand tracking worked with the USB camera setting, mirrored. A second user (M1 MacBook Air, 0.5.25, December 2026): no head tracking. It is not read over USB HID; its pose needs VITURE's own software (see below) | From the glasses' own menu |
 | VITURE Pro XR, Pro, Luma, Luma Pro, Luma XR (first generation) | Experimental switch in Settings, their own protocol (0.5.16, from a Pro XR user on an M1 MacBook Air with no head tracking), untested on a Mac | From the glasses' own menu |
 | XBX A01+ | A user's report ([#43](https://github.com/pocket-xr/pocket-xr-mac/issues/43), December 2026): head tracking works with the experimental USB HID switch on. It can take 6 to 8 seconds to start | From the glasses' own menu |
 | XBX A01 | Experimental switch in Settings, untested | From the glasses' own menu |
@@ -194,6 +194,12 @@ USB HID head tracking for the XREAL Air family, the XBX and VITURE (including th
 for XREAL Air and VITURE (USB HID)** is turned on in Settings. macOS may also want Pocket XR allowed under Privacy &
 Security, **Input Monitoring**. If no head tracking comes, the glasses report (control panel) says why: the HID device
 it looked for, whether it opened, whether the start was taken, and Input Monitoring.
+
+The **VITURE Luma Ultra** is different: it has no motion stream of its own to read, and VITURE's software works its
+pose out on the computer. While one is plugged in, Pocket XR listens on 127.0.0.1:4242 for that pose from another
+program on the same Mac, in OpenTrack's UDP packet: six little endian doubles, x y z, then yaw, pitch and roll in
+degrees (x north, y west, z up; yaw positive to the left, pitch positive down). Only the turning is used. There is no
+such program for the Mac yet, so the Luma Ultra has no head tracking on a Mac today.
 
 Settings on the glasses themselves, as on Android:
 

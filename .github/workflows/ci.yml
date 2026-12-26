@@ -1,0 +1,40 @@
+# Builds the app and runs the core checks on a Mac for every pull request and every change to main. It signs and
+# releases nothing.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    runs-on: ${{ matrix.os || 'macos-15' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Core checks
+            run: scripts/core-check.sh
+          - name: Build, Apple Silicon
+            run: swift build -c release --arch arm64
+          - name: Build, Intel
+            run: swift build -c release --arch x86_64
+          # scripts/localize.sh needs a newer xcstringstool than macos-15's own Xcode has.
+          - name: Localizations
+            os: macos-26
+            run: scripts/localize-check.sh
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: ${{ matrix.run }}
