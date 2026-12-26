@@ -966,10 +966,14 @@
 	<string>Ten apps are pinned. Unpin one first.</string>
 	<key>Text size</key>
 	<string>Text size</string>
+	<key>Text size has no effect while Readability is on. Turn Readability off to use it.</key>
+	<string>Text size has no effect while Readability is on. Turn Readability off to use it.</string>
 	<key>That is not a Pocket XR settings file.</key>
 	<string>That is not a Pocket XR settings file.</string>
 	<key>That's the tour. Here is what is still to do:</key>
 	<string>That's the tour. Here is what is still to do:</string>
+	<key>The VITURE Luma Ultra is not read over USB HID, so this switch does nothing for it. Its head tracking needs VITURE's own software.</key>
+	<string>The VITURE Luma Ultra is not read over USB HID, so this switch does nothing for it. Its head tracking needs VITURE's own software.</string>
 	<key>The VITURE Pro 2 needs this switch too. Other Air and VITURE models are untested on a Mac. macOS may ask you to allow Input Monitoring.</key>
 	<string>The VITURE Pro 2 needs this switch too. Other Air and VITURE models are untested on a Mac. macOS may ask you to allow Input Monitoring.</string>
 	<key>The air trackpad, with a camera that faces you, has not been tried yet either. Lighting and the camera's angle matter: have the light on your hand, not behind it, and turn the camera until your hand sits in the box.</key>

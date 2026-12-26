@@ -2,6 +2,23 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## Unreleased
+
+- **Screens at the size they were asked for.** macOS could open a floating screen at all of its pixels with no
+  doubling, so text was half the size meant. Seen in a tester's log (MacBook Air M1, macOS 27, VITURE Luma Ultra):
+  Readability asked for 1440 x 810 HiDPI and the screen came out at 2880 x 1620 points. When the screens are first
+  placed, each one's mode is now read, and one of the size asked for is picked from the modes macOS lists if it
+  differs. The log says what was asked, what macOS opened and what was changed. A size picked later in System Settings
+  is left alone. Not yet tried on a Mac that shows the fault.
+- **Text size says when it does nothing.** Readability uses its own size, so a note now says so under Text size while
+  Readability is on.
+- **VITURE Luma Ultra: no longer looked for over USB HID.** The same log shows macOS lists no HID device for it, so
+  the USB HID switch could never work. Its pose is worked out by VITURE's own software on the computer. With a Luma
+  Ultra plugged in, Pocket XR now listens on 127.0.0.1:4242 for that pose (OpenTrack's UDP packet, as XR Linux Driver
+  sends on Linux) and turns the screens with it. Position is not used. Nothing for the Mac sends it yet: that needs a
+  separate program with VITURE's software. Settings and the glasses report say this. Tested with made-up poses only,
+  not with glasses.
+
 ## 0.5.25
 
 Details: [docs/release-notes-0.5.25.md](docs/release-notes-0.5.25.md). Two pull requests from aaaldo.

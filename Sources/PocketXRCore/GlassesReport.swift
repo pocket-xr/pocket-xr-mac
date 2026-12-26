@@ -47,6 +47,8 @@ public enum GlassesReport {
             tracking = "the glasses' USB network (TCP 169.254.2.1:52998)"
         } else if g.family == .air && g.hidImu {
             tracking = "USB HID, the Air family's stream on interface \(AirImuProtocol.imuInterface(g.product)) (untested on a Mac)"
+        } else if g.posedByMaker {
+            tracking = posedByMakerWords
         } else if g.family == .viture {
             if let interface = VitureImuProtocol.imuInterface(g.product) {
                 tracking = "USB HID, VITURE's own protocol on interface \(interface)"
@@ -60,7 +62,7 @@ public enum GlassesReport {
         }
         out.append("Head tracking link: \(tracking)")
         let axes = tuning?.axes ?? g.axes
-        out.append("Head axes: \(axes.label)\(tuning?.axes == nil ? " (automatic)" : " (custom)")")
+        if !g.posedByMaker { out.append("Head axes: \(axes.label)\(tuning?.axes == nil ? " (automatic)" : " (custom)")") }
         if let tuning, tuning != ImuTuning() {
             out.append("Motion sensor tuning: \(tuning.logLine)")
         }
@@ -149,8 +151,12 @@ public enum GlassesReport {
         }
     }
 
+    static let posedByMakerWords = "worked out by VITURE's own software, not read from USB HID; taken from a program on "
+        + "this Mac that sends it to 127.0.0.1:\(PosePacket.port)"
+
     /// How a glasses maker's USB device carries head tracking (Pocket XR's HeadImuTransport.choose).
     static func transport(_ u: UsbDeviceInfo) -> String {
+        if u.vendor == Glasses.viture && Glasses.lumaUltra.contains(u.product) { return posedByMakerWords }
         if u.vendor == Glasses.viture { return "USB HID, VITURE's own protocol (experimental)" }
         if u.vendor != Glasses.xreal { return "not known from the USB device" }
         if Glasses.aura.contains(u.product) || Glasses.oneFamily[u.product] != nil || u.interfaceClasses.contains(0x02) {

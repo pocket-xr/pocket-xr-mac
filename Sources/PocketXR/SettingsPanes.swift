@@ -82,6 +82,9 @@ struct SettingsSpacePane: View {
                     scale == 100 ? String(localized: "Standard", comment: "Settings > Space: standard text size.") : "\(scale)%"
                 }
             }
+            if store.s.readability {
+                SettingsNote(String(localized: "Text size has no effect while Readability is on. Turn Readability off to use it.", comment: "Settings > Space: under Text size, while Readability is on."))
+            }
             SettingsDivider()
             SettingsRow(
                 String(localized: "Screen ratio", comment: "Settings > Space: the shape of each floating screen, and its accessibility label."),
@@ -823,6 +826,9 @@ struct SettingsGlassesPane: View {
                 note: String(localized: "The VITURE Pro 2 needs this switch too. Other Air and VITURE models are untested on a Mac. macOS may ask you to allow Input Monitoring.", comment: "Settings > Glasses: warning for experimental head tracking, including the VITURE Pro 2."),
                 isOn: $store.s.hidTracking
             )
+            if Glasses.posedByMaker(key: state.glassesKey) {
+                SettingsNote(String(localized: "The VITURE Luma Ultra is not read over USB HID, so this switch does nothing for it. Its head tracking needs VITURE's own software.", comment: "Settings > Glasses: under the USB HID head tracking switch, with the Luma Ultra plugged in."))
+            }
         }
     }
 

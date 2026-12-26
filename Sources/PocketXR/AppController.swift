@@ -51,6 +51,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private var headPose: HeadPose?
     private var imu: ImuReader?
     private var hidImu: HidImuReader?
+    private var poseReader: PoseReader?
     // Rates counted on the tick, not per drawn frame (RateMeter), and what the USB HID diagnostic has logged.
     private var framesDrawn = 0
     /// What the renderer last drew, for the log: the drawable's size and whether it was side by side.
@@ -419,6 +420,15 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     }
 
     private func startTracking(_ g: Glasses) {
+        if g.posedByMaker {
+            plog("head tracking: \(g.name) (\(g.key)) sends no motion of its own; waiting for its pose from VITURE's software on this Mac")
+            let f = HeadFusion(axes: g.axes)
+            use(f)
+            let r = PoseReader { f.pose($0) }
+            r.start()
+            poseReader = r
+            return
+        }
         let useHid = !g.networkImu && g.hidImu && store.s.hidTracking
         guard g.trackingOnMac || useHid else {
             plog(g.hidImu
@@ -429,10 +439,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         let tuning = store.s.imuTuning(for: g.key)
         plog("head tracking: \(g.name) (\(g.key)), \(tuning.logLine)")
         let f = HeadFusion(axes: tuning.axes ?? g.axes, gain: tuning.gains)
-        fusion = f
-        headPose = HeadPose(fusion: f)
-        if let a = placements.map(\.yawDeg).min(), let b = placements.map(\.yawDeg).max() { headPose?.setScrollRange(lowDeg: a, highDeg: b) }
-        headPose?.setFollowStops(placements.map(\.yawDeg))
+        use(f)
         let tapFeed: TapReader = taps
         tapFeed.restart()
         if useHid {
@@ -446,7 +453,17 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         }
     }
 
+    /// The pose chain on [f], with the screens as they are placed now.
+    private func use(_ f: HeadFusion) {
+        fusion = f
+        headPose = HeadPose(fusion: f)
+        if let a = placements.map(\.yawDeg).min(), let b = placements.map(\.yawDeg).max() { headPose?.setScrollRange(lowDeg: a, highDeg: b) }
+        headPose?.setFollowStops(placements.map(\.yawDeg))
+    }
+
     private func stopTracking() {
+        poseReader?.stop()
+        poseReader = nil
         imu?.stop()
         imu = nil
         hidImu?.stop()
@@ -646,9 +663,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         if let g = glasses {
             let oldTuning = old.imuTuning(for: g.key)
             let newTuning = new.imuTuning(for: g.key)
-            let axesChanged = oldTuning.axes != newTuning.axes
+            let axesChanged = oldTuning.axes != newTuning.axes && !g.posedByMaker
             let gainsChanged = oldTuning.gains != newTuning.gains
-            let hidChanged = old.hidTracking != new.hidTracking && !g.networkImu
+            let hidChanged = old.hidTracking != new.hidTracking && !g.networkImu && !g.posedByMaker
             if axesChanged {
                 plog("head tracking axes for \(g.name) (\(g.key)): \(newTuning.axes?.detail ?? "automatic, \(g.axes.label)")")
             }
@@ -1311,11 +1328,12 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             let scale = s.backingScaleFactor
             return "\(s.localizedName): \(Int(s.frame.width * scale)) x \(Int(s.frame.height * scale)), \(s.maximumFramesPerSecond) Hz"
         }
-        var tracking = "\(state.imuHz) reports a second via \(imu?.connectedVia ?? hidImu?.connectedVia ?? "nothing"), bias \(state.biasReady ? "learnt" : "learning")"
+        var tracking = "\(state.imuHz) reports a second via \(imu?.connectedVia ?? hidImu?.connectedVia ?? poseReader?.connectedVia ?? "nothing"), bias \(state.biasReady ? "learnt" : "learning")"
         // Why none come, when the HID stream is the link (the reader's own words), and Input Monitoring.
         if state.imuHz == 0, let h = hidImu {
             tracking += ". USB HID: \(h.status). Input Monitoring: \(HidImuReader.inputMonitoring())"
         }
+        if let p = poseReader { tracking += ". Pose link: \(p.status)" }
         if let line = hidDiagnostics() {
             tracking += ". Diagnostics: \(line)"
             plog("glasses report: hid imu: \(line)")
