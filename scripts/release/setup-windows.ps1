@@ -16,13 +16,12 @@ $X509 = 'System.Security.Cryptography.X509Certificates'
 # The key, kept as text that only this Windows account can decrypt. Made once, so a second run carries on with it.
 function Get-SigningKey([string]$Folder) {
     $file = Join-Path $Folder 'mac-signing-key.txt'
-    $rsa = [System.Security.Cryptography.RSA]::Create()
+    $rsa = New-Object System.Security.Cryptography.RSACng 2048
     if (Test-Path $file) {
         $secure = (Get-Content $file -Raw).Trim() | ConvertTo-SecureString
         $rsa.FromXmlString((New-Object System.Net.NetworkCredential('', $secure)).Password)
         return $rsa
     }
-    $rsa.KeySize = 2048
     New-Item -ItemType Directory -Force $Folder | Out-Null
     ConvertTo-SecureString $rsa.ToXmlString($true) -AsPlainText -Force | ConvertFrom-SecureString | Set-Content $file -Encoding ASCII
     return $rsa
