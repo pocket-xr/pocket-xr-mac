@@ -1,0 +1,17 @@
+Pocket XR Glasses Bridge for Mac (test build)
+
+Gives Pocket XR for Mac the head tracking of the VITURE Luma Ultra. It needs a Mac with Apple Silicon and
+Pocket XR for Mac 0.5.26 or later.
+
+1. Quit SpaceWalker. Only one app at a time can use the glasses.
+2. Plug in the glasses and open Pocket XR.
+3. Double-click glasses-bridge. It opens in Terminal and says "tracking steady" once it has found itself.
+4. Leave that window open. Press Control C in it to stop.
+
+Keep all the files in this folder together. If it doesn't work, copy everything in the Terminal window and send it.
+
+Compatible with VITURE glasses. Not made by or affiliated with VITURE.
+glasses-bridge is under the Apache License 2.0 (LICENSE.txt). The three .dylib files are VITURE's and libusb's, under
+VITURE-LICENSE.txt and VITURE-NOTICE.txt. libusb is under the LGPL 2.1, and its source is at
+https://github.com/libusb/libusb/releases/tag/v1.0.29. To use your own build of it, replace the file and sign
+glasses-bridge and all three libraries again yourself.

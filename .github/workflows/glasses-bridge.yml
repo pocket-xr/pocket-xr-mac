@@ -1,0 +1,155 @@
+# Builds, signs, notarises and drafts the Glasses Bridge for Mac: a separate program that gives Pocket XR the VITURE
+# Luma Ultra's head tracking (glasses-bridge/README.md).
+#
+# VITURE's libraries may go out only as part of the bridge, so they are not in this repository. They are in a private
+# one, and only "Sign and draft" can read it: its read-only key is a secret of the release environment, which needs a
+# reviewer's approval and a run from main. Never upload the package as a workflow artifact, because anyone signed in to
+# GitHub can download those. It goes only to a draft release.
+#
+# A pull request gets the same steps with stand-in libraries, and no key.
+name: Glasses Bridge
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/glasses-bridge.yml
+      - glasses-bridge/**
+      - scripts/release/keychain.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: glasses-bridge-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  try:
+    name: Try with stand-in libraries
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash glasses-bridge/test/run.sh
+      - name: Package with stand-in libraries, signed ad hoc
+        run: |
+          mkdir -p sdk/aarch64
+          echo stand-in | tee sdk/LICENSE > sdk/NOTICE
+          for lib in glasses carina_vio usb-1.0.0; do
+            cc -arch arm64 -shared glasses-bridge/test/fake_carina.c -o "sdk/aarch64/lib$lib.dylib"
+          done
+          bash glasses-bridge/package.sh sdk package
+          codesign -dvv --entitlements - package/glasses-bridge > signed.txt 2>&1
+          cat signed.txt
+          grep -q 'flags=.*runtime' signed.txt
+          grep -q 'com.apple.security.device.camera' signed.txt
+          grep -q 'Identifier=com.hayeco.pocketxr.glasses-bridge' signed.txt
+
+  sign:
+    name: Sign and draft
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: try
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    environment: release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check that this version is not out already
+        run: |
+          VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' glasses-bridge/Info.plist)"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TAG=glasses-bridge-v$VERSION" >> "$GITHUB_ENV"
+          if [ "$(gh release view "glasses-bridge-v$VERSION" --json isDraft --jq .isDraft 2>/dev/null)" = "false" ]; then
+            echo "Glasses Bridge $VERSION is already published." >&2
+            exit 1
+          fi
+      - name: Get VITURE's libraries (SDK 2.4.3)
+        uses: actions/checkout@v4
+        with:
+          repository: mhaye20/viture-mac-sdk
+          ref: 59af24cf5d6cec6caab4dedcb39da93ff1123bb6
+          ssh-key: ${{ secrets.VITURE_SDK_READ_KEY }}
+          path: sdk
+          persist-credentials: false
+      - name: Import the certificate
+        env:
+          P12_BASE64: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+        run: bash scripts/release/keychain.sh
+      - name: Build and sign
+        run: |
+          DEVID="$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -1)"
+          : "${DEVID:?no Developer ID Application certificate}"
+          FOLDER="Pocket XR Glasses Bridge $VERSION"
+          bash glasses-bridge/package.sh sdk "$FOLDER" "$DEVID"
+          ditto -c -k --keepParent "$FOLDER" "PocketXR-Glasses-Bridge-Mac-$VERSION.zip"
+      - name: Notarise
+        env:
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+        run: |
+          : "${NOTARY_KEY_ID:?missing}" "${NOTARY_ISSUER_ID:?missing}" "${NOTARY_KEY_P8:?missing}"
+          umask 077
+          printf '%s\n' "$NOTARY_KEY_P8" | tr -d '\r' > "$RUNNER_TEMP/notary.p8"
+          AUTH=(--key "$RUNNER_TEMP/notary.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID")
+          xcrun notarytool submit "PocketXR-Glasses-Bridge-Mac-$VERSION.zip" "${AUTH[@]}" --wait 2>&1 | tee result.txt || true
+          if ! grep -q 'status: Accepted' result.txt; then
+            ID="$(sed -n 's/^ *id: *//p' result.txt | head -1)"
+            if [ -n "$ID" ]; then xcrun notarytool log "$ID" "${AUTH[@]}" || true; fi
+            echo "Apple did not accept the bridge for notarisation." >&2
+            exit 1
+          fi
+      - name: Remove the keys
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/notary.p8"
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+      # A plain program can't carry Apple's ticket with it, so macOS asks Apple online the first time.
+      - name: Check the zip people will download
+        run: |
+          mkdir check && ditto -x -k "PocketXR-Glasses-Bridge-Mac-$VERSION.zip" check
+          for f in check/*/*.dylib check/*/glasses-bridge; do
+            codesign --verify --strict --check-notarization -R=notarized --verbose=2 "$f"
+          done
+          shasum -a 256 "PocketXR-Glasses-Bridge-Mac-$VERSION.zip" | tee -a "$GITHUB_STEP_SUMMARY"
+      # A pre-release, so it never becomes the "latest" release that Pocket XR's own updates come from.
+      - name: Draft the release
+        run: |
+          ZIP="PocketXR-Glasses-Bridge-Mac-$VERSION.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --draft --prerelease --target "$GITHUB_SHA" --notes-file glasses-bridge/release-notes.md
+            gh release upload "$TAG" "$ZIP" --clobber
+          else
+            gh release create "$TAG" "$ZIP" --draft --prerelease --latest=false --target "$GITHUB_SHA" \
+              --title "Glasses Bridge for Mac $VERSION (test)" --notes-file glasses-bridge/release-notes.md
+          fi
+
+  load:
+    name: Load VITURE's libraries on Apple Silicon
+    needs: sign
+    runs-on: macos-15
+    timeout-minutes: 10
+    permissions:
+      contents: write # to see a draft release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' glasses-bridge/Info.plist)"
+          gh release download "glasses-bridge-v$VERSION" --pattern 'PocketXR-Glasses-Bridge-Mac-*.zip'
+          ditto -x -k PocketXR-Glasses-Bridge-Mac-*.zip check
+          check/*/glasses-bridge --check
