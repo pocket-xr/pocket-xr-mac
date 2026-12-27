@@ -30,6 +30,8 @@
 #ifdef __APPLE__
 #include <limits.h>
 #include <mach-o/dyld.h>
+#include <pthread.h>
+#include <pthread/qos.h>
 #endif
 
 #ifdef __APPLE__
@@ -40,7 +42,7 @@
 
 #define DEFAULT_PORT 4242
 #define DEFAULT_PRODUCT 0x1104
-#define POLL_NS 4000000L
+#define POLL_S 0.004
 #define RETRY_S 3
 /* Pocket XR's unit for x y z, the same one XR Linux Driver uses with VITURE glasses: 1.0 is 2.54 m. */
 #define METRES_PER_UNIT 2.54
@@ -168,7 +170,11 @@ static void no_imu(float *v, double t) { (void)v; (void)t; }
 static void send_poses(Handle h, int sock, const struct sockaddr_in *to) {
     int settled = 0, last_status = -1;
     long sent = 0;
-    double good = now_s(), mark = good;
+    double good = now_s(), mark = good, next = good;
+#ifdef __APPLE__
+    /* Otherwise macOS wakes this late to save power, and the poses go out about half as often. */
+    pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+#endif
     while (!quit) {
         float pose[7] = {0};
         int status = -1;
@@ -194,8 +200,15 @@ static void send_poses(Handle h, int sock, const struct sockaddr_in *to) {
             mark = t;
             sent = 0;
         }
-        struct timespec w = {0, POLL_NS};
-        nanosleep(&w, NULL);
+        /* A late wake shortens the next wait. A pose missed altogether is not made up for. */
+        next += POLL_S;
+        double left = next - now_s();
+        if (left > 0) {
+            struct timespec w = {0, (long)(left * 1e9)};
+            nanosleep(&w, NULL);
+        } else {
+            next = now_s();
+        }
     }
 }
 
