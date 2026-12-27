@@ -243,6 +243,8 @@ People whose reports led to fixes:
 
 GPL-3.0, as Pocket XR. Pocket XR is a community project, not made by or affiliated with XREAL or VITURE.
 
+`glasses-bridge/` is a separate program under the Apache License 2.0, with its licence beside its source.
+
 The part that lets your phone show this Mac's screens (`Sources/PocketXR/Host*.swift`, `Sources/CHostNet`) speaks
 the same protocol as Moonlight, and is compatible with Moonlight clients. It is ported in part from LizardByte's
 Sunshine and ClassicOldSong's Apollo (both GPL-3.0), through Pocket XR for Windows' host. It also uses two pieces of
