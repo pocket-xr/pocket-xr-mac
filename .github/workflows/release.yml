@@ -6,6 +6,9 @@
 #
 # A pull request that changes any of this gets the build, and the signing steps with a stand-in certificate. No pull
 # request ever gets a key.
+#
+# On GitHub's Intel Macs, which build for both kinds of Mac. Its Apple Silicon ones are often all taken, and a job that
+# finds none free is cancelled after a while, approval and all.
 name: Release
 
 on:
@@ -30,7 +33,7 @@ concurrency:
 jobs:
   build:
     name: Build
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 30
     env:
       # The same macOS SDK (15.2) as the releases up to 0.5.25: a newer one can change how the app looks and behaves.
@@ -71,7 +74,7 @@ jobs:
     name: Signing steps with a stand-in certificate
     if: github.event_name == 'pull_request'
     needs: [build, stand-in-certificate]
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -101,7 +104,7 @@ jobs:
     name: Sign and notarise
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: build
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 90
     environment: release
     permissions:
