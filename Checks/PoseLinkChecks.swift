@@ -51,6 +51,32 @@ func poseLinkChecks() {
     f.pose(Quat(.nan, 0, 0, 0), arrived: 111)
     check(got.count == before, "a pose that is not a number is dropped")
 
+    // A recentre by hand with the head 18 degrees down and leaning 4 (a tester's Luma Ultra on 0.5.26: the more they
+    // looked to a side the more the screens leant, unless they recentred with the head held up). The screens stay level
+    // wherever the head turns, and the head's turn rate is in the axes the pose is in.
+    let m = HeadFusion(axes: .aura)
+    var clock = 100.0
+    func pose(_ yaw: Double, _ pitchDown: Double, _ roll: Double) {
+        clock += 0.005
+        m.pose(PosePacket.orientation(yawDeg: yaw, pitchDeg: pitchDown, rollDeg: roll), arrived: clock)
+    }
+    pose(20, 18, 4)
+    m.recentre(yawDeg: 18, pitchDeg: 5)
+    pose(20, 18, 4)
+    func leanDeg(_ q: Quat) -> Double { asin(max(-1, min(1, q.rotate(right).y))) * 180 / .pi }
+    func upDeg(_ q: Quat) -> Double { asin(max(-1, min(1, q.rotate(forward).y))) * 180 / .pi }
+    check(near(m.view().yaw * 180 / .pi, 18, 1e-6) && near(upDeg(m.view()), 5, 1e-6) && near(leanDeg(m.view()), 0, 1e-6),
+          "a recentre by hand puts the screen in the middle, level")
+    for turn in [-90.0, -45, -20, 20, 45, 90] {
+        pose(20 + turn, 18, 4)
+        check(near(leanDeg(m.view()), 0, 1e-6) && near(upDeg(m.view()), 5, 1e-6), "the screens stay level \(turn) degrees to the side (\(leanDeg(m.view())))")
+    }
+    var rolledRate: HeadSample?
+    m.setSampleSink { rolledRate = $0 }
+    m.recentre(yawDeg: 0, pitchDeg: 0)
+    for i in 0...40 { pose(Double(i) * 0.25, 0, 30) }
+    check(rolledRate.map { near($0.rate.y * 180 / .pi, 50, 1e-6) && near($0.rate.x, 0, 1e-6) } == true, "the rate is turned with the roll taken off")
+
     // The Luma Ultra as a tester's MacBook lists it: a vendor specific device, and HID only on its microphone.
     let usb = [
         UsbDeviceInfo(vendor: Glasses.viture, product: Glasses.vitureMicrophone, interfaceClasses: [1, 1, 3, 3, 3], name: "VITURE Microphone"),

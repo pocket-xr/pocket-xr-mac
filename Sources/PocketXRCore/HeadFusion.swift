@@ -48,7 +48,11 @@ public final class HeadFusion: @unchecked Sendable {
     private var gain: SIMD3<Double>
     private let restMax: Double
     private var q = Quat.identity // world from head
-    private var ref = Quat.identity // the recentre
+    private var ref = Quat.identity // the recentre's heading
+    // What a recentre by hand took as the middle besides the heading: how far the head's pitch was from the screen's,
+    // radians, and its roll, taken off on the head's side ([relative]). None after a plain recentre.
+    private var pitchOff = 0.0
+    private var rollOff = Quat.identity
     private var lastTs: UInt64?
     private var firstTs: UInt64 = 0
     private var bias = SIMD3<Double>(0, 0, 0)
@@ -109,7 +113,7 @@ public final class HeadFusion: @unchecked Sendable {
         if integrate(s, g, a) {
             let host: Int64 = clock.toHost(deviceNs: Int64(bitPattern: s.timestampNs), arrivedNs: Int64(arrived * 1e9))
             let made = HeadSample(
-                orientation: (ref.conjugate * q).normalized, rate: lastGyro, hostTime: Double(host) / 1e9, recentres: recentres
+                orientation: relative(), rate: relativeRate(), hostTime: Double(host) / 1e9, recentres: recentres
             )
             newest = made
             out = made
@@ -138,7 +142,7 @@ public final class HeadFusion: @unchecked Sendable {
             wantRecentre = false
         }
         let made = HeadSample(
-            orientation: (ref.conjugate * q).normalized, rate: lastGyro, hostTime: arrived, recentres: recentres
+            orientation: relative(), rate: relativeRate(), hostTime: arrived, recentres: recentres
         )
         newest = made
         let to = sink
@@ -188,23 +192,20 @@ public final class HeadFusion: @unchecked Sendable {
         return true
     }
 
-    /// Recentres the heading, and with a target pitch the whole screen (roll zero). Without a target pitch only the
-    /// heading is recentred, keeping the room level with gravity. The lock is held.
+    /// Recentres the heading, and with a target pitch the whole screen (roll zero); the room stays level with gravity
+    /// either way ([relative]). The lock is held.
     private func applyRecentre() {
         let f = q.rotate(SIMD3(0, 0, -1))
         let headPitch = asin(min(1.0, max(-1.0, f.y)))
-        var yaw = q.yaw
-        if abs(headPitch) >= Self.nearVerticalDeg * Double.pi / 180 {
-            // up x right: where the head faces along the floor.
-            let r = q.rotate(SIMD3(1, 0, 0))
-            let sideLength = (r.z * r.z + r.x * r.x).squareRoot()
-            if sideLength >= 0.2 { yaw = atan2(-r.z, r.x) }
-        }
+        let yaw = Self.heading(q)
+        ref = Quat.aboutY(yaw - recentreYaw)
+        pitchOff = 0
+        rollOff = .identity
         if let targetPitch = recentrePitch {
-            let target = (Quat.aboutY(recentreYaw) * Quat.aboutX(targetPitch)).normalized
-            ref = (q * target.conjugate).normalized
-        } else {
-            ref = Quat.aboutY(yaw - recentreYaw)
+            pitchOff = headPitch - targetPitch
+            // q is the heading, then the pitch, then this.
+            let roll = ((Quat.aboutY(yaw) * Quat.aboutX(headPitch)).conjugate * q).normalized
+            rollOff = roll.conjugate
         }
         recentres += 1
     }
@@ -280,6 +281,31 @@ public final class HeadFusion: @unchecked Sendable {
     /// The head's orientation relative to the recentred forward.
     public func view() -> Quat {
         lock.lock(); defer { lock.unlock() }
-        return ref.conjugate * q
+        return relative()
+    }
+
+    /// The head relative to the recentre (the lock is held): its turn since then, less the pitch the recentre took as the
+    /// screen's, about the head's own sideways axis. A recentre by hand used to take the whole pose as one fixed turn, so
+    /// with the head 20 degrees down the room was tilted by those 20 degrees, and the screens leant the more the head
+    /// turned to a side (a tester's Luma Ultra, 0.5.26; Windows 0.4.25 had the same, dann1551).
+    private func relative() -> Quat {
+        let turned = (ref.conjugate * q * rollOff).normalized
+        if pitchOff == 0 { return turned }
+        let heading = Self.heading(turned)
+        return (Quat.aboutY(heading) * Quat.aboutX(-pitchOff) * Quat.aboutY(-heading) * turned).normalized
+    }
+
+    /// The turn rate in the axes [relative] has the head in: turned by the roll taken off it.
+    private func relativeRate() -> SIMD3<Double> { rollOff.conjugate.rotate(lastGyro) }
+
+    /// Where [h] faces along the floor, radians: from its sideways axis when it looks nearly straight up or down.
+    private static func heading(_ h: Quat) -> Double {
+        let f = h.rotate(SIMD3(0, 0, -1))
+        if abs(f.y) >= sin(nearVerticalDeg * Double.pi / 180) {
+            // up x right: where the head faces along the floor.
+            let r = h.rotate(SIMD3(1, 0, 0))
+            if (r.z * r.z + r.x * r.x).squareRoot() >= 0.2 { return atan2(-r.z, r.x) }
+        }
+        return h.yaw
     }
 }
