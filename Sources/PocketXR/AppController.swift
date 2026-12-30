@@ -237,7 +237,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             return
         }
         guard let screen = NSScreen.glasses else {
-            if window != nil { plog("glasses display: gone") }
+            if window != nil {
+                plog("glasses display: gone")
+                displays?.sizesMayChange()
+            }
             window?.shut()
             window = nil
             windowDepth.stop()

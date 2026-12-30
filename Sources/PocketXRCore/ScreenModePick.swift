@@ -55,6 +55,11 @@ public enum ScreenModePick {
         return nearest.map { .change($0) } ?? .missing
     }
 
+    /// Whether a screen asked for in HiDPI is in the mode macOS falls back to: all of its pixels and no doubling.
+    public static func undoubled(now: ScreenModeOffer, width: Int, height: Int, hiDPI: Bool) -> Bool {
+        hiDPI && !now.hiDPI && now.width == width * 2 && now.height == height * 2
+    }
+
     /// The listed modes for the log, each size once.
     public static func words(_ offers: [ScreenModeOffer]) -> String {
         var seen = [String]()

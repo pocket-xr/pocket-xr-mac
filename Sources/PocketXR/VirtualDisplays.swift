@@ -35,6 +35,8 @@ final class VirtualDisplays {
     /// The displays whose mode has been looked at once (see [modeChanges]). A size picked later in System Settings is
     /// the user's own and is left alone.
     private var modeChecked = Set<CGDirectDisplayID>()
+    /// The displays to look at once more, after the glasses' display was re-plugged ([sizesMayChange]).
+    private var lookAgain = Set<CGDirectDisplayID>()
     private let queue = DispatchQueue(label: "Pocket XR virtual displays")
 
     /// Makes [count] displays of [width]x[height]. Logs and returns fewer if macOS refuses.
@@ -104,7 +106,8 @@ final class VirtualDisplays {
     }
 
     /// The displays that opened in another mode than the one asked for, each with the mode to put it in
-    /// ([ScreenModePick]). Each display is looked at once, when its mode can first be read. Logs what it finds.
+    /// ([ScreenModePick]). Each display is looked at once, when its mode can first be read, and again after the glasses'
+    /// display was re-plugged ([sizesMayChange]). Logs what it finds.
     private func modeChanges() -> [CGDirectDisplayID: CGDisplayMode] {
         var out = [CGDirectDisplayID: CGDisplayMode]()
         // Without this option macOS leaves out the HiDPI modes.
@@ -112,6 +115,8 @@ final class VirtualDisplays {
         for s in screens where !modeChecked.contains(s.id) {
             guard let now = realMode(s) else { continue }
             modeChecked.insert(s.id)
+            if lookAgain.remove(s.id) != nil,
+               !ScreenModePick.undoubled(now: Self.offer(now), width: s.width, height: s.height, hiDPI: s.hiDPIAsked) { continue }
             let modes = ((CGDisplayCopyAllDisplayModes(s.id, options) as? [CGDisplayMode]) ?? [])
                 .filter { $0.isUsableForDesktopGUI() }
             let offers = modes.map(Self.offer)
@@ -129,6 +134,14 @@ final class VirtualDisplays {
             }
         }
         return out
+    }
+
+    /// The glasses' display went away: a 3D switch re-plugs it, and macOS sets every display up again. A tester's M1 on
+    /// 0.5.26 then had its floating screens back at 2880x1620 points, half the size meant, until a restart. So the next
+    /// [arrange] looks at them once more, for that fault alone ([ScreenModePick.undoubled]): another size is the user's.
+    func sizesMayChange() {
+        lookAgain.formUnion(modeChecked)
+        modeChecked.removeAll()
     }
 
     private static func offer(_ m: CGDisplayMode) -> ScreenModeOffer {
