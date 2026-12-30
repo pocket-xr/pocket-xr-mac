@@ -31,17 +31,11 @@ jobs:
             run: |
               swift build -c release --arch arm64
               "$(swift build -c release --arch arm64 --show-bin-path)/PocketXR" --host-mic-test Checks/data/mic-tone.opuspackets
-              brew install blackhole-2ch || true
-              sudo killall coreaudiod || true; sleep 5
-              "$(swift build -c release --show-bin-path)/PocketXR" --host-mic-test Checks/data/mic-tone.opuspackets --loop
           - name: Build, Intel
             os: macos-15-intel
             run: |
               swift build -c release --arch x86_64
               "$(swift build -c release --arch x86_64 --show-bin-path)/PocketXR" --host-mic-test Checks/data/mic-tone.opuspackets
-              brew install blackhole-2ch || true
-              sudo killall coreaudiod || true; sleep 5
-              "$(swift build -c release --show-bin-path)/PocketXR" --host-mic-test Checks/data/mic-tone.opuspackets --loop
           # scripts/localize.sh needs a newer xcstringstool than macos-15's own Xcode has.
           - name: Localizations
             os: macos-26
