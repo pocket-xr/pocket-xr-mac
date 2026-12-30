@@ -176,7 +176,7 @@ final class HostScreens: @unchecked Sendable {
         for (index, display) in displays {
             let id = display.displayID
             if outSet.contains(index) {
-                if CGDisplayMirrorsDisplay(id) != kCGNullDirectDisplay { CGConfigureDisplayMirrorOfDisplay(config, id, kCGNullDirectDisplay); changed = true }
+                CGConfigureDisplayMirrorOfDisplay(config, id, kCGNullDirectDisplay); changed = true
             } else if CGDisplayMirrorsDisplay(id) != master {
                 CGConfigureDisplayMirrorOfDisplay(config, id, master)
                 changed = true
