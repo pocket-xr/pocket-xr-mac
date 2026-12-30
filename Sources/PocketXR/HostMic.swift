@@ -276,16 +276,26 @@ final class HostMic: @unchecked Sendable {
             gather.lock(); heard += UnsafeBufferPointer(start: c[0], count: Int(b.frameLength)); gather.unlock()
         }
         do { try engine.start() } catch { print("listening: \(error): FAILED"); return 1 }
-        for n in 0..<150 {
-            let p = packets[n % packets.count]
-            shared.received([UInt8(n & 0xFF), UInt8(n >> 8)] + p, host: 1)
-            Thread.sleep(forTimeInterval: 0.02)
+        // By the clock, as a phone sends: GitHub's Macs can sleep five times longer than asked, and packets sent late
+        // only show that the buffer runs dry.
+        let start = now()
+        var n = 0
+        while n < 400 {
+            while n < 400, now() - start >= Double(n) * 0.02 {
+                shared.received([UInt8(n & 0xFF), UInt8(n >> 8)] + packets[n % packets.count], host: 1)
+                n += 1
+            }
+            Thread.sleep(forTimeInterval: 0.005)
         }
         engine.stop()
         gather.lock(); let all = heard; gather.unlock()
-        // The middle second: past the start and the device's opening.
-        let middle = Array(all.dropFirst(all.count / 2).prefix(Int(format.sampleRate / 2)))
-        let ok = isTone(middle, "heard from \(found.uid)", rate: format.sampleRate)
+        shared.queue.sync { shared.stats() }
+        // Half a second of whole tone somewhere: that is the voice coming through. A slow machine leaves gaps elsewhere.
+        let half = Int(format.sampleRate / 2)
+        print("heard \(all.count) samples from \(found.uid)")
+        let ok = stride(from: 0, to: max(all.count - half, 0), by: half / 2).contains {
+            isTone(Array(all[$0..<($0 + half)]), "at \(Double($0) / format.sampleRate) s", rate: format.sampleRate)
+        }
         print("loop: \(ok ? "ok" : "FAILED")")
         return decoded && ok ? 0 : 1
     }
