@@ -20,6 +20,12 @@ func screenModeChecks() {
     check(pick(listed[1], Array(listed.prefix(2))) == .keep, "no HiDPI listed and the size is right: nothing better")
     check(pick(listed[0], [listed[0]]) == .missing, "the size is not listed")
     check(pick(listed[0], []) == .missing, "nothing listed")
+    // After a 3D switch: the same fault is put right again, a size the user picked is not.
+    func undoubled(_ now: ScreenModeOffer, hiDPI: Bool = true) -> Bool {
+        ScreenModePick.undoubled(now: now, width: 1440, height: 810, hiDPI: hiDPI)
+    }
+    check(undoubled(listed[0]) && !undoubled(listed[3]) && !undoubled(offer(1280, 720, 2, 120)) && !undoubled(listed[1])
+          && !undoubled(listed[0], hiDPI: false), "macOS's own fallback is told from a size the user picked")
     // Without HiDPI (Standard text).
     let plain = [offer(1920, 1080, 1, 0), offer(960, 540, 2, 0)]
     let std = ScreenModePick.choose(now: plain[1], width: 1920, height: 1080, hiDPI: false, hz: 60, offers: plain)

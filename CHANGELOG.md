@@ -2,6 +2,19 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## Unreleased
+
+From a tester's report and logs on 0.5.26 (MacBook Air M1, VITURE Luma Ultra). Not yet tried on a Mac with glasses.
+
+- **The screens stay level after a recenter with the head tilted.** A recenter by hand took the head's whole pose as one
+  fixed turn. With the head 20 degrees down, the room was then tilted by those 20 degrees and the screens leant more the
+  further you looked to a side. The heading is now taken about the room's upright, the pitch about the head's own
+  sideways axis, and the roll on the head's side, so the screen you look at still comes to the middle, level.
+- **Text keeps its size when you switch to 3D.** The glasses' display is plugged in again by a 3D switch, and macOS then
+  put the floating screens back at all of their pixels with no doubling, so everything was half the size until a restart.
+  0.5.26 put this right only when the screens were first placed. They are now looked at again after each switch. A size
+  you picked in System Settings is left alone.
+
 ## 0.5.26
 
 Details: [docs/release-notes-0.5.26.md](docs/release-notes-0.5.26.md). A tester's report (PR 74), and a pull request
