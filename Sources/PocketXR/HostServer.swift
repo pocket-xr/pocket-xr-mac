@@ -190,6 +190,9 @@ final class HostServer: @unchecked Sendable {
         if paired {
             s += Self.e("VirtualDisplayCapable", "true")
             s += Self.e("VirtualDisplayDriverReady", "true")
+            // Pocket XR's own: whether this Mac takes the phone's microphone (no other host has it, so the phone
+            // sends its voice nowhere else).
+            s += Self.e(MicWire.tag, HostMic.offer)
         }
         s += Self.e("LocalIP", local)
         s += Self.e("ServerCodecModeSupport", 0x1 | (shared.hasHevc ? 0x100 : 0))
@@ -403,6 +406,7 @@ final class HostServer: @unchecked Sendable {
         s.audio?.close()
         s.video?.close()
         s.control?.close()
+        HostMic.shared.ended(host: index)
         s.capture = nil; s.encoder = nil; s.audio = nil; s.video = nil; s.control = nil
         if s.keepsAwake { s.keepsAwake = false; HostAwake.streamEnded() }
         if s.display != nil {
@@ -526,6 +530,8 @@ final class HostServer: @unchecked Sendable {
         if display == nil || own { s.input.letterboxIn = (width: s.width, height: s.height) } else { s.input.letterboxIn = nil }
         let input = s.input
         control.input = { input.handle($0) }
+        let host = index
+        control.mic = { HostMic.shared.received($0, host: host) }
         guard let encoder = HostEncoder(width: s.width, height: s.height, fps: s.fps, kbps: s.kbps, codec: s.codec, onFrame: { [weak s] frame, key, taken in
             guard let s, let v = s.video, v.hasClient else { return }
             if !s.firstSent {

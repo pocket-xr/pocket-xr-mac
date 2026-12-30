@@ -46,6 +46,8 @@ let package = Package(
                 .linkedFramework("VideoToolbox"),
                 .linkedFramework("CoreMedia"),
                 .linkedFramework("AudioToolbox"),
+                .linkedFramework("CoreAudio"),
+                .linkedFramework("AVFoundation"),
                 .linkedFramework("Security"),
                 .linkedFramework("Network"),
             ]

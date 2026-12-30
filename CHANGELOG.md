@@ -2,9 +2,11 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
-## Unreleased
+## 0.5.27
 
-From a tester's report and logs on 0.5.26 (MacBook Air M1, VITURE Luma Ultra). Not yet tried on a Mac with glasses.
+Details: [docs/release-notes-0.5.27.md](docs/release-notes-0.5.27.md). From a tester's report and logs on 0.5.26 (MacBook
+Air M1, VITURE Luma Ultra), and a request from a tester with an XREAL Aura. Nothing here has been tried on a Mac with
+glasses yet.
 
 - **The screens stay level after a recenter with the head tilted.** A recenter by hand took the head's whole pose as one
   fixed turn. With the head 20 degrees down, the room was then tilted by those 20 degrees and the screens leant more the
@@ -14,6 +16,10 @@ From a tester's report and logs on 0.5.26 (MacBook Air M1, VITURE Luma Ultra). N
   put the floating screens back at all of their pixels with no doubling, so everything was half the size until a restart.
   0.5.26 put this right only when the screens were first placed. They are now looked at again after each switch. A size
   you picked in System Settings is left alone.
+- **PC screens: your voice can reach the Mac.** With Microphone turned on for a PC screen in Pocket XR on Android, the
+  glasses' or phone's microphone plays into BlackHole, a free virtual microphone you install on the Mac. Pick BlackHole
+  2ch as the microphone in the app that should hear you. Asked for by a tester with an XREAL Aura. A first version for
+  testing. It needs an Android version that is not out yet. Not tried with glasses.
 
 ## 0.5.26
 

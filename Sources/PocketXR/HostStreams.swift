@@ -150,6 +150,8 @@ final class HostVideo: @unchecked Sendable {
 final class HostControl: @unchecked Sendable {
     static let typeIdr: UInt16 = 0x0302, typeInvalidate: UInt16 = 0x0301, typeLossStats: UInt16 = 0x0201,
                typeInput: UInt16 = 0x0206, typeTermination: UInt16 = 0x0109
+    /// The phone's microphone (MicWire): each message's payload.
+    var mic: (([UInt8]) -> Void)?
 
     private let host: UnsafeMutableRawPointer
     private let key: SymmetricKey
@@ -235,6 +237,8 @@ final class HostControl: @unchecked Sendable {
             if inputs == 0 { plog("host: first input from the phone") }
             inputs += 1
             plain.dropFirst(4).withUnsafeBytes { input?($0) }
+        case MicWire.type:
+            mic?(Array(plain.dropFirst(4)))
         default:
             break
         }
