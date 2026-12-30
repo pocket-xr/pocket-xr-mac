@@ -72,5 +72,5 @@ swiftc ${VFS[@]+"${VFS[@]}"} -swift-version 5 -target "$TARGET" -sdk "$SDK" -O -
     Sources/PocketXR/*.swift "$OUT/PocketXRCore.o" "$OUT/CVirtualDisplay.o" "${HOSTNET[@]}" \
     -framework AppKit -framework Metal -framework MetalKit -framework QuartzCore -framework ScreenCaptureKit \
     -framework IOKit -framework CoreVideo -framework VideoToolbox -framework CoreMedia \
-    -framework AudioToolbox -framework Security -framework Network -o "$OUT/PocketXR"
+    -framework AudioToolbox -framework CoreAudio -framework AVFoundation -framework Security -framework Network -o "$OUT/PocketXR"
 echo "built $OUT/PocketXR"

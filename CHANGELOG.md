@@ -2,6 +2,13 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## Unreleased
+
+- **PC screens: your voice can reach the Mac.** With Microphone turned on for a PC screen in Pocket XR on Android, the
+  glasses' or phone's microphone plays into BlackHole, a free virtual microphone you install on the Mac. Pick BlackHole
+  2ch as the microphone in the app that should hear you. Asked for by a tester with an XREAL Aura. A first version for
+  testing. It needs an Android version that is not out yet. Not tried with glasses.
+
 ## 0.5.26
 
 Details: [docs/release-notes-0.5.26.md](docs/release-notes-0.5.26.md). A tester's report (PR 74), and a pull request

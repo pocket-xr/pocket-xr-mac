@@ -108,6 +108,13 @@ if args.contains("--host") {
     RunLoop.main.run()
 }
 
+// PocketXR --host-mic-test FILE [--loop]   the phone's microphone packets in FILE decoded, and with --loop played into
+//                                          BlackHole and heard back (HostMic.test)
+if let i = args.firstIndex(of: "--host-mic-test"), i + 1 < args.count {
+    Log.shared.echo = true
+    exit(HostMic.test(file: args[i + 1], loop: args.contains("--loop")))
+}
+
 guard let device = MTLCreateSystemDefaultDevice() else {
     plog("no Metal device")
     exit(1)
