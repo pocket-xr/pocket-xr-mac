@@ -256,7 +256,8 @@ final class HostMic: @unchecked Sendable {
         }
         let mic = HostMic()
         let pcm = packets.flatMap { mic.decode($0) ?? [] }
-        let decoded = pcm.count == packets.count * MicWire.frame && isTone(Array(pcm.dropFirst(pcm.count / 4)), "decoded")
+        // The first packet comes out short: macOS leaves out the codec's own delay (120 samples, seen on GitHub's Macs).
+        let decoded = pcm.count > (packets.count - 1) * MicWire.frame && isTone(Array(pcm.dropFirst(pcm.count / 4)), "decoded")
         print("\(packets.count) packets, \(pcm.count) samples: \(decoded ? "ok" : "FAILED")")
         guard loop else { return decoded ? 0 : 1 }
         guard let found = find() else { print("no BlackHole: FAILED"); return 1 }
