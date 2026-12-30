@@ -135,7 +135,16 @@ final class HostHelper: @unchecked Sendable {
             if let data { all.append(data) }
             if let nl = all.firstIndex(of: 10) {
                 let line = String(decoding: all[all.startIndex..<nl], as: UTF8.self)
+                let rest = Data(all[all.index(after: nl)...])
                 let remote = HostListener.ip(c.endpoint)
+                // PC helper protocol v2 (HelperProtocolV2): a nonce out, then the signed request on this connection.
+                if let req = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any], req["op"] as? String == "hello" {
+                    let nonce = HelperProtocolV2.nonce()
+                    c.send(content: Data((self.encode(["ok": true, "v": 2, "nonce": nonce]) + "\n").utf8), completion: .contentProcessed { _ in
+                        self.readSigned(c, rest, nonce: nonce, from: remote)
+                    })
+                    return
+                }
                 DispatchQueue.global(qos: .userInitiated).async {
                     let answer = self.answer(line, from: remote)
                     c.send(content: Data((answer + "\n").utf8), completion: .contentProcessed { _ in c.cancel() })
@@ -145,6 +154,62 @@ final class HostHelper: @unchecked Sendable {
             if done || error != nil || all.count > 65536 { c.cancel(); return }
             self.read(c, all)
         }
+    }
+
+    /// v2: the signed request line after the nonce.
+    private func readSigned(_ c: NWConnection, _ got: Data, nonce: String, from remote: String) {
+        if let nl = got.firstIndex(of: 10) {
+            let line = Data(got[got.startIndex..<nl])
+            DispatchQueue.global(qos: .userInitiated).async {
+                let answer = self.signed(line, nonce: nonce, from: remote)
+                c.send(content: Data((answer + "\n").utf8), completion: .contentProcessed { _ in c.cancel() })
+            }
+            return
+        }
+        c.receive(minimumIncompleteLength: 1, maximumLength: 8192) { [weak self] data, _, done, error in
+            guard let self else { return }
+            var all = got
+            if let data { all.append(data) }
+            if all.contains(10) { self.readSigned(c, all, nonce: nonce, from: remote); return }
+            if done || error != nil || all.count > 65536 { c.cancel(); return }
+            self.readSigned(c, all, nonce: nonce, from: remote)
+        }
+    }
+
+    /// v2: checks the signature with the phone's token, then answers the request as if it carried the token.
+    private func signed(_ line: Data, nonce: String, from remote: String) -> String {
+        let no = encode(["ok": false, "why": "not paired"])
+        guard let env = (try? JSONSerialization.jsonObject(with: line)) as? [String: Any],
+              let id = env["id"] as? String, let body = env["body"] as? String, let auth = env["auth"] as? String,
+              let token = phones.keys.first(where: { HelperProtocolV2.same(HelperProtocolV2.tokenId($0), id) }),
+              HelperProtocolV2.same(HelperProtocolV2.sign(token: token, nonce: nonce, body: body), auth),
+              var req = (try? JSONSerialization.jsonObject(with: Data(body.utf8))) as? [String: Any] else {
+            plog("host: a v2 request that does not check out: refused")
+            return no
+        }
+        markV2(token)
+        req["token"] = token
+        guard let data = try? JSONSerialization.data(withJSONObject: req) else { return no }
+        return answer(String(decoding: data, as: UTF8.self), from: remote, signed: true)
+    }
+
+    /// v2: the token ids of phones that have signed a request; their bare token is refused from then on.
+    static var v2File: URL { HostIdentity.folder.appendingPathComponent("phones-v2.json") }
+
+    private func usesV2(_ token: String) -> Bool {
+        guard let data = try? Data(contentsOf: Self.v2File), let ids = (try? JSONSerialization.jsonObject(with: data)) as? [String] else { return false }
+        return ids.contains(HelperProtocolV2.tokenId(token))
+    }
+
+    private func markV2(_ token: String) {
+        phonesLock.lock(); defer { phonesLock.unlock() }
+        var ids = (try? Data(contentsOf: Self.v2File)).flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String] } ?? []
+        let id = HelperProtocolV2.tokenId(token)
+        guard !ids.contains(id) else { return }
+        ids.append(id)
+        guard let data = try? JSONSerialization.data(withJSONObject: ids) else { return }
+        try? FileManager.default.createDirectory(at: HostIdentity.folder, withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: Self.v2File.path, contents: data, attributes: [.posixPermissions: 0o600])
     }
 
     private func encode(_ o: [String: Any]) -> String {
@@ -204,7 +269,7 @@ final class HostHelper: @unchecked Sendable {
     /// Forgets every phone allowed here (they are asked again).
     func forgetPhones() { phones = [:] }
 
-    private func answer(_ line: String, from address: String) -> String {
+    private func answer(_ line: String, from address: String, signed: Bool = false) -> String {
         guard let data = line.data(using: .utf8), let req = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
             return encode(["ok": false, "why": "not a request"])
         }
@@ -220,6 +285,11 @@ final class HostHelper: @unchecked Sendable {
             return encode(["ok": true, "token": token, "pc": computerName])
         }
         guard let token = req["token"] as? String, phones[token] != nil else { return encode(["ok": false, "why": "not paired"]) }
+        if !signed && usesV2(token) {
+            // A phone that has signed before never sends its bare token, so this is someone else's copy.
+            plog("host: a bare token from a phone that uses v2: refused")
+            return encode(["ok": false, "why": "update Pocket XR"])
+        }
         switch op {
         case "apollo-pin":
             guard let pin = Self.text(req["pin"]) else { return encode(["ok": false, "why": "no PIN"]) }
