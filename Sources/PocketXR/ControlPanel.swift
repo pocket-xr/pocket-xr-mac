@@ -202,7 +202,7 @@ struct ControlPanelStrip: View {
                     .foregroundColor(Color.lookInk2)
                     .padding(.trailing, 2)
                 SettingsChip("3D", lit: state.stereo)
-                SettingsChip("Steady", lit: state.steady)
+                SettingsChip(String(localized: "Steady", comment: "Settings status: the short name of Steady mode."), lit: state.steady)
             }
         }
         .padding(.trailing, ControlPanelMetrics.side)
@@ -475,7 +475,7 @@ struct ControlPanelSliderRow: View {
                 .font(Font.system(size: 13, weight: .regular).monospacedDigit())
                 .foregroundColor(Color.lookInk2)
                 .lineLimit(1)
-                .frame(width: 46, alignment: .trailing)
+                .frame(width: 54, alignment: .trailing)
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, SettingsMetrics.inset)

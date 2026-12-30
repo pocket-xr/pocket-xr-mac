@@ -18,6 +18,7 @@ let supportedLocales = loadSupportedLocales()
 let pluralCategories: [String: Set<String>] = [
     "en": ["one", "other"],
     "fr": ["one", "many", "other"],
+    "zh-Hant": ["other"],
 ]
 let requiredInfoPlistKeys = [
     "CFBundleDisplayName",

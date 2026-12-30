@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Pocket XR</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Pocket XR 會透過眼鏡的攝影機觀察你的手，用來移動指標，並在你捏合時點按。畫面只會留在你的 Mac 上。</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Pocket XR 是採用 GNU GPL 3.0 授權的自由軟體。</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Pocket XR 會透過眼鏡的 USB 連接線讀取頭部追蹤資料（macOS 將它視為區域網路），並尋找你的電腦來顯示電腦螢幕。</string>
+</dict>
+</plist>

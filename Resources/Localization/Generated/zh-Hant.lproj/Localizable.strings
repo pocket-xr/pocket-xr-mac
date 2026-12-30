@@ -1,0 +1,1328 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>    For the glasses plugged into this Mac. Glasses on a phone open PC screens from the phone.</key>
+	<string>    適用於接在這部 Mac 上的眼鏡。接在手機上的眼鏡，請從手機開啟電腦螢幕。</string>
+	<key>    No glasses are plugged into this Mac. Glasses on a phone open PC screens from the phone.</key>
+	<string>    這部 Mac 沒有接上眼鏡。接在手機上的眼鏡，請從手機開啟電腦螢幕。</string>
+	<key>"Quit and put the glasses back" returns your glasses to normal.</key>
+	<string>「結束並還原眼鏡」會讓眼鏡恢復平常的狀態。</string>
+	<key>%1$@ is already %2$@.</key>
+	<string>%1$@ 已經用於「%2$@」。</string>
+	<key>%1$@ · %2$@ wide · %3$@ away</key>
+	<string>%1$@ · 寬 %2$@ · 距離 %3$@</string>
+	<key>%1$@, each %2$@ wide</key>
+	<string>%1$@，每個寬 %2$@</string>
+	<key>%1$lld of %2$lld</key>
+	<string>第 %1$lld 個，共 %2$lld 個</string>
+	<key>%@ did not let this Mac in. Try again, or pair in Moonlight.</key>
+	<string>「%@」沒有允許這部 Mac 連線。請再試一次，或在 Moonlight 中配對。</string>
+	<key>%@ gives one PC screen. For more, choose Set up PC screens in the Pocket XR PC helper there.</key>
+	<string>「%@」只提供一個電腦螢幕。如需更多，請在那部電腦的 Pocket XR 電腦輔助程式中選擇 Set up PC screens。</string>
+	<key>%@ on its own would stop that key typing. Add Control, Option or Command. Esc cancels.</key>
+	<string>單獨使用 %@ 會讓這個按鍵無法打字。請加上 Control、Option 或 Command。按 Esc 取消。</string>
+	<key>%@ shows or hides this</key>
+	<string>按 %@ 顯示或隱藏</string>
+	<key>%@, pinch and hold</key>
+	<string>%@，捏合並按住</string>
+	<key>%@, then a short pinch</key>
+	<string>%@，再短暫捏合</string>
+	<key>%@: screens show, without head tracking.</key>
+	<string>%@：可以顯示螢幕，沒有頭部追蹤。</string>
+	<key>%@: screens show. Head tracking is an experimental switch in Settings, untested on a Mac.</key>
+	<string>%@：可以顯示螢幕。頭部追蹤是「設定」裡的實驗性開關，尚未在 Mac 上測試。</string>
+	<key>%@: uses the same head tracking as the Aura. Not tried on a Mac yet.</key>
+	<string>%@：使用與 Aura 相同的頭部追蹤。尚未在 Mac 上試過。</string>
+	<key>%@: works on a Mac, tested by the Pocket XR project.</key>
+	<string>%@：可在 Mac 上使用，已由 Pocket XR 專案測試。</string>
+	<key>1 hand</key>
+	<string>1 隻手</string>
+	<key>2 hands</key>
+	<string>2 隻手</string>
+	<key>3D</key>
+	<string>3D</string>
+	<key>3D and Steady mode</key>
+	<string>3D 與穩定模式</string>
+	<key>3D on or off</key>
+	<string>開啟或關閉 3D</string>
+	<key>3D side by side</key>
+	<string>並排 3D</string>
+	<key>3D, brightness and the light around the screen you look at.</key>
+	<string>3D、亮度，以及注視中螢幕周圍的光暈。</string>
+	<key>A PC screen is on its way.</key>
+	<string>正在開啟電腦螢幕。</string>
+	<key>A fade to black at the edges of what you see, so screens do not end at a hard line.</key>
+	<string>視野邊緣逐漸變黑，螢幕就不會突然被切斷。</string>
+	<key>A fade to black at the edges of what you see, so screens do not end at a hard line. Not in Steady mode, where the glasses hold one flat picture.</key>
+	<string>視野邊緣逐漸變黑，螢幕就不會突然被切斷。穩定模式下不適用，因為眼鏡顯示的是一整張平面畫面。</string>
+	<key>A game controller as a remote for the Space, and Pocket mode.</key>
+	<string>把遊戲控制器當成空間的遙控器，以及口袋模式。</string>
+	<key>A phone is pairing with this Mac's PC screen %@.</key>
+	<string>手機正在與這部 Mac 的電腦螢幕「%@」配對。</string>
+	<key>A pinch still clicks where the pointer is, and the palm gestures still work.</key>
+	<string>捏合仍會在指標位置點按，手掌手勢也仍然有效。</string>
+	<key>A single sign change would mirror the map: the gyro and gravity would disagree. Pocket XR flips one more sign with it, so the map stays a real rotation.</key>
+	<string>只改一個正負號會讓對應變成鏡像，陀螺儀和重力方向就會互相矛盾。Pocket XR 會同時反轉另一個正負號，讓對應維持真正的旋轉。</string>
+	<key>Accessibility</key>
+	<string>輔助使用</string>
+	<key>Accessibility: allowed</key>
+	<string>輔助使用：已允許</string>
+	<key>Add a screen</key>
+	<string>加入一個螢幕</string>
+	<key>Advanced</key>
+	<string>進階</string>
+	<key>Air trackpad</key>
+	<string>隔空軌跡板</string>
+	<key>Allow</key>
+	<string>允許</string>
+	<key>Allow Pocket XR to show this Mac on your phone</key>
+	<string>允許 Pocket XR 在手機上顯示這部 Mac</string>
+	<key>Allow Screen Recording, so Pocket XR can draw your screens.</key>
+	<string>允許螢幕錄影，讓 Pocket XR 能繪製你的螢幕。</string>
+	<key>Allow camera</key>
+	<string>允許使用攝影機</string>
+	<key>Allow in System Settings</key>
+	<string>在「系統設定」中允許</string>
+	<key>Allow the camera under Permissions, then start hands again.</key>
+	<string>請在「權限」下允許使用攝影機，然後再次啟動手勢。</string>
+	<key>Allowed</key>
+	<string>已允許</string>
+	<key>Allowed.</key>
+	<string>已允許。</string>
+	<key>Allowed. Pocket XR can show your screens in the glasses.</key>
+	<string>已允許。Pocket XR 可以在眼鏡中顯示你的螢幕。</string>
+	<key>Almost there</key>
+	<string>快完成了</string>
+	<key>Always</key>
+	<string>一律啟用</string>
+	<key>Always in your menu bar</key>
+	<string>一直都在選單列</string>
+	<key>Amber</key>
+	<string>琥珀色</string>
+	<key>Another app may be using it.</key>
+	<string>可能有其他 App 正在使用。</string>
+	<key>Arrangement</key>
+	<string>設定</string>
+	<key>Arrangement name</key>
+	<string>設定名稱</string>
+	<key>As in a mirror. The box is the whole screen: keep your hand inside it. The dot is the spot on your hand that moves the pointer.</key>
+	<string>就像照鏡子。方框代表整個螢幕：請把手保持在方框內。圓點是手上用來移動指標的位置。</string>
+	<key>Back</key>
+	<string>返回</string>
+	<key>Back axis (Z)</key>
+	<string>後方軸（Z）</string>
+	<key>Back to 100% for yaw sensitivity.</key>
+	<string>將偏航靈敏度恢復為 100%。</string>
+	<key>Back to setup</key>
+	<string>返回設定步驟</string>
+	<key>Battery %@</key>
+	<string>電量 %@</string>
+	<key>Battery %@, plugged in</key>
+	<string>電量 %@，已接上電源</string>
+	<key>Bigger</key>
+	<string>放大</string>
+	<key>Blue</key>
+	<string>藍色</string>
+	<key>Body Anchor</key>
+	<string>固定位置</string>
+	<key>Bottom button: Recentre. Right button: next layout. Left button: Steady mode. Top button: launcher.</key>
+	<string>下方按鈕：重新置中。右側按鈕：下一種排列。左側按鈕：穩定模式。上方按鈕：啟動器。</string>
+	<key>Brightness</key>
+	<string>亮度</string>
+	<key>Bring the screens back in front of you</key>
+	<string>把螢幕帶回你面前</string>
+	<key>Brings the screens in front of where you are looking now.</key>
+	<string>把螢幕移到你目前注視方向的前方。</string>
+	<key>Calibrate hand aim</key>
+	<string>校正手部瞄準</string>
+	<key>Calibrated on %1$@: the five dots land within %2$@ degrees.</key>
+	<string>已於 %1$@ 校正：五個圓點的誤差在 %2$@ 度以內。</string>
+	<key>Calibrating</key>
+	<string>正在校正</string>
+	<key>Calibration</key>
+	<string>校正</string>
+	<key>Calibration could not find the floating screen to show its dots on.</key>
+	<string>校正時找不到可顯示圓點的浮動螢幕。</string>
+	<key>Calibration stopped.</key>
+	<string>校正已停止。</string>
+	<key>Calibration stopped: it needs the hand ray, and not Steady mode.</key>
+	<string>校正已停止：需要使用手部射線，而且不能在穩定模式下進行。</string>
+	<key>Calibration stopped: no pinch for 30 seconds.</key>
+	<string>校正已停止：30 秒內沒有捏合。</string>
+	<key>Calibration stopped: the camera went away.</key>
+	<string>校正已停止：攝影機已中斷連線。</string>
+	<key>Camera</key>
+	<string>攝影機</string>
+	<key>Cancel</key>
+	<string>取消</string>
+	<key>Center</key>
+	<string>置中</string>
+	<key>Change</key>
+	<string>更改</string>
+	<key>Change how many screens you have in Settings. It takes effect when Pocket XR opens again.</key>
+	<string>你可以在「設定」中更改螢幕數量，重新開啟 Pocket XR 後生效。</string>
+	<key>Change the Space from the keyboard, in any app.</key>
+	<string>在任何 App 中，用鍵盤調整你的空間。</string>
+	<key>Changed keys</key>
+	<string>已更改的按鍵</string>
+	<key>Changes your screens all the time.</key>
+	<string>隨時都會調整你的螢幕。</string>
+	<key>Changing it restarts Pocket XR</key>
+	<string>更改後會重新啟動 Pocket XR</string>
+	<key>Changing the glasses' settings…</key>
+	<string>正在更改眼鏡的設定⋯</string>
+	<key>Choosing an axis another row uses swaps the two, so every app axis keeps its own sensor axis.</key>
+	<string>如果選擇另一列正在使用的軸，兩者會互換，讓每個 App 軸都有自己的感測器軸。</string>
+	<key>Click Cancel with the trackpad. It also stops by itself after 30 seconds without a pinch.</key>
+	<string>請用軌跡板按一下「取消」。30 秒內沒有捏合也會自動停止。</string>
+	<key>Click Yes on %@ to let this Mac in.</key>
+	<string>請在「%@」上按一下 Yes，允許這部 Mac 連線。</string>
+	<key>Click the glasses icon to open the menu.</key>
+	<string>按一下眼鏡圖像來打開選單。</string>
+	<key>Close</key>
+	<string>關閉</string>
+	<key>Command</key>
+	<string>Command</string>
+	<key>Connect a DualSense, Xbox or Switch Pro controller, or a pair of Joy-Cons, with Bluetooth or a cable.</key>
+	<string>請用藍牙或連接線接上 DualSense、Xbox、Switch Pro 控制器，或一對 Joy-Con。</string>
+	<key>Connected</key>
+	<string>已連接</string>
+	<key>Connected: %@.</key>
+	<string>已連接：%@。</string>
+	<key>Control</key>
+	<string>Control</string>
+	<key>Control panel</key>
+	<string>控制面板</string>
+	<key>Controls</key>
+	<string>操控</string>
+	<key>Curve</key>
+	<string>弧度</string>
+	<key>D-pad left, right</key>
+	<string>方向鍵左、右</string>
+	<key>D-pad up and down: further and nearer. D-pad left and right: less curve and more curve.</key>
+	<string>方向鍵上、下：拉遠、拉近。方向鍵左、右：減少弧度、增加弧度。</string>
+	<key>D-pad up, down</key>
+	<string>方向鍵上、下</string>
+	<key>Default sensitivity</key>
+	<string>預設靈敏度</string>
+	<key>Delete %@</key>
+	<string>刪除「%@」</string>
+	<key>Depth between windows</key>
+	<string>視窗之間的深度</string>
+	<key>Displays</key>
+	<string>顯示器</string>
+	<key>Distance</key>
+	<string>距離</string>
+	<key>Don't Allow</key>
+	<string>不允許</string>
+	<key>Done</key>
+	<string>完成</string>
+	<key>Dot %1$lld of %2$lld</key>
+	<string>第 %1$lld 個圓點，共 %2$lld 個</string>
+	<key>Downloading Moonlight…</key>
+	<string>正在下載 Moonlight⋯</string>
+	<key>Drag a control: the screens in your glasses change as you do.</key>
+	<string>拖移控制項，眼鏡裡的螢幕會跟著改變。</string>
+	<key>Drag a window onto a floating screen.</key>
+	<string>把視窗拖到浮動螢幕上。</string>
+	<key>Drag one screen, or beside them for all. Pinch to resize.</key>
+	<string>拖移單一螢幕，或拖移旁邊的空白處來移動全部。捏合可調整大小。</string>
+	<key>Drag to move. Pinch or scroll to resize.</key>
+	<string>拖移可移動。捏合或捲動可調整大小。</string>
+	<key>Drags. Keep the pinch and move your hand; let go to drop.</key>
+	<string>拖移。保持捏合並移動手，放開即可放下。</string>
+	<key>Drags. Keep the pinch and turn your head; let go to drop.</key>
+	<string>拖移。保持捏合並轉頭，放開即可放下。</string>
+	<key>Draw smoothing</key>
+	<string>畫面平滑化</string>
+	<key>Drift</key>
+	<string>漂移</string>
+	<key>Each eye gets its own picture, so screens sit at real depth.</key>
+	<string>兩眼各有自己的畫面，螢幕因此有真實的深度。</string>
+	<key>Each eye gets its own picture, so the screens sit at a depth.</key>
+	<string>兩眼各有自己的畫面，讓螢幕呈現深度。</string>
+	<key>Each window on a screen sits a little behind the one in front of it, and the desktop behind them all, so they stand apart as things at different distances do. Only in 3D. Pocket XR reads where your windows are and their order, nothing in them. Not yet tried with glasses.</key>
+	<string>螢幕上的每個視窗都比前面的視窗稍微退後，桌面則在最後面，就像不同距離的物體一樣前後分開。僅適用於 3D。Pocket XR 只會讀取視窗的位置和順序，不會讀取內容。尚未用眼鏡試過。</string>
+	<key>Edge fade</key>
+	<string>邊緣淡出</string>
+	<key>Evens out the head's movement from one frame to the next.</key>
+	<string>讓每一格畫面之間的頭部移動更平順。</string>
+	<key>Every floating screen shows a PC screen.</key>
+	<string>每個浮動螢幕都正在顯示電腦螢幕。</string>
+	<key>Every floating screen shows a PC screen. Add a floating screen in Settings for another.</key>
+	<string>每個浮動螢幕都正在顯示電腦螢幕。如需再開一個，請在「設定」中加入浮動螢幕。</string>
+	<key>Every screen %@ gives is open.</key>
+	<string>「%@」提供的螢幕都已開啟。</string>
+	<key>Every setting goes back to how it came, saved arrangements included. This cannot be undone.</key>
+	<string>所有設定都會恢復成最初的狀態，包含「空間」中已儲存的設定。此動作無法還原。</string>
+	<key>Experimental</key>
+	<string>實驗性功能</string>
+	<key>Eye distance</key>
+	<string>瞳距</string>
+	<key>Five across</key>
+	<string>五個並排</string>
+	<key>Five dots on the floating screen your pointer is on. Hold your hand over each one and pinch.</key>
+	<string>指標所在的浮動螢幕上會出現五個圓點。請把手移到每個圓點上並捏合。</string>
+	<key>Flat</key>
+	<string>平面</string>
+	<key>Floating screens</key>
+	<string>浮動螢幕</string>
+	<key>Floating screens appear when your glasses are plugged in.</key>
+	<string>接上眼鏡後就會出現浮動螢幕。</string>
+	<key>Follows your head</key>
+	<string>跟隨你的頭部</string>
+	<key>For reading and working: the glasses hold the picture completely still themselves. %@ turns it on and off.</key>
+	<string>適合閱讀和工作：由眼鏡自己讓畫面完全靜止。按 %@ 可開啟或關閉。</string>
+	<key>For reading and working: the glasses hold the picture completely still themselves. Works with the Aura; the One series is not tried on a Mac yet.</key>
+	<string>適合閱讀和工作：由眼鏡自己讓畫面完全靜止。可搭配 Aura 使用；One 系列尚未在 Mac 上試過。</string>
+	<key>Forget phones</key>
+	<string>忘記手機</string>
+	<key>Four across</key>
+	<string>四個並排</string>
+	<key>Frames a second</key>
+	<string>每秒畫格數</string>
+	<key>Free and open source, GPL-3.0.</key>
+	<string>自由開放原始碼軟體，GPL-3.0 授權。</string>
+	<key>Further</key>
+	<string>拉遠</string>
+	<key>Further, nearer</key>
+	<string>拉遠、拉近</string>
+	<key>Game controller</key>
+	<string>遊戲控制器</string>
+	<key>Gap</key>
+	<string>間距</string>
+	<key>Get set up</key>
+	<string>開始設定</string>
+	<key>Gives each screen twice the pixels (HiDPI). Takes effect when Pocket XR opens again.</key>
+	<string>讓每個螢幕的像素變為兩倍（HiDPI）。重新開啟 Pocket XR 後生效。</string>
+	<key>Gives the glasses back the settings Pocket XR changed, then closes.</key>
+	<string>還原 Pocket XR 更改過的眼鏡設定，然後關閉。</string>
+	<key>Glasses</key>
+	<string>眼鏡</string>
+	<key>Glasses display delay</key>
+	<string>眼鏡顯示延遲</string>
+	<key>Glasses report</key>
+	<string>眼鏡報告</string>
+	<key>Glasses' camera</key>
+	<string>眼鏡的攝影機</string>
+	<key>Glow colour</key>
+	<string>光暈顏色</string>
+	<key>Goes back to the estimate of where the camera points.</key>
+	<string>恢復為攝影機朝向的估計值。</string>
+	<key>Green</key>
+	<string>綠色</string>
+	<key>Hand ray</key>
+	<string>手部射線</string>
+	<key>Hand tracking</key>
+	<string>手部追蹤</string>
+	<key>Hand tracking has not been tried on a Mac yet. The hand ray needs glasses with a camera macOS can open: the XREAL Aura on firmware 16.1.03 or older. Newer Aura firmware turns the camera off.</key>
+	<string>手部追蹤尚未在 Mac 上試過。手部射線需要 macOS 能開啟攝影機的眼鏡：韌體 16.1.03 或更舊版本的 XREAL Aura。較新的 Aura 韌體會關閉攝影機。</string>
+	<key>Hand tracking starts when your glasses are plugged in.</key>
+	<string>接上眼鏡時就啟動手部追蹤。</string>
+	<key>Hands</key>
+	<string>手勢</string>
+	<key>Hands do not aim in Steady mode</key>
+	<string>穩定模式下無法用手瞄準</string>
+	<key>Hands do not aim in Steady mode, so there is nothing to calibrate.</key>
+	<string>穩定模式下無法用手瞄準，因此不需要校正。</string>
+	<key>Head direction</key>
+	<string>頭部方向</string>
+	<key>Head scroll</key>
+	<string>頭部捲動</string>
+	<key>Head tracking</key>
+	<string>頭部追蹤</string>
+	<key>Head tracking for XREAL Air and VITURE (USB HID)</key>
+	<string>XREAL Air 和 VITURE 的頭部追蹤（USB HID）</string>
+	<key>Head tracking is off</key>
+	<string>頭部追蹤已關閉</string>
+	<key>Head tracking on</key>
+	<string>頭部追蹤已開啟</string>
+	<key>Head tracking with the experimental switch above. Untested on a Mac.</key>
+	<string>可用上方的實驗性開關啟用頭部追蹤。尚未在 Mac 上測試。</string>
+	<key>Help</key>
+	<string>輔助說明</string>
+	<key>Hold Control and Option: moving the pointer carries the screens with it, scrolling makes them larger or smaller.</key>
+	<string>按住 Control 和 Option：移動指標會帶著螢幕一起移動，捲動則可放大或縮小螢幕。</string>
+	<key>Hold a hand up in front of the glasses.</key>
+	<string>請把手舉到眼鏡前方。</string>
+	<key>Hold a hand up where the camera can see it.</key>
+	<string>請把手舉到攝影機看得到的地方。</string>
+	<key>Hold a hand up where the glasses can see it.</key>
+	<string>請把手舉到眼鏡看得到的地方。</string>
+	<key>Hold in for these controls</key>
+	<string>按住以使用這些控制</string>
+	<key>Hold the left stick in to use it on your screens.</key>
+	<string>按住左搖桿，就能用它來控制螢幕。</string>
+	<key>Hold the mouse or trackpad button here for a second to leave</key>
+	<string>在這裡按住滑鼠或軌跡板按鈕一秒即可離開</string>
+	<key>Hold the trackpad button and move back onto your Mac's screen, then keep holding for a second.</key>
+	<string>按住軌跡板按鈕，移回 Mac 的螢幕，然後繼續按住一秒。</string>
+	<key>Hold to leave Pocket mode</key>
+	<string>按住以離開口袋模式</string>
+	<key>Hold your hand so it covers the dot, then touch thumb and first finger together. Go by your hand, not by the pointer: the pointer may be off until this is done.</key>
+	<string>用手遮住圓點，然後讓拇指和食指碰在一起。請以手的位置為準，不要看指標：完成校正前，指標可能不準。</string>
+	<key>Hold your hand where it is comfortable and pinch.</key>
+	<string>把手放在舒適的位置，然後捏合。</string>
+	<key>Hold your hand where it is comfortable and pinch. That spot becomes the middle of the screen.</key>
+	<string>把手放在舒適的位置，然後捏合。該位置會成為螢幕的中央。</string>
+	<key>Holds the screens exactly still while your head is still.</key>
+	<string>頭部靜止時，讓螢幕完全不動。</string>
+	<key>How far ahead Pocket XR works out where your head will be, to make up for the time the glasses take to show a frame.</key>
+	<string>Pocket XR 會提前多少時間預測頭部位置，以補償眼鏡顯示畫面所需的時間。</string>
+	<key>How fast Smooth Follow brings the screens back in front. 100% is the usual speed; below is slower.</key>
+	<string>平滑跟隨把螢幕帶回前方的速度。100% 是一般速度，數值越低越慢。</string>
+	<key>How many of this Mac's screens Pocket XR on your phone can show at once. Changes at once; a screen your phone is showing stays until it closes it.</key>
+	<string>手機上的 Pocket XR 最多能同時顯示這部 Mac 的幾個螢幕。更改後立即生效；手機正在顯示的螢幕會保留到關閉為止。</string>
+	<key>How much depth</key>
+	<string>深度強度</string>
+	<key>How the screens stay put as you turn your head.</key>
+	<string>轉頭時螢幕如何保持在原位。</string>
+	<key>In Steady mode the glasses show your screens side by side on one flat picture. Change their size here. Turn Steady mode off for 3D, layouts, distance and curve.</key>
+	<string>在穩定模式下，眼鏡會把你的螢幕並排顯示在一張平面畫面上。請在這裡更改大小。如需使用 3D、排列、距離和弧度，請關閉穩定模式。</string>
+	<key>In use</key>
+	<string>使用中</string>
+	<key>Install</key>
+	<string>安裝</string>
+	<key>Install Moonlight?</key>
+	<string>要安裝 Moonlight 嗎？</string>
+	<key>Installing Moonlight…</key>
+	<string>正在安裝 Moonlight⋯</string>
+	<key>It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet.</key>
+	<string>拔除眼鏡時會自動結束。螢幕只是蓋上黑色畫面，並沒有關閉，所以 LCD 的背光仍會亮著。尚未在 Mac 上用眼鏡試過。</string>
+	<key>It is always in the menu bar, under the glasses icon.</key>
+	<string>它一直都在選單列的眼鏡圖像裡。</string>
+	<key>It needs a floating screen to show its dots on.</key>
+	<string>需要一個浮動螢幕來顯示圓點。</string>
+	<key>Keep your head still for two seconds so Pocket XR can learn the glasses' drift.</key>
+	<string>請讓頭部靜止兩秒，讓 Pocket XR 學習眼鏡的漂移。</string>
+	<key>Kept for this model (%@). Other glasses keep their own.</key>
+	<string>只適用於這個機型（%@）。其他眼鏡各有自己的設定。</string>
+	<key>Keyboard shortcuts</key>
+	<string>鍵盤快速鍵</string>
+	<key>Keyboard shortcuts are switched off, under Shortcuts.</key>
+	<string>鍵盤快速鍵已在「快速鍵」中關閉。</string>
+	<key>Larger text on every screen, the screens as wide as before, so the side screens do not move further out. Each screen gets fewer points (at 16:9, 125%: 1536 x 864, 150%: 1280 x 720) and is drawn HiDPI, so it stays sharp. Takes effect when Pocket XR opens again. Readability uses its own size.</key>
+	<string>放大每個螢幕上的文字，螢幕寬度不變，所以兩側的螢幕不會往外移。每個螢幕的點數會變少（16:9 時，125%：1536 x 864，150%：1280 x 720），並以 HiDPI 繪製，因此仍然清晰。重新開啟 Pocket XR 後生效。易讀模式使用自己的大小。</string>
+	<key>Larger, clearer text: one screen at 1440 x 810, %@ wide, one pixel for each of your glasses' pixels. Turning it off puts your screens and size back as they were. Takes effect when Pocket XR opens again. Not yet tried with glasses.</key>
+	<string>更大、更清楚的文字：一個 1440 x 810 的螢幕，寬 %@，每個像素對應眼鏡的一個像素。關閉後會恢復原本的螢幕和大小。重新開啟 Pocket XR 後生效。尚未用眼鏡試過。</string>
+	<key>Launcher</key>
+	<string>啟動器</string>
+	<key>Layout</key>
+	<string>排列</string>
+	<key>Learning</key>
+	<string>學習中</string>
+	<key>Learnt</key>
+	<string>已學習</string>
+	<key>Leave without the keyboard</key>
+	<string>不用鍵盤離開</string>
+	<key>Left bumper</key>
+	<string>左肩鍵</string>
+	<key>Left stick</key>
+	<string>左搖桿</string>
+	<key>Left to your games.</key>
+	<string>留給遊戲使用。</string>
+	<key>Left trigger</key>
+	<string>左扳機鍵</string>
+	<key>Less curve</key>
+	<string>減少弧度</string>
+	<key>Less curve, more curve</key>
+	<string>減少弧度、增加弧度</string>
+	<key>Let %@ show this Mac's screens?</key>
+	<string>要讓「%@」顯示這部 Mac 的螢幕嗎？</string>
+	<key>Lets Pocket XR see your hands. The picture is used on this Mac only and is never kept.</key>
+	<string>讓 Pocket XR 看見你的手。畫面只在這部 Mac 上使用，絕不保留。</string>
+	<key>Lets a pinch click for you.</key>
+	<string>讓捏合可以替你點按。</string>
+	<key>Light</key>
+	<string>光線</string>
+	<key>Line up</key>
+	<string>對齊</string>
+	<key>Live movement visualisation</key>
+	<string>即時動作顯示</string>
+	<key>Look</key>
+	<string>注視</string>
+	<key>Look and pinch</key>
+	<string>注視並捏合</string>
+	<key>Look and pinch aims with your head and needs no calibration.</key>
+	<string>「注視並捏合」用頭部瞄準，不需要校正。</string>
+	<key>Look and pinch aims with your head, so there is no reach to set.</key>
+	<string>「注視並捏合」用頭部瞄準，因此不需要設定活動範圍。</string>
+	<key>Look around</key>
+	<string>四處看看</string>
+	<key>Looking for apps</key>
+	<string>正在尋找 App</string>
+	<key>Looking for the camera</key>
+	<string>正在尋找攝影機</string>
+	<key>Looking for the glasses' camera</key>
+	<string>正在尋找眼鏡的攝影機</string>
+	<key>Looking for your PC…</key>
+	<string>正在尋找你的電腦⋯</string>
+	<key>Looks where you look, so your hand aims like a ray.</key>
+	<string>攝影機朝你注視的方向看，所以手就像射線一樣瞄準。</string>
+	<key>Lost them, or sitting somewhere new? Recentre brings them back in front of you: press %@, or pick Recentre in the menu.</key>
+	<string>找不到螢幕，或換了座位嗎？「重新置中」會把螢幕帶回你面前：請按 %@，或在選單中選擇「重新置中」。</string>
+	<key>Main + five stacked</key>
+	<string>主螢幕 + 五個堆疊</string>
+	<key>Main + four stacked</key>
+	<string>主螢幕 + 四個堆疊</string>
+	<key>Main + side</key>
+	<string>主螢幕 + 側邊</string>
+	<key>Main + three stacked</key>
+	<string>主螢幕 + 三個堆疊</string>
+	<key>Main + two stacked</key>
+	<string>主螢幕 + 兩個堆疊</string>
+	<key>Make the Space yours</key>
+	<string>打造自己的空間</string>
+	<key>Makes a zip of the log, with emails, Wi-Fi names and other addresses taken out, and opens an email.</key>
+	<string>將記錄檔製作成 zip，移除其中的電子郵件、Wi-Fi 名稱和其他位址，然後打開一封電子郵件。</string>
+	<key>Menu or Options</key>
+	<string>Menu 或 Options</string>
+	<key>Menu or Options: control panel.</key>
+	<string>Menu 或 Options：控制面板。</string>
+	<key>Moonlight could not be copied into Applications.</key>
+	<string>無法將 Moonlight 拷貝到「應用程式」。</string>
+	<key>Moonlight did not start.</key>
+	<string>Moonlight 沒有啟動。</string>
+	<key>Moonlight was not installed</key>
+	<string>未安裝 Moonlight</string>
+	<key>More curve</key>
+	<string>增加弧度</string>
+	<key>Motion sensor</key>
+	<string>動作感測器</string>
+	<key>Move and resize with the pointer</key>
+	<string>用指標移動和調整大小</string>
+	<key>Move the pointer off the %@ edge of this screen to reach your floating screen, or click it here.</key>
+	<string>將指標移出這個螢幕的%@邊緣，就能到達浮動螢幕；也可以在這裡按一下浮動螢幕。</string>
+	<key>Move the pointer off the %@ edge of this screen to reach your floating screens, or click one here.</key>
+	<string>將指標移出這個螢幕的%@邊緣，就能到達浮動螢幕；也可以在這裡按一下其中一個。</string>
+	<key>Move the pointer off the right edge of your Mac's screen. It is now on the first floating screen, and a ring in the glasses shows where it landed.</key>
+	<string>將指標移出 Mac 螢幕的右側邊緣，它就會出現在第一個浮動螢幕上，眼鏡中的圓環會標示它的位置。</string>
+	<key>Move the screens</key>
+	<string>移動螢幕</string>
+	<key>Move your hand</key>
+	<string>移動你的手</string>
+	<key>Name</key>
+	<string>名稱</string>
+	<key>Nearer</key>
+	<string>拉近</string>
+	<key>Next</key>
+	<string>下一步</string>
+	<key>Next layout</key>
+	<string>下一種排列</string>
+	<key>No Wi-Fi</key>
+	<string>沒有 Wi-Fi</string>
+	<key>No apps found</key>
+	<string>找不到 App</string>
+	<key>No camera found</key>
+	<string>找不到攝影機</string>
+	<key>No camera found on these glasses</key>
+	<string>這副眼鏡上找不到攝影機</string>
+	<key>No controller connected</key>
+	<string>未連接控制器</string>
+	<key>No floating screens yet</key>
+	<string>還沒有浮動螢幕</string>
+	<key>No glasses</key>
+	<string>沒有眼鏡</string>
+	<key>No glasses are plugged into this Mac</key>
+	<string>這部 Mac 沒有接上眼鏡</string>
+	<key>No head tracking</key>
+	<string>沒有頭部追蹤</string>
+	<key>No head tracking reports are arriving.</key>
+	<string>沒有收到頭部追蹤資料。</string>
+	<key>No other computer found. On it, start Apollo (or Pocket XR for Windows), on the same network as this Mac.</key>
+	<string>找不到其他電腦。請在那部電腦上啟動 Apollo（或 Pocket XR for Windows），並確認它與這部 Mac 在同一個網路上。</string>
+	<key>No settings link</key>
+	<string>沒有設定連線</string>
+	<key>None saved yet. Save the Space as it is now and come back to it with one click, here or from the control panel.</key>
+	<string>尚未儲存任何設定。儲存目前的空間後，就能在這裡或控制面板按一下還原。</string>
+	<key>Not allowed yet.</key>
+	<string>尚未允許。</string>
+	<key>Not allowed yet. Pocket XR needs it to show your screens in the glasses.</key>
+	<string>尚未允許。Pocket XR 需要此權限才能在眼鏡中顯示你的螢幕。</string>
+	<key>Not calibrated. The aim uses an estimate of where the camera points.</key>
+	<string>尚未校正。目前使用攝影機朝向的估計值來瞄準。</string>
+	<key>Not in Steady mode.</key>
+	<string>穩定模式下不適用。</string>
+	<key>Not in Steady mode: both eyes see the same flat picture there, so eye distance comes back when Steady mode is off.</key>
+	<string>穩定模式下不適用：兩眼看到的是同一張平面畫面，關閉穩定模式後即可再使用瞳距。</string>
+	<key>Not in Steady mode: the glasses hold one flat picture there, so 3D comes back when Steady mode is off.</key>
+	<string>穩定模式下不適用：眼鏡顯示的是一張平面畫面，關閉穩定模式後即可再使用 3D。</string>
+	<key>Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.</key>
+	<string>未保留：五次捏合與圓點相差 %@ 度。請再試一次，捏合時讓手遮住每個圓點。</string>
+	<key>Not now</key>
+	<string>現在不要</string>
+	<key>Not plugged in yet. Plug them into a USB-C port that carries video. The tour works without them.</key>
+	<string>尚未接上。請接到支援影像輸出的 USB-C 埠。沒有眼鏡也能進行導覽。</string>
+	<key>Not saved</key>
+	<string>未儲存</string>
+	<key>Not set. The box rests in the middle of the picture, a little low.</key>
+	<string>尚未設定。方框位於畫面中央略低的位置。</string>
+	<key>Not tried on a Mac yet</key>
+	<string>尚未在 Mac 上試過</string>
+	<key>Not tried with a controller on a Mac yet. It moves, resizes and recentres your screens; it does not click for you.</key>
+	<string>尚未在 Mac 上用控制器試過。它可以移動、縮放和重新置中螢幕，但不能替你點按。</string>
+	<key>Not tried yet</key>
+	<string>尚未試過</string>
+	<key>Not used in Steady mode: the screens sit in a row on the glasses' flat picture.</key>
+	<string>穩定模式下不適用：螢幕會在眼鏡的平面畫面上排成一列。</string>
+	<key>Nothing is called “%@”.</key>
+	<string>沒有名為「%@」的項目。</string>
+	<key>Nothing saved yet.</key>
+	<string>尚未儲存任何設定。</string>
+	<key>Nothing to hold</key>
+	<string>不需要按住</string>
+	<key>Off</key>
+	<string>關閉</string>
+	<key>Off: three taps do nothing; use the menu or shortcut. On: three taps switch Steady mode where the glasses have it, else Body Anchor and Smooth Follow.</key>
+	<string>關閉：輕點三下不會有作用，請使用選單或快速鍵。開啟：輕點三下會切換穩定模式（眼鏡支援時），否則在固定位置和平滑跟隨之間切換。</string>
+	<key>On</key>
+	<string>開啟</string>
+	<key>On: %@. Off: choose which sensor axis each app axis reads.</key>
+	<string>開啟：%@。關閉：自行選擇每個 App 軸要讀取的感測器軸。</string>
+	<key>On: your phone can show this Mac's screens</key>
+	<string>開啟：手機可以顯示這部 Mac 的螢幕</string>
+	<key>One more screen, to the left of the others, showing your Mac's own screen as it is, so you can read it in the glasses without moving apps over. Takes effect at once. Not yet tried with glasses.</key>
+	<string>在其他螢幕左側多加一個螢幕，原樣顯示 Mac 自己的螢幕，不用搬移 App 就能在眼鏡中閱讀。立即生效。尚未用眼鏡試過。</string>
+	<key>Open Accessibility</key>
+	<string>打開「輔助使用」</string>
+	<key>Open Displays settings</key>
+	<string>打開「顯示器」設定</string>
+	<key>Open Pocket XR again to use this change.</key>
+	<string>重新開啟 Pocket XR 以套用這項更改。</string>
+	<key>Open Screen Recording</key>
+	<string>打開「螢幕與系統錄音」</string>
+	<key>Open System Settings</key>
+	<string>打開「系統設定」</string>
+	<key>Open at login</key>
+	<string>登入時開啟</string>
+	<key>Open moonlight-stream.org</key>
+	<string>打開 moonlight-stream.org</string>
+	<key>Open the control panel</key>
+	<string>打開控制面板</string>
+	<key>Open the control panel when Pocket XR starts</key>
+	<string>Pocket XR 啟動時打開控制面板</string>
+	<key>Open the tour</key>
+	<string>打開導覽</string>
+	<key>Opening %@…</key>
+	<string>正在開啟「%@」⋯</string>
+	<key>Opens or closes the launcher.</key>
+	<string>打開或關閉啟動器。</string>
+	<key>Option</key>
+	<string>Option</string>
+	<key>Optional</key>
+	<string>選用</string>
+	<key>Other computer</key>
+	<string>其他電腦</string>
+	<key>Other glasses</key>
+	<string>其他眼鏡</string>
+	<key>Page %1$lld of %2$lld</key>
+	<string>第 %1$lld 頁，共 %2$lld 頁</string>
+	<key>Pair</key>
+	<string>配對</string>
+	<key>Pairing with %@…</key>
+	<string>正在與「%@」配對⋯</string>
+	<key>Palm to your face</key>
+	<string>手掌朝向臉部</string>
+	<key>Palm to your face (back of the hand to the camera)</key>
+	<string>手掌朝向臉部（手背朝向攝影機）</string>
+	<key>Permission</key>
+	<string>權限</string>
+	<key>Permissions</key>
+	<string>權限</string>
+	<key>Permissions it needs…</key>
+	<string>所需權限⋯</string>
+	<key>Picture</key>
+	<string>畫面</string>
+	<key>Picture: a Mac and glasses, the cable not plugged in yet.</key>
+	<string>圖片：一部 Mac 和一副眼鏡，連接線還沒接上。</string>
+	<key>Picture: a Mac joined to glasses by a cable, with light running along it.</key>
+	<string>圖片：Mac 與眼鏡用連接線相連，光線沿著線流動。</string>
+	<key>Picture: glass screens floating in an arc above a small Mac, the middle one lit.</key>
+	<string>圖片：幾面玻璃般的螢幕呈弧形浮在小小的 Mac 上方，中間的螢幕亮著。</string>
+	<key>Picture: the menu opens from the glasses icon in the menu bar. Then the cable is unplugged and the windows glide back onto the Mac's screen.</key>
+	<string>圖片：從選單列的眼鏡圖像打開選單。接著拔除連接線，視窗滑回 Mac 的螢幕。</string>
+	<key>Picture: the pointer leaves the right edge of the Mac's screen and is on the first floating screen. Then it carries a window across.</key>
+	<string>圖片：指標離開 Mac 螢幕的右側邊緣，來到第一個浮動螢幕，再把一個視窗帶過去。</string>
+	<key>Picture: the view turns away and the screens slide out of sight. A press on Control, Option and R brings them back in front.</key>
+	<string>圖片：視線轉開，螢幕滑出視野。按下 Control、Option 和 R 後，螢幕回到前方。</string>
+	<key>Picture: two pictures, one for each eye, come together into screens at depth. Then the screens line up in a row that holds still.</key>
+	<string>圖片：兩眼各自的畫面合而為一，形成有深度的螢幕。接著螢幕排成一列，靜止不動。</string>
+	<key>Picture: your screens around your Mac, and a tick.</key>
+	<string>圖片：你的螢幕圍繞著 Mac，還有一個打勾符號。</string>
+	<key>Picture: your screens around your Mac.</key>
+	<string>圖片：你的螢幕圍繞著 Mac。</string>
+	<key>Picture: your screens seen from behind your seat. They grow, come nearer and curve as the controls change.</key>
+	<string>圖片：從座位後方看到的螢幕，會隨著控制項改變而放大、拉近和彎曲。</string>
+	<key>Pin</key>
+	<string>釘選</string>
+	<key>Pinch</key>
+	<string>捏合</string>
+	<key>Pinch and move</key>
+	<string>捏合並移動</string>
+	<key>Pinch now</key>
+	<string>請立即捏合</string>
+	<key>Pink</key>
+	<string>粉紅色</string>
+	<key>Pitch</key>
+	<string>俯仰</string>
+	<key>Place</key>
+	<string>位置</string>
+	<key>Plug in your glasses</key>
+	<string>請接上眼鏡</string>
+	<key>Plug in your glasses first</key>
+	<string>請先接上眼鏡</string>
+	<key>Plug in your glasses to set their motion sensor.</key>
+	<string>接上眼鏡即可設定動作感測器。</string>
+	<key>Plug in your glasses.</key>
+	<string>接上眼鏡。</string>
+	<key>Pocket XR captures its own virtual screens to draw them in your glasses. Nothing leaves your Mac.</key>
+	<string>Pocket XR 會擷取自己建立的虛擬螢幕，並繪製到眼鏡中。所有內容都不會離開你的 Mac。</string>
+	<key>Pocket XR draws the pointer itself, so it moves as soon as your mouse does instead of a frame or more late. Not yet tried with glasses.</key>
+	<string>由 Pocket XR 自己繪製指標，滑鼠一動指標就會跟著動，不會延遲一格畫面以上。尚未用眼鏡試過。</string>
+	<key>Pocket XR needs two permissions, in System Settings, Privacy &amp; Security:</key>
+	<string>Pocket XR 需要兩項權限，請前往「系統設定」&gt;「隱私權與安全性」：</string>
+	<key>Pocket XR now does the PC helper's job</key>
+	<string>Pocket XR 現在已能取代電腦輔助程式</string>
+	<key>Pocket XR on the phone wants to show this Mac's screens in the glasses, with its mouse and keyboard. You can take this back with Forget phones in Pocket XR's menu.</key>
+	<string>手機上的 Pocket XR 想在眼鏡中顯示這部 Mac 的螢幕，並使用它的滑鼠和鍵盤。你可以隨時在 Pocket XR 的選單中選擇「忘記手機」來取消。</string>
+	<key>Pocket XR puts your Mac's screens in your glasses, as large screens floating around you. They hold their place as you look around, and your keyboard and trackpad work as always.</key>
+	<string>Pocket XR 把 Mac 的螢幕放進眼鏡裡，變成圍繞著你的大型浮動螢幕。轉頭查看時，螢幕會留在原位，鍵盤和軌跡板也照常使用。</string>
+	<key>Pocket XR shows your PC's screens with Moonlight, a free app (moonlight-stream.org). Pocket XR can download it from its makers on GitHub and put it in your Applications folder. It takes a minute.</key>
+	<string>Pocket XR 使用免費的 Moonlight（moonlight-stream.org）來顯示電腦的螢幕。Pocket XR 可以從開發者的 GitHub 下載，並放進「應用程式」檔案夾。大約需要一分鐘。</string>
+	<key>Pocket XR starts when you log in to your Mac.</key>
+	<string>登入 Mac 時就啟動 Pocket XR。</string>
+	<key>Pocket XR switches the glasses to 3D by itself where they allow it; the Aura does. %@ turns it on and off.</key>
+	<string>只要眼鏡支援，Pocket XR 就會自動切換到 3D，例如 Aura。按 %@ 可開啟或關閉。</string>
+	<key>Pocket XR waits in the menu bar for your glasses.</key>
+	<string>Pocket XR 會在選單列等候你接上眼鏡。</string>
+	<key>Pocket mode</key>
+	<string>口袋模式</string>
+	<key>Point</key>
+	<string>指向</string>
+	<key>Point and pinch in the air, seen by your glasses' camera.</key>
+	<string>透過眼鏡的攝影機，用手在空中指向和捏合。</string>
+	<key>Point at the dot and pinch</key>
+	<string>指向圓點並捏合</string>
+	<key>Point it at you, with your hand in view.</key>
+	<string>將攝影機對著你，並讓手出現在畫面中。</string>
+	<key>Pointer follows head</key>
+	<string>指標跟隨頭部</string>
+	<key>Pointer to the screen I look at</key>
+	<string>將指標移到我注視的螢幕</string>
+	<key>Pointer: next screen</key>
+	<string>指標：下一個螢幕</string>
+	<key>Pointer: previous screen</key>
+	<string>指標：上一個螢幕</string>
+	<key>Press the left stick in and keep it in to use the controls below. Let go, and the controller is your game's again.</key>
+	<string>按住左搖桿，即可使用下方的控制。放開後，控制器就會交還給遊戲。</string>
+	<key>Press the new keys…</key>
+	<string>請按下新的按鍵⋯</string>
+	<key>Purple</key>
+	<string>紫色</string>
+	<key>Put the pointer on %@</key>
+	<string>將指標移到%@</string>
+	<key>Put the pointer on this Mac's screen</key>
+	<string>將指標移到這部 Mac 的螢幕</string>
+	<key>Puts the box back in the middle of the picture, a little low.</key>
+	<string>將方框移回畫面中央略低的位置。</string>
+	<key>Puts the middle of the screen you are looking at in the centre of the view, in yaw and pitch, with the screen level.</key>
+	<string>將你注視中的螢幕移到視野正中央，並讓螢幕保持水平。</string>
+	<key>Putting the glasses back…</key>
+	<string>正在還原眼鏡設定⋯</string>
+	<key>Quick pointer</key>
+	<string>快速指標</string>
+	<key>Quit</key>
+	<string>結束</string>
+	<key>Quit the old Pocket XR PC helper (Pocket XR does its job now)…</key>
+	<string>結束舊版 Pocket XR 電腦輔助程式（Pocket XR 已能取代它）⋯</string>
+	<key>Quit them</key>
+	<string>結束它們</string>
+	<key>Readability</key>
+	<string>易讀模式</string>
+	<key>Recentre</key>
+	<string>重新置中</string>
+	<key>Recentre follows head tilt</key>
+	<string>重新置中時配合頭部俯仰</string>
+	<key>Recentre with your head more than 15 degrees up or down puts the screens where you look.</key>
+	<string>重新置中時，如果頭部抬高或低下超過 15 度，螢幕會放在你注視的位置。</string>
+	<key>Recentres the screens in front of you.</key>
+	<string>將螢幕重新置中到你面前。</string>
+	<key>Red</key>
+	<string>紅色</string>
+	<key>Remove %@</key>
+	<string>移除「%@」</string>
+	<key>Remove a screen</key>
+	<string>移除一個螢幕</string>
+	<key>Rename %@</key>
+	<string>重新命名「%@」</string>
+	<key>Rename in Settings…</key>
+	<string>在「設定」中重新命名⋯</string>
+	<key>Reopen Pocket XR</key>
+	<string>重新開啟 Pocket XR</string>
+	<key>Reports a second</key>
+	<string>每秒回報次數</string>
+	<key>Reset calibration</key>
+	<string>重置校正</string>
+	<key>Reset everything</key>
+	<string>全部重置</string>
+	<key>Reset reach</key>
+	<string>重置活動範圍</string>
+	<key>Reset to default sensitivity</key>
+	<string>重置為預設靈敏度</string>
+	<key>Reset to defaults</key>
+	<string>重置為預設值</string>
+	<key>Reset…</key>
+	<string>重置⋯</string>
+	<key>Restart Pocket XR</key>
+	<string>重新啟動 Pocket XR</string>
+	<key>Restart Pocket XR for the new screens</key>
+	<string>重新啟動 Pocket XR 以套用新的螢幕</string>
+	<key>Restore settings from a file</key>
+	<string>從檔案還原設定</string>
+	<key>Restore…</key>
+	<string>還原⋯</string>
+	<key>Right axis (X)</key>
+	<string>右方軸（X）</string>
+	<key>Right bumper</key>
+	<string>右肩鍵</string>
+	<key>Right bumper: pointer to the next screen. Left bumper: pointer to the previous screen.</key>
+	<string>右肩鍵：指標移到下一個螢幕。左肩鍵：指標移到上一個螢幕。</string>
+	<key>Right stick</key>
+	<string>右搖桿</string>
+	<key>Right stick: move the screens.</key>
+	<string>右搖桿：移動螢幕。</string>
+	<key>Right trigger</key>
+	<string>右扳機鍵</string>
+	<key>Right trigger: bigger. Left trigger: smaller.</key>
+	<string>右扳機鍵：放大。左扳機鍵：縮小。</string>
+	<key>Right-click an app to pin it here.</key>
+	<string>在 App 上按右鍵，即可釘選到這裡。</string>
+	<key>Roll</key>
+	<string>翻滾</string>
+	<key>Save</key>
+	<string>儲存</string>
+	<key>Save a Glasses report</key>
+	<string>儲存眼鏡報告</string>
+	<key>Save or load</key>
+	<string>儲存或載入</string>
+	<key>Save settings to a file</key>
+	<string>將設定儲存為檔案</string>
+	<key>Save this arrangement</key>
+	<string>儲存目前的設定</string>
+	<key>Saved arrangements</key>
+	<string>已儲存的設定</string>
+	<key>Saved arrangements: %@</key>
+	<string>已儲存的設定：%@</string>
+	<key>Saves what Pocket XR knows about your glasses to a file, to send when something is wrong.</key>
+	<string>將 Pocket XR 掌握的眼鏡資訊儲存為檔案，發生問題時可以傳送給開發者。</string>
+	<key>Save…</key>
+	<string>儲存⋯</string>
+	<key>Screen %lld</key>
+	<string>螢幕 %lld</string>
+	<key>Screen 1 is this Mac's own screen</key>
+	<string>螢幕 1 是這部 Mac 自己的螢幕</string>
+	<key>Screen Recording</key>
+	<string>螢幕錄影</string>
+	<key>Screen Recording: allowed</key>
+	<string>螢幕錄影：已允許</string>
+	<key>Screen gap</key>
+	<string>螢幕間距</string>
+	<key>Screen ratio</key>
+	<string>螢幕比例</string>
+	<key>Screens</key>
+	<string>螢幕</string>
+	<key>Screens drift after your head, so they are always nearly in front of you.</key>
+	<string>螢幕會緩緩跟著你的頭部移動，幾乎一直保持在你面前。</string>
+	<key>Screens for your phone</key>
+	<string>提供給手機的螢幕</string>
+	<key>Screens only</key>
+	<string>僅顯示螢幕</string>
+	<key>Screens shown without head tracking.</key>
+	<string>可顯示螢幕，沒有頭部追蹤。</string>
+	<key>Screens stay where they are as you turn your head.</key>
+	<string>轉頭時，螢幕會留在原位。</string>
+	<key>Screens stay where they are in the room as you turn your head.</key>
+	<string>轉頭時，螢幕會留在房間裡的原位。</string>
+	<key>Search apps</key>
+	<string>搜尋 App</string>
+	<key>Sees your hands through a camera that faces you.</key>
+	<string>透過對著你的攝影機看見你的手。</string>
+	<key>Sees your hands through the camera in your glasses.</key>
+	<string>透過眼鏡上的攝影機看見你的手。</string>
+	<key>Selected</key>
+	<string>已選取</string>
+	<key>Send logs to Mike</key>
+	<string>傳送記錄給 Mike</string>
+	<key>Set your reach</key>
+	<string>設定活動範圍</string>
+	<key>Set: the box is centred where you pinched.</key>
+	<string>已設定：方框以你捏合的位置為中心。</string>
+	<key>Settings</key>
+	<string>設定</string>
+	<key>Settings for</key>
+	<string>設定對象</string>
+	<key>Settings link open</key>
+	<string>設定連線已開啟</string>
+	<key>Settings lists every shortcut.</key>
+	<string>所有快速鍵都列在「設定」中。</string>
+	<key>Settings…</key>
+	<string>設定⋯</string>
+	<key>Sharper text</key>
+	<string>更清晰的文字</string>
+	<key>Shift</key>
+	<string>Shift</string>
+	<key>Shortcut %@</key>
+	<string>快速鍵 %@</string>
+	<key>Shortcut: %@</key>
+	<string>快速鍵：%@</string>
+	<key>Shortcuts</key>
+	<string>快速鍵</string>
+	<key>Show another computer in these glasses</key>
+	<string>在這副眼鏡中顯示另一部電腦</string>
+	<key>Show in Finder</key>
+	<string>在 Finder 中顯示</string>
+	<key>Show sensor settings</key>
+	<string>顯示感測器設定</string>
+	<key>Show this Mac on your phone</key>
+	<string>在手機上顯示這部 Mac</string>
+	<key>Side by side</key>
+	<string>並排</string>
+	<key>Six across</key>
+	<string>六個並排</string>
+	<key>Size</key>
+	<string>大小</string>
+	<key>Size and shape</key>
+	<string>大小和形狀</string>
+	<key>Skip</key>
+	<string>略過</string>
+	<key>Smaller</key>
+	<string>縮小</string>
+	<key>Smooth Follow</key>
+	<string>平滑跟隨</string>
+	<key>Smooth Follow speed</key>
+	<string>平滑跟隨速度</string>
+	<key>So your phone can reach this Mac from anywhere, over Tailscale or the like, without waking it. While plugged in, this Mac does not sleep when left idle; its screen still can. Uses some power. Closing a MacBook's lid still sleeps it, unless a display is connected. On battery it sleeps as usual.</key>
+	<string>讓手機可以透過 Tailscale 之類的服務，隨時隨地連到這部 Mac，不需要先喚醒它。接上電源時，Mac 閒置也不會睡眠，但螢幕仍可關閉。會消耗一些電力。闔上 MacBook 的螢幕仍會讓它睡眠，除非有連接顯示器。使用電池時則照常睡眠。</string>
+	<key>Soft</key>
+	<string>柔和</string>
+	<key>Space</key>
+	<string>空間</string>
+	<key>Stacked</key>
+	<string>堆疊</string>
+	<key>Standard</key>
+	<string>標準</string>
+	<key>Start hands</key>
+	<string>啟動手勢</string>
+	<key>Start hands first.</key>
+	<string>請先啟動手勢。</string>
+	<key>Start hands to see the picture.</key>
+	<string>啟動手勢即可查看畫面。</string>
+	<key>Start over</key>
+	<string>重新開始</string>
+	<key>Start with the glasses</key>
+	<string>接上眼鏡時啟動</string>
+	<key>Starting</key>
+	<string>正在啟動</string>
+	<key>Status</key>
+	<string>狀態</string>
+	<key>Stay awake on the power adapter</key>
+	<string>接上電源轉接器時保持喚醒</string>
+	<key>Stay awake on the power adapter (the screen may sleep)</key>
+	<string>接上電源轉接器時保持喚醒（螢幕可以睡眠）</string>
+	<key>Steady</key>
+	<string>穩定</string>
+	<key>Steady mode</key>
+	<string>穩定模式</string>
+	<key>Steady mode in 6DoF</key>
+	<string>6DoF 穩定模式</string>
+	<key>Steady mode is on: the glasses show your screens in a row on one flat picture. Size and Screen gap here change that row. Distance, Curve and Layout come back when Steady mode is off.</key>
+	<string>穩定模式已開啟：眼鏡會把你的螢幕排成一列，顯示在一張平面畫面上。這裡的「大小」和「螢幕間距」會調整這一列。關閉穩定模式後，即可再使用「距離」、「弧度」和「排列」。</string>
+	<key>Steady mode needs glasses that can hold the picture themselves. None are plugged in.</key>
+	<string>穩定模式需要能自己固定畫面的眼鏡。目前沒有接上眼鏡。</string>
+	<key>Steady mode uses the glasses' own tracking; these settings do not change it.</key>
+	<string>穩定模式使用眼鏡自己的追蹤功能，這些設定不會影響它。</string>
+	<key>Steady mode: the glasses hold the picture. − and + change its size.</key>
+	<string>穩定模式：由眼鏡固定畫面。按 − 和 + 可更改大小。</string>
+	<key>Step %1$lld of %2$lld</key>
+	<string>步驟 %1$lld，共 %2$lld 步</string>
+	<key>Still lock</key>
+	<string>靜止鎖定</string>
+	<key>Stop hands</key>
+	<string>停止手勢</string>
+	<key>Takes effect when Pocket XR opens again.</key>
+	<string>重新開啟 Pocket XR 後生效。</string>
+	<key>Tap sensitivity</key>
+	<string>輕點靈敏度</string>
+	<key>Tap the glasses' frame twice to recentre, three times to switch the view: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.</key>
+	<string>在眼鏡框上輕點兩下可重新置中，輕點三下可切換顯示方式：眼鏡支援時會開啟或關閉穩定模式，否則在固定位置和平滑跟隨之間切換。每秒最多約輕點 2 下。需要頭部追蹤。輕點靈敏度：想用更輕的力道就調高；沒有輕點卻有反應就調低。尚未在 Mac 上用眼鏡試過：記錄檔會註明每次震動的判斷結果，如果沒有反應，請傳送記錄。</string>
+	<key>Tap the glasses' frame twice to recentre. Three taps switch the view only when the switch below is on: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.</key>
+	<string>在眼鏡框上輕點兩下可重新置中。下方的開關開啟時，輕點三下才會切換顯示方式：眼鏡支援時會開啟或關閉穩定模式，否則在固定位置和平滑跟隨之間切換。每秒最多約輕點 2 下。需要頭部追蹤。輕點靈敏度：想用更輕的力道就調高；沒有輕點卻有反應就調低。尚未在 Mac 上用眼鏡試過：記錄檔會註明每次震動的判斷結果，如果沒有反應，請傳送記錄。</string>
+	<key>Taps on the glasses</key>
+	<string>輕點眼鏡</string>
+	<key>Teach it where you point</key>
+	<string>教它你指向哪裡</string>
+	<key>Ten apps are pinned. Unpin one first.</key>
+	<string>已釘選十個 App。請先取消釘選其中一個。</string>
+	<key>Text size</key>
+	<string>文字大小</string>
+	<key>That is not a Pocket XR settings file.</key>
+	<string>這不是 Pocket XR 的設定檔。</string>
+	<key>That's the tour. Here is what is still to do:</key>
+	<string>導覽到此結束。以下是還沒完成的項目：</string>
+	<key>The VITURE Pro 2 needs this switch too. Other Air and VITURE models are untested on a Mac. macOS may ask you to allow Input Monitoring.</key>
+	<string>VITURE Pro 2 也需要開啟此選項。其他 Air 和 VITURE 機型尚未在 Mac 上測試。macOS 可能會要求你允許「輸入監控」。</string>
+	<key>The air trackpad, with a camera that faces you, has not been tried yet either. Lighting and the camera's angle matter: have the light on your hand, not behind it, and turn the camera until your hand sits in the box.</key>
+	<string>使用對著你的攝影機的隔空軌跡板也還沒有試過。光線和攝影機的角度很重要：請讓光線照在手上，而不是從手的後方照過來，並轉動攝影機，直到手出現在方框內。</string>
+	<key>The camera could not be opened</key>
+	<string>無法開啟攝影機</string>
+	<key>The camera is not allowed yet</key>
+	<string>尚未允許使用攝影機</string>
+	<key>The camera's light is on while hands are running.</key>
+	<string>手勢執行時，攝影機的指示燈會亮著。</string>
+	<key>The camera's picture is black. Is its lens covered, or the room dark?</key>
+	<string>攝影機的畫面是黑的。鏡頭是否被遮住，或是房間太暗？</string>
+	<key>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs to Mike.</key>
+	<string>Mac 螢幕上的控制面板集中了所有功能。關閉後，可以從選單列的眼鏡圖像再次打開；選單裡還有「重新置中」、「設定」、這個導覽和「傳送記錄給 Mike」。</string>
+	<key>The controller is left to your games.</key>
+	<string>控制器留給遊戲使用。</string>
+	<key>The controller is off for Pocket XR.</key>
+	<string>Pocket XR 不使用控制器。</string>
+	<key>The controls below work all the time. For when you are not playing a game.</key>
+	<string>下方的控制隨時有效。適合沒有在玩遊戲的時候使用。</string>
+	<key>The download could not be opened.</key>
+	<string>無法打開下載的檔案。</string>
+	<key>The download did not finish.</key>
+	<string>下載沒有完成。</string>
+	<key>The download has no Moonlight in it.</key>
+	<string>下載的檔案中沒有 Moonlight。</string>
+	<key>The glasses are in 2D now.</key>
+	<string>眼鏡目前是 2D。</string>
+	<key>The glasses are in 3D now.</key>
+	<string>眼鏡目前是 3D。</string>
+	<key>The glasses' settings link is not open yet, so Steady mode cannot be turned on or off. It opens a few seconds after the glasses are plugged in.</key>
+	<string>眼鏡的設定連線尚未開啟，因此無法開啟或關閉穩定模式。接上眼鏡幾秒後就會開啟。</string>
+	<key>The hand aims, a pinch clicks.</key>
+	<string>用手瞄準，捏合即可點按。</string>
+	<key>The keys beside each control do the same from anywhere. Or hold Control and Option: moving the pointer carries the screens, scrolling resizes them.</key>
+	<string>每個控制項旁的按鍵，在任何地方都有相同作用。也可以按住 Control 和 Option：移動指標會帶著螢幕移動，捲動則可調整大小。</string>
+	<key>The outline of the screen you are looking at.</key>
+	<string>你注視中螢幕的外框。</string>
+	<key>The pointer follows the first hand it saw.</key>
+	<string>指標跟隨第一隻偵測到的手。</string>
+	<key>The pointer follows where you look.</key>
+	<string>指標跟隨你注視的位置。</string>
+	<key>The pointer goes where you look while a hand is in view.</key>
+	<string>看得到手時，指標會移到你注視的位置。</string>
+	<key>The pointer goes where your hand is, as you see it through the glasses.</key>
+	<string>指標會移到你透過眼鏡看到的手的位置。</string>
+	<key>The pointer is here</key>
+	<string>指標在這裡</string>
+	<key>The pointer jumps to the screen you look at when it is on another screen.</key>
+	<string>指標在其他螢幕時，會跳到你注視的螢幕。</string>
+	<key>The pointer moves over the screen you are looking at, as on a trackpad in the air.</key>
+	<string>指標會在你注視的螢幕上移動，就像使用空中的軌跡板。</string>
+	<key>The same head tracking as the Aura. The 1S reported working on an M4 Pro Mac; the others not tried on a Mac yet.</key>
+	<string>與 Aura 相同的頭部追蹤。有人回報 1S 可在 M4 Pro Mac 上使用；其他機型尚未在 Mac 上試過。</string>
+	<key>The screens hold their place as you turn your head.</key>
+	<string>轉頭時，螢幕會保持在原位。</string>
+	<key>The shape of each floating screen: 16:9 (1920 x 1080), 16:10 (1920 x 1200), 24:9 (2880 x 1080) or 32:9 (3840 x 1080). A wider ratio shows more desktop at the same Size, with smaller text; raise Text size or Size to read it. Sharper text doubles the pixels. Takes effect when Pocket XR opens again. Readability keeps its own 16:9 shape.</key>
+	<string>每個浮動螢幕的形狀：16:9（1920 x 1080）、16:10（1920 x 1200）、24:9（2880 x 1080）或 32:9（3840 x 1080）。大小相同時，比例越寬，顯示的桌面越多，但文字越小；可以調高「文字大小」或「大小」來方便閱讀。「更清晰的文字」會讓像素變為兩倍。重新開啟 Pocket XR 後生效。易讀模式固定為 16:9。</string>
+	<key>The space between screens in Steady mode.</key>
+	<string>穩定模式下螢幕之間的間距。</string>
+	<key>The tour, logs, your settings as a file, and the app itself.</key>
+	<string>導覽、記錄檔、設定檔，以及 App 本身。</string>
+	<key>Theater</key>
+	<string>劇院</string>
+	<key>There is no scroll gesture yet. A pinch is a press, moving is a drag, letting go lets go.</key>
+	<string>目前還沒有捲動手勢。捏合是按下，移動是拖移，放開就是放開。</string>
+	<key>These glasses cannot do Steady mode, or their settings link is not open yet.</key>
+	<string>這副眼鏡不支援穩定模式，或是設定連線尚未開啟。</string>
+	<key>These glasses cannot do Steady mode.</key>
+	<string>這副眼鏡不支援穩定模式。</string>
+	<key>These glasses have no camera macOS can open, so your Mac's camera is used: turn it to face you.</key>
+	<string>macOS 無法開啟這副眼鏡的攝影機，因此改用 Mac 的攝影機：請將它轉向你。</string>
+	<key>These glasses have no camera macOS can open.</key>
+	<string>macOS 無法開啟這副眼鏡的攝影機。</string>
+	<key>They work in any app while Pocket XR is open.</key>
+	<string>Pocket XR 開啟時，在任何 App 中都能使用。</string>
+	<key>This Mac</key>
+	<string>這部 Mac</string>
+	<key>This Mac's own camera. Turn it to face you.</key>
+	<string>這部 Mac 自己的攝影機。請將它轉向你。</string>
+	<key>This Mac's screen in the glasses</key>
+	<string>在眼鏡中顯示這部 Mac 的螢幕</string>
+	<key>This shows another computer's screen in glasses plugged into this Mac. Plug your glasses into this Mac first.
+
+Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this Mac there, use Show this Mac on your phone in this menu.</key>
+	<string>此功能會在接上這部 Mac 的眼鏡中，顯示另一部電腦的螢幕。請先將眼鏡接上這部 Mac。
+
+眼鏡接在手機上嗎？請從手機上的 Pocket XR 開啟電腦螢幕；如要在手機上顯示這部 Mac，請使用此選單中的「在手機上顯示這部 Mac」。</string>
+	<key>This tour is always in the menu, and in Settings under Help.</key>
+	<string>你隨時可以從選單，或「設定」的「輔助說明」中打開這個導覽。</string>
+	<key>This tour takes about two minutes. Skip it any time: it stays in the menu.</key>
+	<string>導覽大約需要兩分鐘。你可以隨時略過，之後仍可從選單打開。</string>
+	<key>Three across</key>
+	<string>三個並排</string>
+	<key>Three taps switch view</key>
+	<string>輕點三下切換顯示方式</string>
+	<key>Thumb and first finger together is a press; apart again is a click.</key>
+	<string>拇指和食指碰在一起是按下，分開就是點按。</string>
+	<key>To do</key>
+	<string>待完成</string>
+	<key>To let your phone wake this Mac: System Settings &gt; Battery &gt; Options &gt; Wake for network access</key>
+	<string>如要讓手機喚醒這部 Mac：系統設定 &gt; 電池 &gt; 選項 &gt; 進行網路連線時喚醒電腦</string>
+	<key>To let your phone wake this Mac: turn on Wake for network access (System Settings, Battery or Energy)</key>
+	<string>如要讓手機喚醒這部 Mac：請開啟「進行網路連線時喚醒電腦」（系統設定的「電池」或「能源」）</string>
+	<key>Tools</key>
+	<string>工具</string>
+	<key>Tour</key>
+	<string>導覽</string>
+	<key>Tour of Pocket XR</key>
+	<string>Pocket XR 導覽</string>
+	<key>Tracking</key>
+	<string>追蹤</string>
+	<key>Tracking mode</key>
+	<string>追蹤模式</string>
+	<key>Try it: press %@</key>
+	<string>試試看：按 %@</string>
+	<key>Trying for 30 seconds, then it stops.</key>
+	<string>嘗試 30 秒後就會停止。</string>
+	<key>Turn Pocket XR on in each list. If macOS asks as well, choose Open System Settings. macOS lets Pocket XR record the screen only after it is reopened: once Screen Recording is on, choose Reopen Pocket XR.</key>
+	<string>請在每個列表中開啟 Pocket XR。如果 macOS 也跳出詢問，請選擇「打開系統設定」。macOS 要在 Pocket XR 重新開啟後，才會允許它錄製螢幕：開啟螢幕錄影後，請選擇「重新開啟 Pocket XR」。</string>
+	<key>Turn it on and off from the keyboard</key>
+	<string>用鍵盤開啟或關閉</string>
+	<key>Turn off to hide the axes and sensitivity; the values are kept.</key>
+	<string>關閉後會隱藏軸和靈敏度，但會保留設定值。</string>
+	<key>Turn your head a little past the screen in front and the row slides that way. Works in Smooth Follow and in Steady mode, not in Body Anchor, where the screens already stay put.</key>
+	<string>頭部稍微轉過前方的螢幕，整列螢幕就會往該方向滑動。適用於平滑跟隨和穩定模式；固定位置時螢幕本來就不動，因此不適用。</string>
+	<key>Two minutes: setup, your screens, Recentre, 3D and Steady mode</key>
+	<string>兩分鐘：開始設定、你的螢幕、重新置中、3D 與穩定模式</string>
+	<key>Two rows</key>
+	<string>兩列</string>
+	<key>Two things are needed; one is optional.</key>
+	<string>需要完成兩件事，另有一項可自行選擇。</string>
+	<key>Type %1$@ on %2$@, in Apollo's page (https://localhost:%3$lld/pin).</key>
+	<string>請在「%2$@」上，於 Apollo 的網頁（https://localhost:%3$lld/pin）輸入 %1$@。</string>
+	<key>Type the PIN your phone shows</key>
+	<string>請輸入手機上顯示的 PIN 碼</string>
+	<key>Type to search  ·  Return opens  ·  Esc closes</key>
+	<string>輸入即可搜尋  ·  Return 鍵打開  ·  Esc 鍵關閉</string>
+	<key>Unpin</key>
+	<string>取消釘選</string>
+	<key>Unplug the glasses and the floating screens go away by themselves. Your windows come back to your Mac's screen.</key>
+	<string>拔除眼鏡後，浮動螢幕會自動消失，你的視窗會回到 Mac 的螢幕。</string>
+	<key>Untested on a Mac. macOS may ask you to allow Input Monitoring.</key>
+	<string>尚未在 Mac 上測試。macOS 可能會要求你允許「輸入監控」。</string>
+	<key>Up axis (Y)</key>
+	<string>上方軸（Y）</string>
+	<key>Use</key>
+	<string>使用</string>
+	<key>Use %@ again</key>
+	<string>恢復使用 %@</string>
+	<key>Use Control, Option or Command with it.</key>
+	<string>請搭配 Control、Option 或 Command 使用。</string>
+	<key>Use it to move and resize your screens</key>
+	<string>用它來移動和調整螢幕大小</string>
+	<key>Use the usual keys for all</key>
+	<string>全部恢復為預設按鍵</string>
+	<key>Use this model's axes</key>
+	<string>使用此機型的軸設定</string>
+	<key>Uses the glasses' Spatial Anchor where they have it, so the picture also stays put when you lean or move.</key>
+	<string>眼鏡支援 Spatial Anchor 時會使用該功能，因此身體傾斜或移動時，畫面也會留在原位。</string>
+	<key>Version</key>
+	<string>版本</string>
+	<key>Waiting</key>
+	<string>等待中</string>
+	<key>Waiting for the glasses' display.</key>
+	<string>正在等待眼鏡的顯示器。</string>
+	<key>Watching for your hands</key>
+	<string>正在偵測你的手</string>
+	<key>What each control does</key>
+	<string>每個控制的作用</string>
+	<key>What is plugged in and what Pocket XR can do with it.</key>
+	<string>目前接上的裝置，以及 Pocket XR 可以如何使用它。</string>
+	<key>What the camera sees</key>
+	<string>攝影機看到的畫面</string>
+	<key>What your hands do</key>
+	<string>手勢的作用</string>
+	<key>When the controller changes your screens</key>
+	<string>控制器何時調整螢幕</string>
+	<key>Where macOS places your virtual screens.</key>
+	<string>macOS 放置虛擬螢幕的位置。</string>
+	<key>Where you look aims, a pinch anywhere clicks.</key>
+	<string>注視的位置就是瞄準的位置，在任何地方捏合即可點按。</string>
+	<key>Where your screens float, how large and how far.</key>
+	<string>螢幕浮在哪裡、有多大、離你多遠。</string>
+	<key>Which glasses work</key>
+	<string>支援的眼鏡</string>
+	<key>While holding the left stick in</key>
+	<string>按住左搖桿時</string>
+	<key>While the left stick is held in:</key>
+	<string>按住左搖桿時：</string>
+	<key>White</key>
+	<string>白色</string>
+	<key>Wi-Fi</key>
+	<string>Wi-Fi</string>
+	<key>Wi-Fi connected</key>
+	<string>Wi-Fi 已連接</string>
+	<key>Wi-Fi not connected</key>
+	<string>Wi-Fi 未連接</string>
+	<key>Wide</key>
+	<string>寬</string>
+	<key>Window glow</key>
+	<string>視窗光暈</string>
+	<key>With Control, Option or Command. Esc cancels.</key>
+	<string>請搭配 Control、Option 或 Command。按 Esc 取消。</string>
+	<key>Without it the pointer still follows your hand, but a pinch cannot click yet.</key>
+	<string>沒有此權限時，指標仍會跟隨你的手，但捏合還不能點按。</string>
+	<key>Works</key>
+	<string>可使用</string>
+	<key>Works on a Mac: 3D and head tracking.</key>
+	<string>可在 Mac 上使用：3D 和頭部追蹤。</string>
+	<key>Works on a Mac: 3D, and head tracking with the USB HID switch above.</key>
+	<string>可在 Mac 上使用：3D，以及開啟上方 USB HID 開關後的頭部追蹤。</string>
+	<key>Works with the XREAL Aura. The One series has not been tried on a Mac yet.</key>
+	<string>可搭配 XREAL Aura 使用。One 系列尚未在 Mac 上試過。</string>
+	<key>XREAL Air family and VITURE</key>
+	<string>XREAL Air 系列和 VITURE</string>
+	<key>XREAL Air family and other VITURE models</key>
+	<string>XREAL Air 系列和其他 VITURE 機型</string>
+	<key>Yaw</key>
+	<string>偏航</string>
+	<key>Yaw %1$@, pitch %2$@, roll %3$@</key>
+	<string>偏航 %1$@、俯仰 %2$@、翻滾 %3$@</string>
+	<key>Yaw sensitivity</key>
+	<string>偏航靈敏度</string>
+	<key>Yaw sensitivity changes how far the view turns for a left or right head turn. Pitch and roll stay at 100% so gravity keeps the view upright. Changing the axes restarts head tracking, so the view may recentre.</key>
+	<string>偏航靈敏度會改變左右轉頭時畫面轉動的幅度。俯仰和翻滾固定為 100%，讓重力保持畫面端正。更改軸會重新啟動頭部追蹤，因此畫面可能會重新置中。</string>
+	<key>You can install it yourself from moonlight-stream.org.</key>
+	<string>你可以自行從 moonlight-stream.org 安裝。</string>
+	<key>You're set</key>
+	<string>一切就緒</string>
+	<key>Your Mac's own screen goes black and the pointer stays on your floating screens. Everything lives in the glasses: for a train or a plane, and so the pointer never strays onto a screen you are not looking at.</key>
+	<string>Mac 自己的螢幕會變黑，指標只停留在浮動螢幕上。所有內容都在眼鏡裡：適合在火車或飛機上使用，指標也不會跑到你沒在看的螢幕上。</string>
+	<key>Your Mac, all around you</key>
+	<string>你的 Mac，環繞在你身邊</string>
+	<key>Your Space, seen from above</key>
+	<string>從上方看你的空間</string>
+	<key>Your floating screens are past the right edge of this screen</key>
+	<string>浮動螢幕在這個螢幕的右側邊緣外</string>
+	<key>Your floating screens will show here.</key>
+	<string>浮動螢幕會顯示在這裡。</string>
+	<key>Your floating screens, seen from the front</key>
+	<string>從正面看你的浮動螢幕</string>
+	<key>Your glasses are connected and your screens are showing. Put your glasses on and look up.</key>
+	<string>眼鏡已連接，螢幕也已顯示。請戴上眼鏡，抬頭看看。</string>
+	<key>Your glasses are connected, but the screens are not showing on them yet. The menu says where things stand.</key>
+	<string>眼鏡已連接，但螢幕尚未顯示在眼鏡上。請查看選單中的目前狀態。</string>
+	<key>Your hand moves the pointer, a pinch clicks.</key>
+	<string>用手移動指標，捏合即可點按。</string>
+	<key>Your phone asked to set this Mac up.</key>
+	<string>手機要求設定這部 Mac。</string>
+	<key>Your phone can wake this Mac from sleep (Wake for network access is on)</key>
+	<string>手機可以喚醒睡眠中的這部 Mac（「進行網路連線時喚醒電腦」已開啟）</string>
+	<key>Your phone can wake this Mac from sleep while it is on its power adapter</key>
+	<string>這部 Mac 接上電源轉接器時，手機可以將它從睡眠中喚醒</string>
+	<key>Your phone shows this Mac through Pocket XR itself now, with no Sunshine. Quit the old Pocket XR PC helper and the Sunshines it runs? Phones it allowed stay allowed. Afterwards you can move Pocket XR PC helper and Sunshine from Applications to the Bin.</key>
+	<string>手機現在直接透過 Pocket XR 顯示這部 Mac，不再需要 Sunshine。要結束舊版 Pocket XR 電腦輔助程式和它執行的 Sunshine 嗎？已允許的手機仍會保留。之後，你可以將「應用程式」中的 Pocket XR PC helper 和 Sunshine 移到垃圾桶。</string>
+	<key>Your phone tried to show this Mac's screen.</key>
+	<string>手機嘗試顯示這部 Mac 的螢幕。</string>
+	<key>Your phone's first PC screen shows this Mac's main screen, the one with the menu bar, instead of an extra screen. With Pocket XR 1.6.51 on your phone, each PC screen can choose this itself (Screen, Its own), and PC screens 2 and on then show your other monitors. Takes effect the next time your phone opens the screen.</key>
+	<string>手機的第一個電腦螢幕會顯示這部 Mac 的主螢幕（有選單列的那個），而不是額外的螢幕。手機使用 Pocket XR 1.6.51 時，每個電腦螢幕都能自行選擇（Screen、Its own），從第 2 個電腦螢幕開始則會顯示你的其他顯示器。手機下次開啟螢幕時生效。</string>
+	<key>Your phone's mouse and keys can't reach this Mac yet.</key>
+	<string>手機的滑鼠和鍵盤輸入還無法傳到這部 Mac。</string>
+	<key>Your reach</key>
+	<string>你的活動範圍</string>
+	<key>Your screens</key>
+	<string>你的螢幕</string>
+	<key>Your screens are real displays</key>
+	<string>你的螢幕是真正的顯示器</string>
+	<key>Your settings</key>
+	<string>你的設定</string>
+	<key>Your view</key>
+	<string>你的視野</string>
+	<key>allow Screen Recording to see your screens</key>
+	<string>請允許螢幕錄影以查看你的螢幕</string>
+	<key>allowed</key>
+	<string>已允許</string>
+	<key>changing settings…</key>
+	<string>正在更改設定⋯</string>
+	<key>comma</key>
+	<string>逗號</string>
+	<key>curve %@</key>
+	<string>弧度 %@</string>
+	<key>equals</key>
+	<string>等號</string>
+	<key>flat</key>
+	<string>平面</string>
+	<key>for Mac</key>
+	<string>Mac 版</string>
+	<key>full stop</key>
+	<string>句號</string>
+	<key>head tracking off</key>
+	<string>頭部追蹤關閉</string>
+	<key>head tracking on</key>
+	<string>頭部追蹤開啟</string>
+	<key>head tracking starting</key>
+	<string>正在啟動頭部追蹤</string>
+	<key>key %lld</key>
+	<string>按鍵 %lld</string>
+	<key>key.space</key>
+	<string>空白鍵</string>
+	<key>launcher.controlPanel</key>
+	<string>控制面板</string>
+	<key>launcher.otherComputer</key>
+	<string>其他電腦</string>
+	<key>left</key>
+	<string>左側</string>
+	<key>left bracket</key>
+	<string>左方括號</string>
+	<key>macOS 15 and later asks again about once a month.</key>
+	<string>macOS 15 和以上版本大約每個月會再次詢問。</string>
+	<key>macOS asks you to quit and reopen Pocket XR after you allow it.</key>
+	<string>允許後，macOS 會要求你結束並重新開啟 Pocket XR。</string>
+	<key>macOS did not accept this copy of Moonlight.</key>
+	<string>macOS 不接受這份 Moonlight。</string>
+	<key>macOS does not see their display yet. The port or the cable may not carry video.</key>
+	<string>macOS 尚未偵測到眼鏡的顯示器。連接埠或連接線可能不支援影像輸出。</string>
+	<key>macOS sees one to six extra displays, to the right of your own screen. Full screen and Mission Control work on them as on any display.</key>
+	<string>macOS 會在你自己的螢幕右側偵測到一到六個額外的顯示器。全螢幕和「指揮中心」的用法與一般顯示器相同。</string>
+	<key>macOS sees their display: %@.</key>
+	<string>macOS 已偵測到眼鏡的顯示器：%@。</string>
+	<key>macOS shows no such camera. Choose another under Camera.</key>
+	<string>macOS 找不到這台攝影機。請在「攝影機」下選擇其他攝影機。</string>
+	<key>macOS would not give Pocket XR %@: another app may use it. Choose other keys.</key>
+	<string>macOS 無法將 %@ 提供給 Pocket XR 使用：可能有其他 App 正在使用。請選擇其他按鍵。</string>
+	<key>macOS would not give Pocket XR these keys, so this one does not work.</key>
+	<string>macOS 無法將這些按鍵提供給 Pocket XR 使用，因此這組快速鍵沒有作用。</string>
+	<key>menu.quit</key>
+	<string>結束並還原眼鏡</string>
+	<key>menu.settings</key>
+	<string>設定⋯</string>
+	<key>menu.tour</key>
+	<string>Pocket XR 導覽</string>
+	<key>minus</key>
+	<string>減號</string>
+	<key>not allowed yet</key>
+	<string>尚未允許</string>
+	<key>right</key>
+	<string>右側</string>
+	<key>right bracket</key>
+	<string>右方括號</string>
+	<key>status.plugInGlasses</key>
+	<string>請接上眼鏡。</string>
+	<key>waiting for its display</key>
+	<string>正在等待眼鏡的顯示器</string>
+	<key>x left, y back, z up</key>
+	<string>x 向左、y 向後、z 向上</string>
+	<key>x right, y down, z front</key>
+	<string>x 向右、y 向下、z 向前</string>
+	<key>x right, y up, z back</key>
+	<string>x 向右、y 向上、z 向後</string>
+	<key>• Accessibility, for your phone's mouse and keys: %@</key>
+	<string>• 輔助使用，用於手機的滑鼠和鍵盤輸入：%@</string>
+	<key>• Screen &amp; System Audio Recording, for the picture and sound: %@</key>
+	<string>• 螢幕與系統錄音，用於畫面和聲音：%@</string>
+</dict>
+</plist>
